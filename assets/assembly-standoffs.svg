@@ -83,8 +83,8 @@
   <path d="M655.0 500 H1000.0 M655.0 395.0 H1000.0" class="axis"/>
   <rect x="655.0" y="500.0" width="345.0" height="48.0" class="pcb" rx="2"/>
   <rect x="787.0" y="500.0" width="66.0" height="48.0" class="hole"/>
-  <rect x="655.0" y="395.0" width="81.0" height="60.0" class="eva"/>
-  <rect x="904.0" y="395.0" width="96.0" height="60.0" class="eva"/>
+  <rect x="655.0" y="395.0" width="81.0" height="57.0" class="eva"/>
+  <rect x="904.0" y="395.0" width="96.0" height="57.0" class="eva"/>
   <rect x="655.0" y="350.0" width="132.0" height="45.0" class="plate" rx="2"/>
   <rect x="853.0" y="350.0" width="147.0" height="45.0" class="plate" rx="2"/>
   <rect x="745.0" y="485.0" width="150.0" height="15.0" class="brass" rx="2"/>
@@ -93,7 +93,7 @@
   <rect x="767.5" y="548.0" width="105.0" height="33.0" class="screw" rx="8"/>
   <text x="663.0" y="533.0" class="lab white">PCB, 1.6 mm</text>
   <text x="1012.0" y="377.5" class="small">plate, 1.5 mm (later)</text>
-  <text x="1012.0" y="430.0" class="small">plate foam (later)</text>
+  <text x="1012.0" y="428.5" class="small">plate foam (later)</text>
   <path d="M880.0 467.0 H1008.0" class="lead"/>
   <text x="1012.0" y="472.0" class="small">3 mm standoff</text>
   <path d="M895.0 492.5 H1008.0" class="lead"/>

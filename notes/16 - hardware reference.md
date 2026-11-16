@@ -133,12 +133,13 @@ References and soldering notes for every part are in `fab/BOM.md`.
   - Poron ring switch pads, 0.5 mm, ready-made: a square ring about 18 mm across with a 14.2 mm
     open middle, notched on the clip sides, one stuck on the PCB round each switch. Seven rings
     per half have a corner snipped off round a standoff.
-  - EVA plate foam, 2 mm, taped to the plate's underside, 1.0 mm above the switch pads, with the
+  - EVA plate foam, sold as 2 mm and measured 1.55–1.9 mm, taped to the plate's underside, 1.1 mm
+    or more above the switch pads, with the
     plate's switch, encoder and OLED cut-outs (switches 14.4 mm, notched for the switch latches)
     and holes for the pads and standoffs. Up to 3.0 mm fits.
-  - EVA case foam, 5 mm, on the case floor round the battery bay, the controller, the
+  - EVA case foam, sold as 5 mm and measured 5.2–5.5 mm, on the case floor round the battery bay, the controller, the
     battery connector, the slide switch, the reset tube, the OLED pins and a bay for the encoder's terminals, lead and header. It sits
-    3.0 mm below the parts under the PCB at rest and 1.5 mm below at full gasket travel.
+    2.5 mm or more below the parts under the PCB at rest and 1.0 mm at full gasket travel.
 - **Openings:** a 14.2 × 9.8 mm rounded USB-C port, in front of a pocket inside the wall for the
   controller's end, and a 9 × 5.3 mm slot on the top edge for the power switch's knob, closed above
   the knob by a tongue on the top frame, with the wall thinned outside them, and a 2 mm reset pinhole in the floor with a guide

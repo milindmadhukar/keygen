@@ -44,8 +44,8 @@ Heights above the PCB's top surface:
 | Top frame rim | 3.5 mm | 9.0 mm |
 | Top frame deck, over the plate | 7.0 mm | 9.0 mm |
 | Poron ring switch pads, on the PCB | 0 | 0.5 mm |
-| EVA plate foam, taped under the plate | 1.5 mm | 3.5 mm |
-| EVA case foam, on the floor | −12.5 mm | −7.5 mm |
+| EVA plate foam, taped under the plate (1.9 mm, the thickest measured) | 1.6 mm | 3.5 mm |
+| EVA case foam, on the floor (5.5 mm, the thickest measured) | −12.5 mm | −7.0 mm |
 | Knob underside, on the shaft cut 1.0 mm short | 14.5 mm | |
 
 So the PCB top is 15.5 mm above the desk and the plate top 20.5 mm. Keycap tops are about 35 mm, before tenting and feet.
@@ -63,7 +63,7 @@ Exact sizes and positions: [[14 - case & plate requirements]].
 ## Sound
 
 - **Gaskets:** the Poron strips on the tabs carry the whole plate and PCB, which is what gives the soft, deep sound.
-- **Case floor foam:** 5 mm EVA, round the battery bay, the controller, the battery connector, the slide switch, the reset tube, the OLED pins and a bay for the encoder's terminals, lead and header, 1 mm clear of each and 0.5 mm from the walls. Its top is 3.0 mm below the parts under the PCB, 1.5 mm with the stack pressed down.
+- **Case floor foam:** 5 mm EVA (measured 5.2–5.5 mm), round the battery bay, the controller, the battery connector, the slide switch, the reset tube, the OLED pins and a bay for the encoder's terminals, lead and header, 1 mm clear of each and 0.5 mm from the walls. Its top is 2.5 mm below the parts under the PCB, 1.0 mm with the stack pressed down.
 - **Between plate and PCB:** the gap is 3.5 mm, filled at each mounting hole by an M2 × 3 mm standoff on a 0.5 mm shim, screwed on from below with an M2 × 5 button head that fills 2.9 mm of its thread. Nothing screws into the standoffs from above: they bear on the plate, and the switches, clipped into the plate and plugged into their sockets, hold plate and PCB together. A 0.5 mm Poron ring switch pad is stuck on the PCB round each switch: a square ring about 18 mm across with a 14.2 mm open middle, notched on the clip sides, which keeps the pins and the LED window clear. Seven rings per half have a corner snipped off round a standoff. The 2 mm EVA plate foam is taped to the plate's underside, 1.0 mm above the rings, so it damps the plate without pressing on the PCB. It has 14.4 mm switch cut-outs, notched 4.5 × 1.0 mm on the clip sides for the switch latches, the plate's encoder and OLED cut-outs and holes for the pads and standoffs. Plate foam up to 3.0 mm thick fits.
 - **Cut files:** the switch pads come ready-made; `gen_case.py` models them in place in `case/foam/step/`. It writes the plate foam and the case foam per half as 1:1 DXF and SVG, seen from above, to `case/foam/dxf/` and `case/foam/svg/` in the repo, for a laser or a printed template. No strip is narrower than 1.5 mm. The fit check covers the foam too.
 - PETG is light and resonant on its own, so the foam and the gaskets do most of the work.

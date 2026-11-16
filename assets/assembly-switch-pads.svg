@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" role="img" aria-labelledby="title desc">
   <title id="title">Sticking the switch pads on the PCB</title>
-  <desc id="desc">Four steps: peel each Poron ring off its blue backing sheet with tweezers; stick it on the PCB's front round a switch's footprint, its notches on the switch's clip sides; snip the corner off a ring that meets a standoff; and a section with the 0.5 millimetre ring on the PCB, 1 millimetre of air, and the plate foam under the plate.</desc>
+  <desc id="desc">Four steps: peel each Poron ring off its blue backing sheet with tweezers; stick it on the PCB's front round a switch's footprint, its notches on the switch's clip sides; snip the corner off a ring that meets a standoff; and a section with the 0.5 millimetre ring on the PCB, 1.1 millimetre of air, and the plate foam under the plate.</desc>
   <style>
     text { font-family: DejaVu Sans, Arial, sans-serif; fill: #182234; }
     .title { font-size: 27px; font-weight: 700; }
@@ -97,8 +97,8 @@
   <text x="640.0" y="586.0" class="head">In the gap, once the plate is on</text>
   <path d="M630.0 860 H1090.0 M630.0 790.0 H1090.0" class="axis"/>
   <rect x="630.0" y="860.0" width="460.0" height="32.0" class="pcb" rx="3"/>
-  <rect x="630.0" y="790.0" width="86.0" height="40.0" class="eva"/>
-  <rect x="1004.0" y="790.0" width="86.0" height="40.0" class="eva"/>
+  <rect x="630.0" y="790.0" width="86.0" height="38.0" class="eva"/>
+  <rect x="1004.0" y="790.0" width="86.0" height="38.0" class="eva"/>
   <rect x="630.0" y="760.0" width="90.0" height="30.0" class="plate" rx="3"/>
   <rect x="1000.0" y="760.0" width="90.0" height="30.0" class="plate" rx="3"/>
   <rect x="732.0" y="734.0" width="256.0" height="26.0" class="switch" rx="4"/>
@@ -114,12 +114,12 @@
   <text x="860.0" y="828.0" class="lab" text-anchor="middle">switch</text>
   <path d="M1040.0 855.0 H1098.0" class="lead"/>
   <text x="1102.0" y="860.0" class="small">0.5 mm ring</text>
-  <path d="M642.0 850.0 H654.0 M642.0 830.0 H654.0 M648.0 850.0 V830.0" class="dim"/>
-  <text x="658.0" y="845.0" class="small">1 mm</text>
+  <path d="M642.0 850.0 H654.0 M642.0 828.0 H654.0 M648.0 850.0 V828.0" class="dim"/>
+  <text x="658.0" y="844.0" class="small">1.1 mm</text>
   <rect x="1040.0" y="750.0" width="40.0" height="10.0" class="ring"/>
   <path d="M1034.0 732.0 L1086.0 766.0 M1086.0 732.0 L1034.0 766.0" class="no"/>
   <text x="1102.0" y="752.0" class="small">not here</text>
   <text x="615.0" y="920.0" class="small">The ring lies on the PCB round the switch's housing, not under it,</text>
-  <text x="615.0" y="939.0" class="small">1 mm below the plate foam, so nothing presses the plate and PCB</text>
+  <text x="615.0" y="939.0" class="small">1.1 mm below the plate foam, so nothing presses the plate and PCB</text>
   <text x="615.0" y="958.0" class="small">apart. On the plate it would hold the switch's clips off the plate.</text>
 </svg>

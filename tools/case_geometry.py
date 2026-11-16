@@ -199,8 +199,8 @@ SCREW_L_TOL = 0.25             # ISO 4762/7380 length tolerance (js15) for a 3-6
 
 # ---------------------------------------------------------------- foam (mm)
 PE_T = 0.5                     # Poron ring switch pads on the PCB, one per switch
-PLATE_FOAM_T = 2.0             # EVA plate foam taped to the plate's underside (3.0 at most, to the switch pads)
-CASE_FOAM_T = 5.0              # EVA case foam on the floor
+PLATE_FOAM_T = 1.9             # EVA plate foam taped to the plate's underside, sold as 2 mm, measured 1.55-1.9: the thickest (3.0 at most, to the switch pads)
+CASE_FOAM_T = 5.5              # EVA case foam on the floor, sold as 5 mm, measured 5.2-5.5: the thickest
 PE_Z = (0.0, PE_T)
 PLATE_FOAM_Z = (PLATE_BOT - PLATE_FOAM_T, PLATE_BOT)
 SWITCH_PAD = 18.0              # Poron ring switch pad: a square ring this wide outside,
