@@ -278,7 +278,8 @@ Print [`keygen-left-bottom.stl`](https://github.com/milindmadhukar/keygen/releas
 [`keygen-right-top.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-top.stl)
 in PETG at 0.2 mm layers and 90 % infill, dense for weight and a deeper sound: the bottom shells
 floor-down and the top frames deck-down, without supports. A printing service can print from the
-same settings. For a Bambu Lab X1E, [`keygen-case.3mf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-case.3mf)
+same settings: the top frame STLs lie right side up, so turn them over (180° about X) before
+uploading, or the service prices and prints them with supports. For a Bambu Lab X1E, [`keygen-case.3mf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-case.3mf)
 is the Bambu Studio project with all four parts on four plates, already sliced for the 0.4 mm
 nozzle with Generic PLA on the textured PEI plate (5 walls, 90 % infill): about 9 hours and 300 g in
 all. Open it, check each plate, and send it from there.
