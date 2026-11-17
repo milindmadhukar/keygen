@@ -79,6 +79,7 @@ SCREW_D = 2.4                          # M2 clearance
 SCREW_L = 16.0                         # M2 x 16 socket head (ISO 4762), from below
 CBORE_D, HEAD_H = 4.4, 2.0             # its counterbore in the floor, and its head height
 CBORE_CHAMFER = 0.6
+PRINT_WALL = 0.8                       # thinnest wall printed: two beads of a 0.4 mm nozzle
 CBORE_TOP = C.SPLIT_Z + INSERT_L - SCREW_L   # the head's seat: the screw ends level with the insert's top
 NANO_POCKET_W = C.NANO_W + 2.0         # the controller's end, which overhangs the slanted edge, floating sideways
 RESET_HOLE_D, RESET_TUBE_D = 2.0, 5.0  # paperclip hole, and the guide tube round it
@@ -206,6 +207,14 @@ def nano_pocket(h):
     return (-3.0, along1, NANO_POCKET_W), [(c[0] + side[0], c[1] + side[1]), (c[0] - side[0], c[1] - side[1])]
 
 
+def cbore_chamfer(h, p):
+    """The chamfer on case screw p's counterbore mouth: CBORE_CHAMFER, less where that would leave
+    under PRINT_WALL of floor between it and the case's outer face."""
+    outer = SPoly(h["outline"]).buffer(C.WALL_OUT, join_style="mitre", mitre_limit=10)
+    room = outer.exterior.distance(Point(p)) - CBORE_D / 2 - PRINT_WALL
+    return max(0.0, min(CBORE_CHAMFER, room))
+
+
 def recess_roof():
     """z of the port recess's roof at its inner face: RECESS_ROOF over the USB-C port and the lever slot."""
     return max(C.usb_port()[2], C.LEVER_SLOT_Z[1]) + RECESS_ROOF
@@ -275,9 +284,11 @@ def build(h):
     cuts.append(Pos(bcx, bcy, C.CAVITY_Z - C.BAY_DEPTH) * Box(bx1 - bx0, by1 - by0, C.BAY_DEPTH + 1, align=Z))
     for c in cuts:
         bottom -= c
-    for p in screws:                                 # chamfer the counterbores' mouths, like the reset pinhole's
-        x, y = xy(p)
-        bottom -= Pos(x, y, C.BOTTOM_Z - EPS) * Cone(CBORE_D / 2 + CBORE_CHAMFER, CBORE_D / 2, CBORE_CHAMFER + EPS, align=Z)
+    for p in screws:                                 # chamfer the counterbores' mouths, like the reset pinhole's,
+        x, y = xy(p)                                 # less where a screw sits near the outer face
+        ch = cbore_chamfer(h, p)
+        if ch > 0.1:
+            bottom -= Pos(x, y, C.BOTTOM_Z - EPS) * Cone(CBORE_D / 2 + ch, CBORE_D / 2, ch + EPS, align=Z)
     # reset: a guide tube from the floor up to just under the button, and the pinhole through both
     tube_top = -C.PCB_T - RESET_BUTTON_H - C.FLOAT_GAP - 0.5   # clear of the button with the stack pressed down
     bottom += cylinder(h["reset"], RESET_TUBE_D, C.CAVITY_Z - EPS, tube_top)
@@ -360,10 +371,17 @@ def oled_pockets(h):
     pocket = Pos(0, 0, z0) * extrude(rect((gx0 - c, gy0 - c, gx1 + c, gy1 + c)), C.OLED_Z[1] - z0, dir=UP)
     hx0, hy0, hx1, hy1 = h["header"]
     g, d = C.OLED_JOINT_RELIEF
-    pocket += Pos(0, 0, z0) * extrude(rect((hx0 - g, hy0 - g, hx1 + g, hy1 + g)), d + EPS, dir=UP)
     x0, y0, x1, y1 = h["oled"]
     cx, w = (x0 + x1) / 2, C.OLED_FPC_W
-    pocket += Pos(0, 0, z0) * extrude(rect((cx - w / 2, y0 - 1.0, cx + w / 2, gy0)), d + EPS, dir=UP)
+    joints = (hx0 - g, hy0 - g, hx1 + g, hy1 + g)
+    fpc = (cx - w / 2, y0 - 1.0, cx + w / 2, gy0)
+    for r in (joints, fpc):
+        pocket += Pos(0, 0, z0) * extrude(rect(r), d + EPS, dir=UP)
+    # both reliefs end within a nozzle's width or two of the boss's edge: open them out through its
+    # side, under the deck, so no sliver of boss too thin to print is left standing past them
+    b = C.OLED_BOSS + 0.5
+    for r in ((joints[0], joints[1], joints[2], y1 + b), (fpc[0], y0 - b, fpc[2], fpc[3])):
+        pocket += Pos(0, 0, z0) * extrude(rect(r), C.CEIL_Z - z0, dir=UP)
     return pocket
 
 
