@@ -80,16 +80,20 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 
 ## Tools
 
-- A temperature-controlled soldering iron with a fine tip (300–350 °C; 320 °C for the LEDs)
-- Solder, no-clean flux paste in a syringe, desoldering wick, heat-shrink tubing
+- A temperature-controlled soldering iron (300–350 °C; 320 °C for the LEDs) with a small chisel
+  or bevel tip, 1–1.6 mm wide: it carries more heat into a pad than a needle tip
+- Thin flux-core solder, 0.5–0.6 mm, for the small parts; no-clean flux paste in a syringe,
+  desoldering wick, heat-shrink tubing
 - Superglue for the OLED plug, hot glue for the floor magnets, and a paint pen
-- Flush cutters, fine tweezers, and small sharp scissors for the switch pads
+- Fine-point tweezers, straight, to hold each surface-mount part on its pads
+- Flush cutters, and small sharp scissors for the switch pads
 - A multimeter: continuity, polarity, battery voltage, and current for the charge check
 - Calipers, for the OLED module, the controller sockets and their pins
 - A fine hacksaw or cutting disc, pliers and a small file, to cut the encoder shafts
 - Kapton tape
 - Isopropyl alcohol (90 % or more) and an old toothbrush, for flux residue
-- A magnifier, for the LED and SOT-23 joints
+- A magnifier, for every surface-mount joint: a headband loupe, or a phone camera at 2–3× zoom
+- Optional: a hot-air rework station, for the TPS61023 boost (see [LED boost and data buffer](#led-boost-and-data-buffer))
 - A USB-C cable and a computer, to flash and test
 - A 1.3 mm hex key (button heads), a 1.5 mm hex key (case screws), and an iron tip or heat-set tool
   for the inserts
@@ -307,8 +311,40 @@ in PETG at 0.2 mm layers and 20 % infill, top face down as the STLs lie, without
 > [!WARNING]
 > Keep the battery unplugged whenever you solder. Clean off flux with isopropyl alcohol as you go.
 
-For every small surface-mount part below: tin one pad, hold the part in place with tweezers while you
-reheat that pad, solder the other pads, then touch up the first.
+---
+
+## Small surface-mount parts
+
+The surface-mount parts are small. Their real sizes, smallest pin spacing first:
+
+| Part | Body | Legs | On each half |
+| :--- | :--- | :--- | :--- |
+| TPS61023 boost, SOT-563 | 1.6 × 1.6 mm | 6, 0.5 mm apart (0.15 mm between pads) | 1 (U102 / U202) |
+| SN74LV1T125 buffer, SOT-23-5 | 2.9 × 1.6 mm | 5, 0.95 mm apart | 1 (U103 / U203) |
+| AO3401A MOSFET, SOT-23 | 2.9 × 1.3 mm | 3: two 1.9 mm apart on one side, one on the other | 1 (Q101 / Q201) |
+| 330 Ω resistor and 100 nF capacitor, 0805 | 2.0 × 1.25 mm | 2 ends | 2 |
+| 1N4148W diode, SOD-123 | 2.7 × 1.6 mm | 2, on pads 2.4 mm apart | 34 |
+| Resistors and capacitors, 1206; inductor, 1210 | 3.2 × 1.6 mm, 3.2 × 2.5 mm | 2 ends | 8 and 1 |
+
+### Practise first
+
+The PCB order brings five boards per half and the build uses one of each, so solder on a spare
+board before the real one: five or six diodes, a 0805 resistor, a SOT-23 and one TPS61023. The
+shopping list has spares of each (12 diodes, 8 MOSFETs, 3 buffers, 3 boosts, 23 of the 330 Ω
+resistors). Move on to the real board once the practice joints look right under the magnifier.
+
+### How to solder each one
+
+- Tape the board flat to the bench with Kapton, back up. Work in good light, with the magnifier.
+- Flux the pads. Melt a small blob of solder onto **one** pad.
+- Pick the part up with the tweezers, set it on its pads the right way round, hold it down, and
+  touch the iron to the blob for a second. That joint holds the part.
+- Check under the magnifier that every leg sits on its pad. If not, reheat the blob and nudge it.
+- Solder the other legs: iron on the pad and the leg together, then feed the thin solder in where
+  they meet. Last, go back over the first joint.
+- A good joint is shiny and slopes from the pad up the leg. A bridge between two legs comes off
+  with fresh flux and the wick.
+- Clean the flux off with isopropyl alcohol and the toothbrush, and look again.
 
 ---
 
@@ -316,7 +352,9 @@ reheat that pad, solder the other pads, then touch up the first.
 
 On the back, beside the controller's footprint (see the enlarged power map above).
 
-- AO3401A P-MOSFET **Q101 / Q201**, between the controller and the power switch.
+- AO3401A P-MOSFET **Q101 / Q201**, between the controller and the power switch. Three legs: one
+  on its own on one side, two on the other, matching the footprint, so it fits only one way. Tack
+  the lone leg first, then the other two.
 - 1 MΩ resistor **R101 / R201**, below it.
 
 The power switch beside them is through-hole: it goes on with the battery connector.
@@ -332,10 +370,28 @@ The power switch beside them is through-hole: it goes on with the battery connec
 The LED boost, on the back between the battery connector and the board edge (on the right half the
 group is turned half a turn and sits higher):
 
-- TPS61023 boost **U102 / U202**. Its pins are 0.5 mm apart, and its pads reach 0.6 mm past the
-  leads for the iron: flux the pads, tin one corner pad, place the part with pin 1 on the
-  footprint's mark, then touch each lead's pad tip with a fine tip, or reflow it with hot air.
-  Check for bridges under a loupe; wick removes one.
+- TPS61023 boost **U102 / U202**, first of the group, before its neighbours are in the way. It is
+  the smallest part on the board: 1.6 mm square, six legs 0.5 mm apart. Its pads run 0.6 mm out
+  past the legs, so the iron works on the pad tips, not on the legs. Practise it on a spare board
+  first (see [Practise first](#practise-first)).
+  1. Find pin 1: a dot or bevel on the chip, matching the mark beside the footprint. Pins 1–3 run
+     down one side, 4–6 back up the other.
+  2. Flux the six pads. Put a thin layer of solder on the pin 1 pad only.
+  3. Set the chip on its pads with the tweezers, pin 1 to the mark, and touch the pin 1 pad tip until
+     the solder flows. Under the magnifier, check that all six legs sit centred on their pads,
+     on both sides. If not, reheat and nudge; don't go on until they do.
+  4. Tack pin 4, the opposite corner, the same way.
+  5. Flux again. With a little solder on the tip, touch each remaining pad tip for a second: the
+     solder runs along the pad under the leg. Then go back over pins 1 and 4.
+  6. Under the magnifier, look along both rows for solder joining two legs. To clear a bridge, add
+     flux, lay the wick over it and press the iron on top.
+  7. Before fitting the parts around it, set the multimeter to continuity and test each neighbouring
+     pair of pads: 1–2, 2–3, 4–5, 5–6. None may beep, as each pin is on its own net (FB, EN, VIN,
+     GND, SW, VOUT).
+
+  With a hot-air station instead: flux the pads, set the chip, and heat it at about 330 °C on a low
+  airflow until it settles onto its pads. A mobile-phone repair shop can also fit the chip in a
+  few minutes; take the board and the chip, then do the steps from the inductor on.
 - 1 µH inductor **L101 / L201**, beside it.
 - 22 µF capacitors **C101, C104 / C201, C204** and 10 µF capacitor **C103 / C203**.
 - 732 kΩ resistor **R102 / R202** and 100 kΩ resistor **R104 / R204**, the feedback divider beside
@@ -344,7 +400,9 @@ group is turned half a turn and sits higher):
 The data buffer and the LED capacitors:
 
 - SN74LV1T125 buffer **U103 / U203**, its 100 nF capacitor **C102 / C202** and the 330 Ω resistor
-  **R105 / R205**, beside the first LED (LED101 / LED201).
+  **R105 / R205**, beside the first LED (LED101 / LED201). The buffer has three legs on one side
+  and two on the other, matching the footprint, with pin 1 at the mark. Tack one corner leg, check
+  all five sit on their pads, then solder the rest and look for bridges between the three.
 - 10 µF capacitor **C105 / C205**, beside the last LED.
 - The footprints beside each LED (**C111–C143 / C211–C243**) stay empty. Fit 100 nF in a few of
   them only if the chain glitches on a full-white step.
@@ -464,8 +522,17 @@ its opening.
 
 - The silkscreen draws each diode as it looks: an outline with a bar at the cathode end, pad 1. Its band
   goes over that bar.
-- Tin pad 1. Hold the diode on its pads with tweezers, band towards pad 1, and touch the tinned pad
-  to tack it. Solder pad 2, then go back over pad 1. Nothing comes through to the front.
+- Work in batches, one row of keys at a time, rather than finishing each diode before the next:
+  1. Melt a small blob onto pad 1 of every footprint in the row.
+  2. Take one diode at a time from its tape, check the band under the magnifier, hold it on its
+     pads with the tweezers, band towards pad 1, and touch the blob. Do the whole row.
+  3. Go along the row soldering every pad 2, then back over every pad 1.
+- Nothing comes through to the front.
+- **Test each one with the meter** before the hotswap sockets go on, set to diode mode: red probe
+  on pad 2, black on pad 1 (the band end). A good diode reads about 0.5–0.7 V; with the probes
+  swapped it reads OL (open). With the sockets empty nothing else connects to pad 2, so the reading
+  is that diode alone. OL this way round but 0.5–0.7 V with the probes swapped: the diode is in
+  backwards. OL both ways: an open joint. Near 0 V both ways: a bridge across the pads.
 
 ---
 
