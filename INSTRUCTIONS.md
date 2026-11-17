@@ -203,8 +203,10 @@ order-form settings and what to check in the fab's design check (DFM) report are
   in [`tools/case_geometry.py`](tools/case_geometry.py) to it and run `tools/regen.py` before
   printing the case.
 - **Battery connectors:** the side-entry type (S2B-PH-K-S), whose opening faces sideways, not up.
-- **Encoders:** a D-shaped (half-round) shaft, to match the knob, 20 mm long from the top of the
-  encoder's body (its tip 26.5 mm above the body's base).
+- **Encoders:** the case takes the shaft from the HongYan EC11H-7CE20P1ZD20F10 drawing
+  ([datasheet index](docs/datasheets/README.md)): 20 ± 0.3 mm above the 6.5 mm body, a D flat
+  along its top 10 mm, 6 mm across. Only check that it is this version: a D flat, not a round or
+  knurled shaft, and about 20 mm, not 15 or 25.
 - **Knobs:** measure one with calipers: **A**, from its bottom edge up to the inside of its top,
   where the shaft stops; and **B**, how far its plastic hub's bottom face is set up inside from the
   bottom edge. The case assumes A = 11.0 and B = 2.0 mm. Set `KNOB_DEPTH` and `KNOB_HUB_UP` in
