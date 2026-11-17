@@ -167,7 +167,7 @@ be built and tested while the plate and the case are being made.
 | When | Do | Waiting for |
 |---|---|---|
 | Day one | Print the fit test. Order the PCBs and every part above, including the polycarbonate sheet and the EVA foam | Nothing. The parts shipped from abroad and the PCBs take longest: order them first |
-| The OLED modules have arrived | Measure one, then have the plates cut and cut the plate foam | The plate's OLED window is sized for a module of 27.5 × 28 mm or less |
+| The OLED modules have arrived | Check one against its drawing (see [Switch plates](#switch-plates)), then have the plates cut and cut the plate foam | The plate's OLED window is sized for the GME12864-11 drawing's largest module, 28 × 28 mm |
 | The controller sockets, their pins and the OLED modules have arrived | Measure them, then print the case and cut the case foam | The case's floor and USB-C opening are placed from the height of the socket and pin stack, and the top frame holds the OLED's glass in a pocket |
 | The PCBs and the electronics have arrived | Solder and test both boards, from [Inspect the board](#inspect-the-board) to [Encoder and matrix test](#encoder-and-matrix-test) | Nothing more |
 | The boards are tested, and the OLED modules, standoffs and switch pads have arrived | [OLED header and lead](#oled-header-and-lead), [Standoffs](#standoffs) and [Switch pads](#switch-pads) | Nothing: none of them needs the plate |
@@ -225,11 +225,15 @@ follow the module's drawing ([GME12864-11](https://robu.in/wp-content/uploads/20
 a **27.5 × 27.8 × 1.2 mm** board with four **Ø 2.0 mm holes** 2.0 mm in from each edge, its pins
 1.5 mm from one edge, a **26.7 × 19.26 mm glass panel** 4.27 mm in from both the pin edge and the
 far edge, and a **21.744 × 10.864 mm lit area** 6.37 mm from the pin edge. The CAD takes the glass
-and its tape as **1.6 mm** thick. Measure these with calipers before cutting the plates or printing
-the case, especially the height from the board's face to the glass top. If the delivered module
-differs, update the `OLED_*` values in [`tools/case_geometry.py`](tools/case_geometry.py) and run
-`tools/regen.py` (see [Building from source](notes/17%20-%20building%20from%20source.md)) before
-using the generated plate, case or foam files.
+and its tape as **1.6 mm** thick. The drawing allows the board ±0.5 mm along the pin row and
+±0.2 mm across it, and the glass ±0.2 mm; the plate and case leave room for that. Take its sizes
+from the drawing, not from calipers, which read short on the glass's bevelled edges and in small
+holes. Check two things on the delivered module: the label reads GND, VCC, SCL, SDA, and the
+board and glass together are no thicker than 2.8 mm, which the drawing does not give. If it is a
+different module, update the `OLED_*` values in [`tools/case_geometry.py`](tools/case_geometry.py)
+from its drawing and run `tools/regen.py` (see
+[Building from source](notes/17%20-%20building%20from%20source.md)) before using the generated
+plate, case or foam files.
 
 Then have both halves CNC-routed (not laser-cut) from the 1.5 mm clear polycarbonate sheet with
 [`keygen-plate-left.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-left.dxf) and

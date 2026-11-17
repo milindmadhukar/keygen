@@ -167,7 +167,8 @@ KNOB_GAP = max(ENC_FLAT_FROM, ENC_BUSHING_TOP + ENC_PUSH + 0.3) - KNOB_HUB_UP - 
                                # its hub starts on the shaft's D flat, and stays clear of the bushing while pushed
 KNOB_Z = TOP_Z + KNOB_GAP      # the knob's underside (gen_schematic.KNOB_MODEL_Z, for the 3D model, matches)
 ENC_SHAFT_CUT = ENC_SHAFT_TOP - (KNOB_Z + KNOB_DEPTH)   # cut this much off the shaft so the knob sits at KNOB_Z
-OLED_GLASS = (26.7, 19.26, 1.6)   # glass with its tape (the drawing allows up to 2.3), centred across the module
+OLED_GLASS = (26.7, 19.26, 1.6)   # glass with its tape (the drawing allows up to 2.3; the Robu module measures
+                                  # 2.7 over board and glass), centred across the module
 OLED_GLASS_IN = 4.27           # glass from the pin edge (and from the far edge)
 OLED_ACTIVE = (21.744, 10.864) # active area, centred across the module,
 OLED_ACTIVE_IN = 6.37          # this far from the pin edge
@@ -175,7 +176,8 @@ OLED_BOARD_T = 1.2             # the module's PCB
 OLED_BACK_H = 1.2              # parts on the module's back (its regulator, SOT-23)
 OLED_HOLE_D, OLED_HOLE_IN = 2.0, 2.0   # its four mounting holes, centred this far in from each edge
 OLED_FPC_W = 16.0              # the glass's flex cable wraps round the far edge, in a 14 mm notch in the board
-OLED_PEG_D = 1.7               # pegs on the boss through the module's holes, located and held by melting
+OLED_PEG_D = 1.4               # pegs on the boss through the module's holes, located and held by melting;
+                               # well under the hole, as a printed peg comes out fat
 OLED_PEG_PROUD = 1.0           # their tips (or hot glue) this far past the module's back
 OLED_PLUG = (19.0, 10.8, 2.8)  # 1x4 right-angle header in J101/J201 and a Dupont plug on it, pointing under the
                                # module: length from the pin row, width, height above the PCB
