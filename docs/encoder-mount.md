@@ -22,7 +22,7 @@ under the knob. Heights are from the top of the PCB.
 | Washer and nut | `z = 9.0…11.3` |
 | Knob underside | `z = 14.5`, 5.5 mm above the deck |
 | Knob underside, fully pushed | `z = 13.7`, 2.4 mm above the nut |
-| Shaft cut, with an 11 mm blind bore | 1.0 mm, leaving 9 mm of D flat in the knob |
+| Shaft cut, with an 11 mm blind bore | To 19.0 mm above the body: 1.0 mm off the drawing's 20 mm, leaving 9 mm of D flat in the knob |
 | Plate opening | 18 × 18 mm |
 | PCB opening | 18 × 20 mm |
 

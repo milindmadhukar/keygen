@@ -35,6 +35,7 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 | 6 × 6 × 5 mm tact switch | 2 | The reset button |
 | JST-PH side-entry connector (S2B-PH-K-S) | 2 | For the battery |
 | EC11 encoder with switch, 20 mm D shaft | 2 | |
+| M7 × 0.75 nut and washer | 2 | Hold each encoder in the top frame. Taken from a WH148 potentiometer |
 | 1×5 right-angle male pin header, 2.54 mm | 2 | Cut from the OLED's header strip |
 | Female–female jumper wires | 10 | Five per half, for the encoder |
 | 0.96 in. I2C OLED, pins GND VCC SCL SDA | 2 | Some modules swap GND and VCC: don't use those |
@@ -213,7 +214,10 @@ order-form settings and what to check in the fab's design check (DFM) report are
   [`tools/case_geometry.py`](tools/case_geometry.py) to what you measure and run `tools/regen.py`:
   it works out how high the knob sits and how much to cut off the shaft (`ENC_SHAFT_CUT`, printed
   by `python3 tools/case_geometry.py`). The case itself doesn't change.
-- **Encoder shafts:** with A = 11.0 and B = 2.0 mm the shaft is cut by **1.0 mm**. Print the
+- **Encoder shafts:** with A = 11.0 and B = 2.0 mm the knob wants **19.0 mm** of shaft above the
+  encoder's body (`python3 tools/case_geometry.py` prints it as "shaft to keep above the encoder
+  body"). Measure the delivered shaft from the body's top face to its tip and cut off only what is
+  past that: 1.0 mm from a shaft at the drawing's 20 mm, nothing from one at 19 mm or less. Print the
   [test coupon](docs/encoder-mount.md#test-coupon) first, and dry-fit the delivered encoder, washer,
   nut and knob on it **before cutting**: the knob's D bore must land on the shaft's flat, with the
   knob clear of the nut when pushed. Then cut: tape the body against filings, hold the shaft so it

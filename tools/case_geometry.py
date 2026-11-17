@@ -672,6 +672,7 @@ def deck_clearances(h):
             "knob above the deck top": KNOB_GAP,
             "knob top above the keycap tops": KNOB_Z + KNOB_H - (PLATE_TOP + CAP_SKIRT + CAP_H),
             "shaft to cut off": ENC_SHAFT_CUT,
+            "shaft to keep above the encoder body": KNOB_Z + KNOB_DEPTH - ENC_BOSS_BOTTOM,
             "D flat left inside the knob": ENC_SHAFT_TOP - ENC_SHAFT_CUT - max(ENC_FLAT_FROM, KNOB_Z + KNOB_HUB_UP)}
 
 
