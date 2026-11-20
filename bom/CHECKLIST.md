@@ -70,7 +70,7 @@ about ₹23,000 (at ₹67 per AU$ and ₹95 per US$ on 2026-10-30, with customs 
 | [x] | Kapton tape, 12 mm × 33 m | 1 roll | Amazon.in (ordered 2026-11-08) | [AR Kapton 12 mm](https://www.amazon.in/dp/B0DQYJ7569) | ₹139 | |
 | [x] | Kapton tape, 8 mm | 1 roll | Makerbazaar (ordered 2026-11-16, MB/805629) | | ₹69 | Also insulates a protection board on its cell |
 | [x] | Keycap and switch puller, 2-in-1 | 1 | StacksKB (ordered 2026-11-14, #40698) | [Switch Puller + Keycap puller](https://stackskb.com/store/switch-puller-keycap-puller/) | ₹200 | Same order as the switches |
-| [ ] | Double-sided tape, thin (0.3 mm or less) | 1 roll | Stationery shop | | ~₹30 | Holds the battery in its bay and the plate foam under the plate. Tissue tape, not foam tape |
+| [ ] | Double-sided tape, thin (0.3 mm or less) | 1 roll | Amazon.in (to order) | 3M TA-91091-P1-2 tissue tape, 12 mm × 50 m, white | | Holds the battery in its bay and the plate foam under the plate. Tissue tape, not foam tape |
 | [ ] | Superglue, heat-shrink tubing, a paint pen | 1 of each | Stationery or hardware shop | | ~₹100 | Superglue for the OLED plug; hot glue for the floor magnets; heat-shrink for the battery joints; the pen marks pin 1 on the OLED plug |
 | [ ] | Bench tools: iron, solder, wick, IPA, multimeter, calipers, 1.3 and 1.5 mm hex keys, flush cutters, fine hacksaw, pliers, file, craft knife, steel ruler, hot glue | Check what you have | | | | Listed in [INSTRUCTIONS.md](../INSTRUCTIONS.md#tools). The flush cutters are in the Amazon.in order (₹217) |
 | [x] | Hotswap sockets, Kailh | 66 of 100 | Already owned | | | |
