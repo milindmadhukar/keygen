@@ -58,8 +58,9 @@ LEDGE_Z = PLATE_BOT - (GASKET_T - GASKET_SQUEEZE)
 CEIL_Z = PLATE_TOP + (GASKET_T - GASKET_SQUEEZE)
 SPLIT_Z = PLATE_BOT            # bottom shell / top frame joint
 TOP_Z = CEIL_Z + 2.0
-CONTROLLER_DEPTH = g.CONTROLLER_H + g.NANO_T + 2.9   # socketed-controller envelope below the PCB's underside: its
-                               # parts and trimmed pin tails (about 1.5 mm) under the board, and 1.4 mm to spare
+CONTROLLER_DEPTH = 9.4         # reserved below the PCB's underside for the socketed controller: the measured socket
+                               # stack and board, their parts and trimmed pin tails (about 1.5 mm) and at least 1.4 mm to spare
+assert g.CONTROLLER_H + g.NANO_T + 2.9 <= CONTROLLER_DEPTH, "the socketed controller outgrows its reserved depth"
 FLOAT_GAP = 1.5                # under the controller, so the floating stack can travel
 CAVITY_Z = -PCB_T - CONTROLLER_DEPTH - FLOAT_GAP
 FLOOR_T = 3.0

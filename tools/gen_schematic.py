@@ -164,8 +164,8 @@ PCB_T = 1.6        # board thickness, mm
 # The controller on the underside, z down from the PCB's underside. SOCKET_H and PIN_CARRIER_H are the
 # figures that depend on the parts bought: measure them once they arrive and set them here, and the
 # case's floor and USB-C port follow (tools/case_geometry.py).
-SOCKET_H = 3.0     # machined female header body under the PCB
-PIN_CARRIER_H = 1.9   # plastic carrier of the machined male pins, on the socket; the controller rests on it
+SOCKET_H = 3.02    # machined female header under the PCB: 2.7 mm body on 0.32 mm brass shoulders, which stop on the board (measured)
+PIN_CARRIER_H = 1.7   # plastic carrier of the machined male pins, on the socket; the controller rests on it (measured)
 CONTROLLER_H = SOCKET_H + PIN_CARRIER_H   # PCB underside to the controller
 NANO_T = 1.6       # nRF52840 SuperMini board
 USB_C = (8.94, 3.26)   # its mid-mount USB-C receptacle, width x height, centred on the board's thickness

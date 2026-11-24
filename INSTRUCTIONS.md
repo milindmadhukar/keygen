@@ -282,7 +282,9 @@ separate CNC router job.
 **When:** once the controller sockets, their pins and the OLED modules have arrived. With calipers,
 measure the plastic body of a female socket strip and the plastic carrier of the male pin strip,
 then push the pins into the socket and measure the two together: the controller rests on top of
-that stack. If they are not 3.0 mm and 1.9 mm, set `SOCKET_H` and `PIN_CARRIER_H` in
+that stack. The case is set for the strips in the parts list: a 2.7 mm socket body on brass
+shoulders that stop on the board 0.32 mm proud of it, and a 1.7 mm carrier, 4.72 mm from the board
+to the controller. If yours differ, set `SOCKET_H` (body and shoulders) and `PIN_CARRIER_H` in
 [`tools/gen_schematic.py`](tools/gen_schematic.py) and run `tools/regen.py` before printing. Check
 the OLED module as in [Switch plates](#switch-plates): the top frame holds its glass.
 
