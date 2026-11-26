@@ -9,8 +9,8 @@
  *   - on battery: off unless allowed (&kg_bl, saved); when allowed, the brightness is capped at
  *     KEYGEN_BATTERY_LIGHTING_BRT, halved below DIM_BELOW % charge and off below OFF_BELOW %, each
  *     with 5 % of hysteresis, so the cell's sag under load can't make the lighting flap.
- * Whenever the lighting is off, so is the LED supply (the 5 V boost, ZMK's ext-power on P0.08):
- * dark SK6812s still draw about 1 mA each.
+ * Whenever the lighting is off, so is the LED supply (the 5 V boost behind its switch, ZMK's
+ * ext-power on P0.08): dark SK6812s still draw about 1 mA each.
  *
  * A change the module didn't make (an &rgb_ug key, or the central's command on the peripheral) is
  * taken as the user's wish. Every relevant event schedules one re-check of the whole policy.
@@ -84,6 +84,12 @@ static void enforce(struct k_work *work) {
     if ((!loaded && k_uptime_get() < 5000) || zmk_rgb_underglow_get_state(&on) != 0) {
         return;
     }
+    /* the bring-up build shows its own effect: ZMK's restored state would override EFF_START */
+    static bool test_effect_set;
+    if (IS_ENABLED(CONFIG_KEYGEN_LIGHTING_TEST) && !test_effect_set) {
+        zmk_rgb_underglow_select_effect(CONFIG_ZMK_RGB_UNDERGLOW_EFF_START);
+        test_effect_set = true;
+    }
     int brt = zmk_rgb_underglow_calc_brt(0).b;
 
     /* anything the module didn't do was the user (or the central, on the right half) */
@@ -97,7 +103,8 @@ static void enforce(struct k_work *work) {
     }
 
     bool usb = zmk_usb_is_powered();
-    bool active = zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
+    /* the bring-up build stays lit when idle: it runs before any key can be pressed to wake it */
+    bool active = IS_ENABLED(CONFIG_KEYGEN_LIGHTING_TEST) || zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE;
     int target = user.brt;
     bool powered = usb;
     if (!usb) {
