@@ -1,0 +1,265 @@
+/*
+ * Keygen: the OLED screens on the keyboard. ZMK's custom status screen hook gets an empty LVGL
+ * screen, and this file draws Keygen's own screens (src/ui) itself: it fills a kg_state from ZMK,
+ * renders it into a 1-bit framebuffer and writes that to the SSD1306, all on ZMK's display work
+ * queue, so it never runs alongside LVGL. LVGL draws its empty screen once and is idle after that.
+ *
+ * The left half knows the whole keyboard's state. The right half, a split peripheral, knows its
+ * own battery, the link and caps lock; ZMK doesn't send it the layer or the typing speed.
+ */
+
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/device.h>
+#include <zephyr/drivers/display.h>
+#include <zephyr/kernel.h>
+#include <zephyr/random/random.h>
+
+#include <lvgl.h>
+
+#include <zmk/battery.h>
+#include <zmk/display.h>
+#include <zmk/display/status_screen.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/activity_state_changed.h>
+#include <zmk/events/battery_state_changed.h>
+#include <zmk/events/position_state_changed.h>
+#include <zmk/events/usb_conn_state_changed.h>
+#include <zmk/usb.h>
+
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#include <zmk/ble.h>
+#include <zmk/endpoints.h>
+#include <zmk/events/ble_active_profile_changed.h>
+#include <zmk/events/endpoint_changed.h>
+#include <zmk/events/keycode_state_changed.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/hid.h>
+#include <zmk/keymap.h>
+#else
+#include <zmk/events/split_peripheral_status_changed.h>
+#include <zmk/split/bluetooth/peripheral.h>
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+#include <zmk/events/wpm_state_changed.h>
+#include <zmk/wpm.h>
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#include <zmk/events/hid_indicators_changed.h>
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
+#include <zmk/rgb_underglow.h>
+#endif
+
+#include "kg_ui.h"
+
+#define CENTRAL IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#define REFRESH_MS 1000 /* at least one frame a second, for the clocks and the WPM history */
+#define CAPS_LOCK BIT(1) /* HID LED report: bit 0 num lock, bit 1 caps lock */
+
+static const struct device *const oled = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
+
+static kg_fb fb;
+static uint8_t tiles[KG_FB_SIZE];
+static struct kg_state state;
+static bool active = true;
+
+/* written by the event listeners, read when a frame is drawn */
+#if CENTRAL
+static uint8_t battery_right = KG_BATTERY_UNKNOWN;
+#endif
+static uint8_t wpm;
+static bool linked;
+static bool caps;
+
+static void render(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(render_work, render);
+
+static void schedule(uint32_t ms) {
+    k_work_reschedule_for_queue(zmk_display_work_q(), &render_work, K_MSEC(ms));
+}
+
+/* the framebuffer is rows of 16 bytes, leftmost pixel in the top bit; the SSD1306 takes pages of
+ * 8 rows, one byte a column with the top row in the bottom bit */
+static void to_tiles(void) {
+    for (int page = 0; page < KG_H / 8; page++) {
+        for (int x = 0; x < KG_W; x++) {
+            uint8_t col = 0;
+            for (int bit = 0; bit < 8; bit++) {
+                int y = page * 8 + bit;
+                if (fb[y * KG_STRIDE + x / 8] & (0x80 >> (x % 8))) {
+                    col |= BIT(bit);
+                }
+            }
+            tiles[page * KG_W + x] = col;
+        }
+    }
+}
+
+static void collect(void) {
+    struct kg_state *s = &state;
+
+    s->usb_power = zmk_usb_is_powered();
+    s->wpm = wpm;
+    s->linked = linked;
+
+#if CENTRAL
+    s->output = zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_USB ? KG_OUT_USB : KG_OUT_BLE;
+    int profile = zmk_ble_active_profile_index();
+    s->profile = profile >= 0 && profile < KG_PROFILES ? profile : 0;
+    for (int i = 0; i < KG_PROFILES; i++) {
+        s->profiles[i] = zmk_ble_profile_is_open(i) ? KG_PROFILE_OPEN : KG_PROFILE_PAIRED;
+    }
+    s->host_connected = zmk_ble_active_profile_is_connected();
+    s->battery[0] = zmk_battery_state_of_charge();
+    s->battery[1] = battery_right;
+    int layer = zmk_keymap_highest_layer_active();
+    s->layer = layer >= 0 && layer < KG_LAYERS ? layer : 0;
+    s->mods = zmk_hid_get_explicit_mods();
+#else
+    s->battery[0] = KG_BATTERY_UNKNOWN;
+    s->battery[1] = zmk_battery_state_of_charge();
+    s->linked = zmk_split_bt_peripheral_is_connected();
+    s->layer = 0;
+    s->mods = 0;
+#endif
+
+    s->caps = caps;
+
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
+    bool on = false;
+    zmk_rgb_underglow_get_state(&on);
+    struct zmk_led_hsb hsb = zmk_rgb_underglow_calc_hue(0);
+    s->light.on = on;
+    s->light.effect = zmk_rgb_underglow_calc_effect(0);
+    s->light.hue = hsb.h;
+    s->light.sat = hsb.s;
+    s->light.brt = hsb.b;
+    s->light.brt_max = CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX;
+#endif
+}
+
+static void render(struct k_work *work) {
+    if (!active || !device_is_ready(oled)) {
+        return;
+    }
+    collect();
+    uint32_t next = kg_ui_render(fb, &state, k_uptime_get_32());
+    to_tiles();
+    struct display_buffer_descriptor desc = {
+        .buf_size = sizeof(tiles),
+        .width = KG_W,
+        .height = KG_H,
+        .pitch = KG_W,
+    };
+    display_write(oled, 0, 0, &desc, tiles);
+    schedule(next && next < REFRESH_MS ? next : REFRESH_MS);
+}
+
+lv_obj_t *zmk_display_status_screen(void) {
+    kg_ui_init(CENTRAL ? KG_SIDE_LEFT : KG_SIDE_RIGHT, sys_rand32_get(), k_uptime_get_32());
+    schedule(0);
+    return lv_obj_create(NULL);
+}
+
+static int display_listener(const zmk_event_t *eh) {
+    const struct zmk_activity_state_changed *act = as_zmk_activity_state_changed(eh);
+    if (act) {
+        bool now_active = act->state == ZMK_ACTIVITY_ACTIVE;
+        if (now_active && !active) {
+            kg_ui_wake(k_uptime_get_32());
+        }
+        active = now_active;
+        if (!active) {
+            k_work_cancel_delayable(&render_work);
+            return ZMK_EV_EVENT_BUBBLE;
+        }
+    }
+
+    const struct zmk_position_state_changed *pos = as_zmk_position_state_changed(eh);
+    if (pos && pos->state) {
+        kg_ui_skip_boot(k_uptime_get_32());
+    }
+
+#if CENTRAL
+    const struct zmk_peripheral_battery_state_changed *pb =
+        as_zmk_peripheral_battery_state_changed(eh);
+    if (pb) {
+        battery_right = pb->state_of_charge;
+    }
+#else
+    const struct zmk_split_peripheral_status_changed *link =
+        as_zmk_split_peripheral_status_changed(eh);
+    if (link) {
+        linked = link->connected;
+    }
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+    const struct zmk_hid_indicators_changed *ind = as_zmk_hid_indicators_changed(eh);
+    if (ind) {
+        caps = ind->indicators & CAPS_LOCK;
+    }
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+    const struct zmk_wpm_state_changed *w = as_zmk_wpm_state_changed(eh);
+    if (w) {
+        wpm = w->state > 255 ? 255 : w->state;
+    }
+#endif
+
+    if (active) {
+        schedule(0);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+
+ZMK_LISTENER(keygen_display, display_listener);
+ZMK_SUBSCRIPTION(keygen_display, zmk_activity_state_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_position_state_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_battery_state_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_usb_conn_state_changed);
+#if CENTRAL
+ZMK_SUBSCRIPTION(keygen_display, zmk_peripheral_battery_state_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_endpoint_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(keygen_display, zmk_keycode_state_changed);
+#else
+ZMK_SUBSCRIPTION(keygen_display, zmk_split_peripheral_status_changed);
+#endif
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+ZMK_SUBSCRIPTION(keygen_display, zmk_wpm_state_changed);
+#endif
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+ZMK_SUBSCRIPTION(keygen_display, zmk_hid_indicators_changed);
+#endif
+
+#if CENTRAL
+/* the link to the right half: the left is the Bluetooth central of that connection only */
+static void link_update(struct bt_conn *conn, bool up) {
+    struct bt_conn_info info;
+    if (bt_conn_get_info(conn, &info) == 0 && info.role == BT_CONN_ROLE_CENTRAL) {
+        linked = up;
+        if (active) {
+            schedule(0);
+        }
+    }
+}
+
+static void connected(struct bt_conn *conn, uint8_t err) {
+    if (!err) {
+        link_update(conn, true);
+    }
+}
+
+static void disconnected(struct bt_conn *conn, uint8_t reason) { link_update(conn, false); }
+
+BT_CONN_CB_DEFINE(keygen_display_conn) = {
+    .connected = connected,
+    .disconnected = disconnected,
+};
+#endif

@@ -13,6 +13,10 @@ config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
 config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY
     default y
 
+# words per minute, for the left OLED; the right half never sees the keycodes
+config ZMK_WPM
+    default y if ZMK_DISPLAY
+
 endif
 
 if SHIELD_KEYGEN_LEFT || SHIELD_KEYGEN_RIGHT

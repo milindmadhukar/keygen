@@ -20,7 +20,7 @@ name: 04 - firmware options
 - **Power management**: deep sleep and low-power BLE, which give weeks to months per charge with the LEDs off.
 - **External power control**: drives only the LED supply switch (P0.08), cutting the boost's supply and the LED rail when the LEDs are off.
 - **Encoders on both halves**: both defined in the shared `.dtsi`, the right one running on the peripheral. The left knob scrolls through ZMK's mouse emulation (`CONFIG_ZMK_POINTING`); the right one sends volume, page and brightness keys. Mapping: [[12 - final design#Knobs]].
-- **Displays**: ZMK's status screen on each half's SSD1306 OLED (`CONFIG_ZMK_DISPLAY`). The left shows output, Bluetooth profile, layer and battery; the right its own battery and link. It blanks when the keyboard goes idle (`CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE`). A gpio-hog holds P0.13 high so the OLED keeps its 3.3 V supply.
+- **Displays**: Keygen's own screens on each half's SSD1306 OLED (`CONFIG_ZMK_DISPLAY` with a custom status screen, `firmware/module/src/display.c`): a boot animation, then the status. The left shows output, Bluetooth profiles, both batteries, the link, caps lock, layer, modifiers and words per minute; the right its own battery, the link and caps lock. It blanks when the keyboard goes idle (`CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE`). A gpio-hog holds P0.13 high so the OLED keeps its 3.3 V supply.
 - **ZMK Studio**: live keymap changes over USB or Bluetooth, no reflash needed.
 
 ### Configuration workflow

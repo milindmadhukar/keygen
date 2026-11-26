@@ -32,7 +32,7 @@ clearances, including the battery stack at full gasket travel.
 | Keys | 66 (33 per half): 52 × 1u, 14 × 1.25u |
 | Thumb cluster | 2 × 2 block rotated 30° (two 1u over two 1.25u) plus one 1.25u key per hand |
 | Encoders | HongYan EC11H with a 20 mm D shaft on each half, fixed to the top frame and plugged into a pin header on the PCB, with a 17 mm aluminium D-shaft knob, in the key matrix. Left: scroll wheel, press for middle click. Right: volume, press to mute |
-| Displays | 0.96 in. 128 × 64 SSD1306 OLED per half (I2C), held in the top frame and plugged into the PCB, showing ZMK's status screen |
+| Displays | 0.96 in. 128 × 64 SSD1306 OLED per half (I2C), held in the top frame and plugged into the PCB, showing Keygen's own boot animation and status screens |
 | Switches | Akko V3 Lavender Purple Pro (tactile, 5-pin) in Kailh hotswap sockets (CPG151101S11) |
 | Keycaps | Blank DSA PBT, smoke translucent |
 | Lighting | 33 SK6812MINI-E reverse-mount RGB backlights per half, on a 5 V rail from a TPS613222A boost behind a MOSFET switch that the firmware turns off with the lighting. An SN74LV1T125 buffer drives their data at 5 V. ZMK's addressable RGB driver; on battery the lighting is optional (a System-layer key), dimmer, and off on a low cell |
@@ -88,11 +88,10 @@ still need a powered prototype test before brightness or battery life can be pro
 
 ![Close up on the left half's knob, OLED window and thumb cluster](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-thumbs.jpg)
 
-**Status screen.** ZMK's status screen on the left OLED: Bluetooth profile, battery and layer. The
-Keygen screens, with their boot animation and lighting menu, are in
-[`firmware/README.md`](firmware/README.md#oled-screens).
+**Status screen.** Each OLED runs Keygen's own screens: a boot animation, then the status. They
+are in [`firmware/README.md`](firmware/README.md#oled-screens).
 
-![Close up on the left half's OLED showing ZMK's status screen, beside the knob](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-oled.jpg)
+![Close up on the left half's OLED beside the knob](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-oled.jpg)
 
 **Case layers.** Bottom shell, case foam, standoff screws, PCB, switch pads, shims and standoffs,
 plate foam, gasket strips under and over the plate tabs, plate and top frame.

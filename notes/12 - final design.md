@@ -90,10 +90,10 @@ Each half has an EC11 encoder (push switch, 20 mm D shaft) with a 17 × 13 mm kn
 
 ## Status display
 
-Each half has a 0.96 in. OLED running ZMK's status screen, which is the main status display:
+Each half has a 0.96 in. OLED running Keygen's own screens (`firmware/module/src/display.c` drawing `src/ui`), the main status display. Each starts with a 5 s boot animation, then shows:
 
-- **Left (central):** output (USB/BLE), Bluetooth profile, layer and battery
-- **Right:** its own battery and link
+- **Left (central):** output (USB/BLE), the five Bluetooth profiles, both batteries, the link to the right half, caps lock, layer, modifiers and words per minute
+- **Right:** the link, its own battery and caps lock. ZMK doesn't send the peripheral the layer or the typing speed, so it shows BASE and an empty words-per-minute graph
 - It blanks when the keyboard goes idle (`CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE`).
 
 The per-key LEDs also show status:
@@ -248,7 +248,7 @@ The one community module needed is `zmk-rgb-matrix` for per-key RGB and indicato
 - Zephyr 4.1 changes that mattered: NFC pins as GPIO is `&uicr { nfct-pins-as-gpios; };` (the Kconfig option is gone), EC11 needs `CONFIG_EC11_TRIGGER_GLOBAL_THREAD=y`.
 - The config lives in `firmware/` of the hardware repo. ZMK's reusable workflow can't handle a nested config path (issue #3006), so `config_path: firmware` with the shield under `firmware/boards/`; that board root is deprecated but works.
 - The physical layout for ZMK Studio is generated from the PCB's KLE by `tools/gen_zmk_layout.py`.
-- Both halves set `&uicr { nfct-pins-as-gpios; };` for the encoder lines. ZMK's ext-power drives only the LED supply switch (P0.08); a gpio-hog holds P0.13 high so the OLED keeps its power. `CONFIG_ZMK_DISPLAY` runs the status screen, and `CONFIG_ZMK_POINTING` the left knob's scroll.
+- Both halves set `&uicr { nfct-pins-as-gpios; };` for the encoder lines. ZMK's ext-power drives only the LED supply switch (P0.08); a gpio-hog holds P0.13 high so the OLED keeps its power. `CONFIG_ZMK_DISPLAY` with `CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM` runs Keygen's screens, and `CONFIG_ZMK_POINTING` the left knob's scroll.
 
 ## PCB
 

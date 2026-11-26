@@ -23,9 +23,10 @@ firmware/
     │                                           OLED on I2C (P0.17/P0.20), P0.13 held on for its power
     └── Kconfig.*, keygen.zmk.yml
 module/                             a ZMK module, loaded through ../zephyr/module.yml
-├── CMakeLists.txt, Kconfig         KEYGEN_BATTERY_LIGHTING and its limits
+├── CMakeLists.txt, Kconfig         KEYGEN_BATTERY_LIGHTING and its limits, KEYGEN_OLED_SCREENS
 ├── dts/bindings/behaviors/         keygen,behavior-battery-lighting (&kg_bl)
 ├── src/power/battery_lighting.c    the lighting on battery, built into both halves
+├── src/display.c                   fills a kg_state from ZMK and draws src/ui on each half's OLED
 ├── src/ui/                         the OLED screens: plain C on a 128 × 64, 1-bit framebuffer
 │   ├── kg_ui.c, kg_ui.h            status screens and the lighting menu, from one kg_state
 │   ├── kg_boot.c                   the boot animation
@@ -108,10 +109,14 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 
 ## OLED screens
 
-The screens in [`module/src/ui`](module/src/ui) are not yet built into the firmware, which still
-runs ZMK's status screen. [`tools/render_oled.py`](../tools/render_oled.py) compiles them on the PC
-and plays scripted scenes through them; the videos below (MP4, linked from each picture) are its
-output, pixel for pixel, at the panel's 2:1 with square pixels.
+Each half's OLED runs the screens in [`module/src/ui`](module/src/ui) in place of ZMK's status
+screen: [`module/src/display.c`](module/src/display.c) fills their state from ZMK and writes each
+frame to the SSD1306. The right half is a split peripheral: ZMK gives it the link, its battery and
+caps lock, but not the layer or the typing speed, so it shows BASE and an empty words-per-minute
+graph. The firmware sets the OLED up at power-on, so plug a module in with the half switched off.
+[`tools/render_oled.py`](../tools/render_oled.py) compiles the same screens on the PC and plays
+scripted scenes through them; the videos below (MP4, linked from each picture) are its output,
+pixel for pixel, at the panel's 2:1 with square pixels.
 
 ```sh
 python3 tools/gen_oled_assets.py   # module/src/ui/kg_assets.{c,h}: fonts, icons and logo
@@ -146,9 +151,9 @@ each half, then dissolves into the status screen; a key press skips it.
 
 ### Lighting menu
 
-On the right OLED, beside the right knob. Turning the knob changes the selected setting and pressing
-it moves to the next: power, effect (Solid, Breathe, Spectrum, Swirl), hue, saturation, brightness
-and speed. On battery power it notes that the LEDs light only on USB power.
+Drawn for the right OLED, beside the right knob: power, effect (Solid, Breathe, Spectrum, Swirl),
+hue, saturation, brightness and speed, with a note on battery power that the LEDs light only on USB
+power. Nothing in the keymap opens it yet; the right knob sets the volume.
 
 [![Right OLED lighting menu: power, effect, hue, saturation, brightness and speed](https://github.com/milindmadhukar/keygen/releases/download/media/oled-light-menu-poster.png)](https://github.com/milindmadhukar/keygen/releases/download/media/oled-light-menu.mp4)
 
@@ -158,7 +163,7 @@ and speed. On battery power it notes that the LEDs light only on USB power.
 |---|---|
 | Matrix | 5 rows × 7 columns per half, COL2ROW; the right half's columns are offset by 7 |
 | Encoders | EC11 on each half, A on P0.10, B on P0.09 (NFC pins as GPIO); each press at row 0 / column 6 |
-| OLED | 0.96 in. 128 × 64 SSD1306 per half on I2C (SDA P0.17, SCL P0.20, address 0x3C), mounted upside down so the image is turned 180°. ZMK's status screen: output, Bluetooth profile, layer and battery on the left; the right half's battery and link on the right. Blanks when idle. Powered from the nice!nano's 3.3 V output, which P0.13 keeps on |
+| OLED | 0.96 in. 128 × 64 SSD1306 per half on I2C (SDA P0.17, SCL P0.20, address 0x3C), mounted upside down so the image is turned 180°. Keygen's own screens ([`display.c`](module/src/display.c)): a boot animation, then the status (above). Blanks when idle. Powered from the nice!nano's 3.3 V output, which P0.13 keeps on |
 | Mouse | Scroll only, for the left knob (ZMK pointing) |
 | LEDs | 33 SK6812MINI-E per half on P0.06. ZMK's addressable RGB driver (`CONFIG_ZMK_RGB_UNDERGLOW`, `&rgb_ug`) runs them as one strip. The output is capped at 40 % (fresh-build initial PWM is about 16 % because ZMK scales its 40 % start value by that cap), and P0.08 (ext-power) enables the 5 V LED boost. The Keygen module ([`battery_lighting.c`](module/src/power/battery_lighting.c)) alone turns the lighting on and off, and saves what you set (on or off, brightness, lighting on battery): off when idle; on USB as you set it; on battery off unless SYS + `Z` allows it, and when allowed capped at half the brightness scale (20 % PWM), halved below 20 % charge and off below 10 %, each with 5 % of hysteresis. Each half follows its own USB and cell, so the halves can differ. Whenever the lighting is off, the module turns the boost off too. Check the rail voltage and current during bring-up ([logic audit](../docs/logic-audit.md)) |
 | Host | USB-C on the left half or Bluetooth, 5 profiles; USB is used while plugged in |

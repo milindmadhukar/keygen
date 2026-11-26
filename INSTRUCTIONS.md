@@ -610,7 +610,8 @@ last soldering on the board, so do it before the switch pads go on: a hot iron m
    flat along the module's back, between its parts, towards its far edge, and hold them there with
    a strip of Kapton tape. The plug is not keyed and fits the header either way round, so mark
    pin 1 (GND) on it and beside the header with a paint pen.
-6. Push the plug onto the header and power the half: check the status screen appears. Until the
+6. With the half switched off, push the plug onto the header, then switch it on: check the boot
+   animation and then the status screen appear (the firmware sets the OLED up at power-on). Until the
    case is closed the module hangs on its lead; don't let it rest on the board while powered.
    Unplug it again before the next steps.
 
@@ -890,8 +891,8 @@ plate and PCB. The plate and PCB have openings that clear it as they float. Deta
 ## Flashing
 
 The firmware is three UF2 files: `keygen_left`, `keygen_right` and `settings_reset`, plus two for
-bring-up, `keygen_left-led-test` and `keygen_right-led-test`, which light the LEDs on their own, on
-battery too, and save nothing. To get them,
+bring-up, `keygen_left-led-test` and `keygen_right-led-test`, which light the LEDs on their own in a
+rolling rainbow, on battery too, and save nothing. To get them,
 open the [Firmware workflow](https://github.com/milindmadhukar/keygen/actions/workflows/firmware.yml)
 on GitHub, pick the latest successful run, and download its `keygen-firmware` artifact (this needs a
 GitHub account); unzip it. Artifacts expire after 90 days. Or build them yourself with

@@ -1,3 +1,11 @@
+config KEYGEN_OLED_SCREENS
+    bool "Keygen's own OLED screens"
+    default y
+    depends on ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    help
+      The boot animations and status screens in src/ui, drawn by src/display.c in place of ZMK's
+      status screen. Needs ZMK_DISPLAY_STATUS_SCREEN_CUSTOM.
+
 config KEYGEN_BATTERY_LIGHTING
     bool "Per-key lighting on battery: opt-in, dimmer, and off on a low cell"
     default y
