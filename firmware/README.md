@@ -59,7 +59,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 - `Esc`: tap for Esc, hold for Ctrl.
 - `Caps Word`: capitals until the end of the word.
 - Shift, Ctrl and Alt are on the left half only. The right half's 1u thumb keys are `:` (above
-  Space) and dictation (above Enter: Ctrl+Alt+Space, OpenWhispr's toggle); its outer bottom key is
+  Backspace) and dictation (above Enter: Ctrl+Alt+Space, OpenWhispr's toggle); its outer bottom key is
   `_`.
 - The two 1.25u thumb keys hold the NAV and FN layers. Holding both gives SYS.
 - Left knob (the left key marked ↻): a scroll wheel on every layer; press for a middle click. With
@@ -86,7 +86,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 | `1` … `0`, `=`, `-` | F1 … F10, F11, F12 |
 | `U` `I` `O` / `J` `K` `L` / `M` `,` `.` | Numpad 7 8 9 / 4 5 6 / 1 2 3 |
 | `[` `]` | 0 and `.` |
-| `Bksp` | Delete |
+| `Space` (left thumb) | Delete |
 | `Caps Word` | Caps Lock |
 | `Q` `W` | Print Screen, Insert |
 | `S` `D` `F` | Previous, play/pause, next track |

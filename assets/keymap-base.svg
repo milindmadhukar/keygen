@@ -399,7 +399,7 @@ path.combo { stroke: #7f7f7f; }
 </g>
 <g transform="translate(350, 294) rotate(30.0)" class="key keypos-63">
 <rect rx="6" ry="6" x="-26" y="-33" width="52" height="66" class="key"/>
-<text x="0" y="0" class="key tap">Bksp</text>
+<text x="0" y="0" class="key tap">Space</text>
 </g>
 <g transform="translate(398, 322) rotate(30.0)" class="key keypos-64">
 <rect rx="6" ry="6" x="-26" y="-33" width="52" height="66" class="key"/>
@@ -411,7 +411,7 @@ path.combo { stroke: #7f7f7f; }
 </g>
 <g transform="translate(714, 294) rotate(-30.0)" class="key keypos-66">
 <rect rx="6" ry="6" x="-26" y="-33" width="52" height="66" class="key"/>
-<text x="0" y="0" class="key tap">Space</text>
+<text x="0" y="0" class="key tap">Bksp</text>
 </g>
 <g transform="translate(780, 268) rotate(-15.0)" class="key keypos-67">
 <rect rx="6" ry="6" x="-33" y="-26" width="66" height="52" class="key"/>

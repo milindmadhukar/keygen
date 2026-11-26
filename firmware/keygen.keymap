@@ -73,7 +73,7 @@
 // | Shft |  Z  |  X  |  C  |  V  |  B  |                          |  N  |  M  |  ,  |  .  |  /  |   _  |
 // |  `   |CapsW|  (  |  )  |                                                  |  [  |  ]  |  {  |  }  |
 //                        | Ctrl | Alt |                    |Dictat|  :   |
-//                 | NAV  | Bksp |Super|                    |Enter |Space |  FN  |
+//                 | NAV  |Space |Super|                    |Enter | Bksp |  FN  |
             bindings = <
     &kp EQUAL  &kp N1 &kp N2 &kp N3 &kp N4 &kp N5    &mkp MCLK &kp C_MUTE    &kp N6 &kp N7 &kp N8    &kp N9  &kp N0   &kp MINUS
     &kp TAB    &kp Q  &kp W  &kp E  &kp R  &kp T                   &kp Y  &kp U  &kp I     &kp O   &kp P    &kp BSLH
@@ -81,7 +81,7 @@
     &kp LSHFT  &kp Z  &kp X  &kp C  &kp V  &kp B                   &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp UNDER
     &kp GRAVE  &caps_word &kp LPAR &kp RPAR                                      &kp LBKT  &kp RBKT &kp LBRC &kp RBRC
                              &kp LCTRL &kp LALT                    &kp LC(LA(SPACE)) &kp COLON
-                   &mo NAV   &kp BSPC  &kp LGUI                    &kp RET  &kp SPACE &mo FN
+                   &mo NAV   &kp SPACE &kp LGUI                    &kp RET  &kp BSPC  &mo FN
             >;
 
             sensor-bindings = <&scroll_encoder &inc_dec_kp C_VOL_DN C_VOL_UP>;
@@ -106,7 +106,7 @@
         fn_layer {
             display-name = "Fn";
 // Number row: F1-F10, F11 on =, F12 on -. Numpad under the right hand (0 and . on the [ ] keys).
-// Bksp = Del, CapsW = Caps Lock, Q = PrtSc, W = Ins, S D F = prev / play-pause / next.
+// Space (left thumb) = Del, CapsW = Caps Lock, Q = PrtSc, W = Ins, S D F = prev / play-pause / next.
             bindings = <
     &kp F11 &kp F1 &kp F2 &kp F3 &kp F4 &kp F5    &trans &kp C_PP    &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &kp F12
     &trans  &kp PSCRN &kp INS &trans &trans &trans            &trans &kp N7 &kp N8 &kp N9 &trans  &trans
