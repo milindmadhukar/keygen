@@ -180,23 +180,35 @@ path.combo { stroke: #7f7f7f; }
 <g transform="translate(664, 172)" class="key trans keypos-7">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
 </g>
-<g transform="translate(742, 42)" class="key trans keypos-8">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<g transform="translate(742, 42)" class="key keypos-8">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">LEDs</text>
 </g>
-<g transform="translate(798, 35)" class="key trans keypos-9">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<g transform="translate(798, 35)" class="key keypos-9">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Effect</text>
 </g>
-<g transform="translate(854, 28)" class="key trans keypos-10">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<g transform="translate(854, 28)" class="key keypos-10">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">Hue</text>
 </g>
-<g transform="translate(910, 35)" class="key trans keypos-11">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<g transform="translate(910, 35)" class="key keypos-11">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
+<tspan x="0" dy="-0.6em">Bright</tspan><tspan x="0" dy="1.2em">+</tspan>
+</text>
 </g>
-<g transform="translate(966, 49)" class="key trans keypos-12">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key trans"/>
+<g transform="translate(966, 49)" class="key keypos-12">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
+<tspan x="0" dy="-0.6em">Bright</tspan><tspan x="0" dy="1.2em">−</tspan>
+</text>
 </g>
-<g transform="translate(1029, 49)" class="key trans keypos-13">
-<rect rx="6" ry="6" x="-33" y="-26" width="66" height="52" class="key trans"/>
+<g transform="translate(1029, 49)" class="key keypos-13">
+<rect rx="6" ry="6" x="-33" y="-26" width="66" height="52" class="key"/>
+<text x="0" y="0" class="key tap">
+<tspan x="0" dy="-1.2em">LEDs</tspan><tspan x="0" dy="1.2em">on</tspan><tspan x="0" dy="1.2em">battery</tspan>
+</text>
 </g>
 <g transform="translate(35, 105)" class="key trans keypos-14">
 <rect rx="6" ry="6" x="-33" y="-26" width="66" height="52" class="key trans"/>

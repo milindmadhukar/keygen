@@ -102,6 +102,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 | `=` | Forget the current Bluetooth profile's pairing |
 | `Q` `W` `E` | Output to USB, to Bluetooth, toggle |
 | `A` `S` `D` `F` `G` | LEDs on/off, effect, hue, brighter, dimmer |
+| `6` `7` `8` `9` `0` `-` | The same, then lighting on battery (as `Z`) |
 | `Z` | Lighting on battery: allow or forbid (saved, forbidden at first; shown in ZMK Studio as Battery Lighting) |
 | `Esc` | Unlock ZMK Studio |
 | `T` / `Y` | Reset the left / right half |
