@@ -84,7 +84,7 @@
                    &mo NAV   &kp BSPC  &kp LGUI                    &kp RET  &kp SPACE &mo FN
             >;
 
-            sensor-bindings = <&scroll_encoder &inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&scroll_encoder &inc_dec_kp C_VOL_DN C_VOL_UP>;
         };
 
         nav_layer {
