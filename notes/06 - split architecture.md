@@ -28,7 +28,7 @@ name: 06 - split architecture
 ## Power per half
 
 - **LiPo pouch** with a protection board (the controller has no over-discharge cut-off), a JST-PH connector, and a slide switch driving a P-MOSFET. Capacity, size and placement: [[12 - final design#Power]].
-- **Charging:** each half charges from its own USB-C through the controller's charger, at about 300 mA with its BOOST link bridged: about fourteen hours for an empty 4000 mAh cell with lights off. On USB the controller runs from USB, while the LED boost still draws from the cell rail. With no battery fitted, the keys, OLED and Bluetooth run from USB and the lighting has no supply. A **1-to-2 USB-C cable** supplies both controllers from one USB source.
+- **Charging:** each half charges from its own USB-C through the controller's charger, at its stock current of about 100 mA with the BOOST link left open: about forty hours for an empty 4000 mAh cell with lights off, an hour or two for a day's use. On USB the controller runs from USB, while the LED supply still draws from the cell rail. With no battery fitted, the keys, OLED and Bluetooth run from USB and the lighting has no supply. A **1-to-2 USB-C cable** supplies both controllers from one USB source.
 - **Drain:** the right half (peripheral) uses far less than the left (central), so it charges less often.
 
 ### RGB and the battery
@@ -45,7 +45,7 @@ The ZMK [power profiler](https://zmk.dev/power-profiler) estimates battery life 
 The config is in the repo's `firmware/`. Details: [[12 - final design#Firmware as built (2026-10-20)]].
 
 - Split enabled, left as central, right as peripheral.
-- External power control on, driving only the LED boost's enable (P0.08), so it cuts the LED rail when the LEDs are off. A Keygen module sets the lighting policy on battery. A gpio-hog holds P0.13 high so each OLED keeps its 3.3 V supply.
+- External power control on, driving only the LED supply switch (P0.08), so it cuts the boost's supply and the LED rail when the LEDs are off. A Keygen module sets the lighting policy on battery. A gpio-hog holds P0.13 high so each OLED keeps its 3.3 V supply.
 - Idle after 30 s: OLEDs and LEDs off, Bluetooth connected. Deep sleep after 1 hour, timed by each half on its own and never on that half's USB power. A key or knob press wakes a half by rebooting it; turning a knob does not.
 - Both encoders are defined in the shared `.dtsi`; the right one runs on the peripheral.
 - Each half runs ZMK's status screen on its OLED, blanked when the keyboard goes idle.

@@ -287,25 +287,22 @@ LEFT_PARTS = {
     # battery load switch: P-MOSFET and its gate resistor, between the controller and the slide switch
     "Q1":  dict(x=MCU_X + 12.25, y=TOP_EDGE + 8.0, back=True),
     "R1":  dict(x=MCU_X + 12.25, y=TOP_EDGE + 13.5, back=True),
-    # the LED boost's enable pull-down: below the boost on the left, above it on the right, where
-    # that half's boost group is turned half a turn (right= gives the right half's own position)
-    "R3":  dict(x=MCU_X + 21.25, y=TOP_EDGE + 29.5, back=True, rot=270, right=dict(x=215.0, y=12.4, rot=0)),
-    # reset: x is the body's centre, so the two halves' buttons mirror; its origin (pad 1) sits
-    # 3.25 mm off the centre, toward +x on both halves once flipped to the back
-    "SW91": dict(x=MCU_X + 20.25, y=TOP_EDGE + 36.0, back=True, body_dx=-3.25),
 }
-# The LED boost (U2, TPS61023) and its parts, between the battery connector and the board edge.
-# Offsets from U2 in mm; the layout follows the datasheet's example (section 10.2): the inductor
-# beside the IC with the SW trace between its pin rows, the output capacitors across VOUT and GND,
-# the input capacitor across VIN and GND. U2's pinout isn't symmetric, so the right half turns the
-# whole group half a turn instead of mirroring it, and sits higher, clear of its battery connector.
-BOOST = [   # (ref, dx, dy, rot)
-    ("U2", 0.0, 0.0, 90), ("L1", -2.6, 0.0, 90),
-    ("C1", -0.9, -3.65, 0), ("C4", -0.9, -6.05, 0),       # 2 x 22 uF at VOUT
-    ("C3", -0.9, 3.6, 180),                                # 10 uF at VIN
-    ("R2", 2.75, -2.3, 270), ("R4", 2.75, 2.6, 270),       # feedback divider
-]
-BOOST_AT = {"left": (155.4, 23.5), "right": (216.3, 18.6)}  # U2, KLE frame (board mm minus OFF)
+# The reset button and the LED supply, on the back between the battery connector and the board edge:
+# the button above the connector, clear of the battery plug's path, and below it the switch (Q2,
+# AO3401A) with its driver (Q3, AO3400A) and resistors, then the 5 V boost (U2, TPS613222A) with its
+# inductor and capacitors, 1 mm or more apart so an iron reaches each. The inductor's SW end and the
+# boost's SW pin face each other: the switching path is about 4-6 mm, on one layer. The right half's group is
+# laid out on its own, clear of its battery connector.
+# (x, y, KiCad orientation once on the back), footprint origins, KLE frame.
+POWER_GROUP = {
+    "left": {"SW91": (157.65, 17.75, 90.0), "Q2": (153.9125, 21.8, 0.0), "Q3": (154.3125, 30.4, 0.0),
+             "R2": (158.4, 22.3, 90.0), "R3": (154.0, 34.8, 0.0), "R4": (158.4, 28.0, 90.0), "C3": (154.0, 26.0, 0.0),
+             "L1": (158.4, 34.3, -90.0), "U2": (157.73, 40.2, 180.0), "C1": (152.2, 40.0, 0.0), "C4": (154.6, 43.6, 0.0)},
+    "right": {"SW91": (218.33, 17.75, 90.0), "Q2": (217.3125, 21.8, 0.0), "Q3": (217.1125, 31.4, 0.0),
+              "R2": (213.1, 22.3, 90.0), "R3": (217.0, 36.6, 90.0), "R4": (213.1, 28.0, 90.0), "C3": (217.0, 26.4, 90.0),
+              "L1": (213.1, 34.3, -90.0), "U2": (213.33, 41.6, 180.0), "C1": (217.6, 42.8, 90.0), "C4": (213.4, 47.2, 0.0)},
+}
 # The 100 nF beside each LED (C111-C143, C211-C243): (x, y) in the key's frame from the switch
 # centre, and its turn relative to the key. Each spot is clear of the routed copper, within reach of
 # the LED rail and as close to its LED's VDD pad as the board allows, with room for an iron: 0.5 mm
@@ -431,11 +428,10 @@ def build():
             if side == "right" and "right" in p:
                 q = p["right"]; B.place(f"{prefix}{base + int(n)}", q["x"], q["y"], q["rot"], back=p["back"]); continue
             B.place(f"{prefix}{base + int(n)}", mir(p["x"]) - p.get("body_dx", 0), p["y"], p.get("rot", 0), back=p["back"])
-        ax, ay = BOOST_AT[side]
-        for ref, dx, dy, r in BOOST:
-            if side == "right": dx, dy, r = -dx, -dy, r + 180
+        for ref, (x, y, r) in POWER_GROUP[side].items():
             prefix, n = re.match(r"([A-Z]+)(\d+)$", ref).groups()
-            B.place(f"{prefix}{base + int(n)}", ax + dx, ay + dy, r, back=True)
+            fp = B.place(f"{prefix}{base + int(n)}", x, y, 0, back=True)
+            fp.SetOrientationDegrees(r); fp.SetPosition(mm(x, y))
         for ref, (x, y, r) in BUFFER[side].items():
             prefix, n = re.match(r"([A-Z]+)(\d+)$", ref).groups()
             B.place(f"{prefix}{base + int(n)}", x, y, r, back=True)

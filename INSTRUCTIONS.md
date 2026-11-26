@@ -21,13 +21,14 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 | SK6812MINI-E LED | 66 | Reverse-mount, one per key. The fiddliest part: buy spares |
 | 1N4148W diode, SOD-123 | 68 | 34 per half: one per key and one for each encoder's push switch |
 | Kailh hotswap socket (CPG151101S11) | 66 | |
-| AO3401A P-MOSFET, SOT-23 | 2 | The battery switch |
-| 1 MΩ resistor, 1206 | 2 | |
-| TPS61023 boost converter, SOT-563 | 2 | The LED boost. 0.5 mm pitch |
+| AO3401A P-MOSFET, SOT-23 | 4 | The battery switch and the LED switch |
+| AO3400A N-MOSFET, SOT-23 | 2 | The LED switch's driver |
+| 1 MΩ resistor, 1206 | 4 | The two switches' gate resistors |
+| TPS613222A boost converter, SOT-23-5 | 2 | The LED boost, fixed 5 V |
 | 1 µH inductor, 1210 (TDK TMS322512ALM-1R0MTAA) | 2 | For the boost |
 | 22 µF capacitor, 16 V X7R, 1206 | 4 | The boost's output |
 | 10 µF capacitor, 1206 | 4 | The boost's input and the last LED |
-| 732 kΩ and 100 kΩ resistors, 1 %, 1206 | 2 + 4 | The boost's feedback divider and enable pull-down |
+| 100 kΩ resistor, 1206 | 4 | The LED switch's gate and enable resistors |
 | SN74LV1T125 buffer, SOT-23-5 | 2 | The LED data buffer |
 | 330 Ω resistor, 0805 | 2 | Beside the first LED |
 | 100 nF capacitor, 0805 | 2 | At the buffers. The 66 footprints beside the LEDs are optional |
@@ -94,7 +95,6 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 - Kapton tape
 - Isopropyl alcohol (90 % or more) and an old toothbrush, for flux residue
 - A magnifier, for every surface-mount joint: a headband loupe, or a phone camera at 2–3× zoom
-- Optional: a hot-air rework station, for the TPS61023 boost (see [LED boost and data buffer](#led-boost-and-data-buffer))
 - A USB-C cable and a computer, to flash and test
 - A 1.3 mm hex key (button heads), a 1.5 mm hex key (case screws), and an iron tip or heat-set tool
   for the inserts
@@ -331,19 +331,18 @@ The surface-mount parts are small. Their real sizes, smallest pin spacing first:
 
 | Part | Body | Legs | On each half |
 | :--- | :--- | :--- | :--- |
-| TPS61023 boost, SOT-563 | 1.6 × 1.6 mm | 6, 0.5 mm apart (0.15 mm between pads) | 1 (U102 / U202) |
-| SN74LV1T125 buffer, SOT-23-5 | 2.9 × 1.6 mm | 5, 0.95 mm apart | 1 (U103 / U203) |
-| AO3401A MOSFET, SOT-23 | 2.9 × 1.3 mm | 3: two 1.9 mm apart on one side, one on the other | 1 (Q101 / Q201) |
+| TPS613222A boost and SN74LV1T125 buffer, SOT-23-5 | 2.9 × 1.6 mm | 5, 0.95 mm apart | 2 (U102, U103 / U202, U203) |
+| AO3401A and AO3400A MOSFETs, SOT-23 | 2.9 × 1.3 mm | 3: two 1.9 mm apart on one side, one on the other | 3 (Q101–Q103 / Q201–Q203) |
 | 330 Ω resistor and 100 nF capacitor, 0805 | 2.0 × 1.25 mm | 2 ends | 2 |
 | 1N4148W diode, SOD-123 | 2.7 × 1.6 mm | 2, on pads 2.4 mm apart | 34 |
-| Resistors and capacitors, 1206; inductor, 1210 | 3.2 × 1.6 mm, 3.2 × 2.5 mm | 2 ends | 8 and 1 |
+| Resistors and capacitors, 1206; inductor, 1210 | 3.2 × 1.6 mm, 3.2 × 2.5 mm | 2 ends | 9 and 1 |
 
 ### Practise first
 
 The PCB order brings five boards per half and the build uses one of each, so solder on a spare
-board before the real one: five or six diodes, a 0805 resistor, a SOT-23 and one TPS61023. The
-shopping list has spares of each (12 diodes, 8 MOSFETs, 3 buffers, 3 boosts, 23 of the 330 Ω
-resistors). Move on to the real board once the practice joints look right under the magnifier.
+board before the real one: five or six diodes, a 0805 resistor, a SOT-23 and a SOT-23-5. The
+shopping list has spares of each (12 diodes, 6 P-MOSFETs, 3 N-MOSFETs, 3 buffers, 3 boosts, 23 of
+the 330 Ω resistors). Move on to the real board once the practice joints look right under the magnifier.
 
 ### How to solder each one
 
@@ -377,37 +376,22 @@ The power switch beside them is through-hole: it goes on with the battery connec
 
 ---
 
-## LED boost and data buffer
+## LED switch, boost and data buffer
 
-The LED boost, on the back between the battery connector and the board edge (on the right half the
-group is turned half a turn and sits higher):
+The LED supply, on the back below the reset button, between the battery connector and the board
+edge, from the top of the group down:
 
-- TPS61023 boost **U102 / U202**, first of the group, before its neighbours are in the way. It is
-  the smallest part on the board: 1.6 mm square, six legs 0.5 mm apart. Its pads run 0.6 mm out
-  past the legs, so the iron works on the pad tips, not on the legs. Practise it on a spare board
-  first (see [Practise first](#practise-first)).
-  1. Find pin 1: a dot or bevel on the chip, matching the mark beside the footprint. Pins 1–3 run
-     down one side, 4–6 back up the other.
-  2. Flux the six pads. Put a thin layer of solder on the pin 1 pad only.
-  3. Set the chip on its pads with the tweezers, pin 1 to the mark, and touch the pin 1 pad tip until
-     the solder flows. Under the magnifier, check that all six legs sit centred on their pads,
-     on both sides. If not, reheat and nudge; don't go on until they do.
-  4. Tack pin 4, the opposite corner, the same way.
-  5. Flux again. With a little solder on the tip, touch each remaining pad tip for a second: the
-     solder runs along the pad under the leg. Then go back over pins 1 and 4.
-  6. Under the magnifier, look along both rows for solder joining two legs. To clear a bridge, add
-     flux, lay the wick over it and press the iron on top.
-  7. Before fitting the parts around it, set the multimeter to continuity and test each neighbouring
-     pair of pads: 1–2, 2–3, 4–5, 5–6. None may beep, as each pin is on its own net (FB, EN, VIN,
-     GND, SW, VOUT).
+- AO3401A P-MOSFET **Q102 / Q202**, the switch, and 1 MΩ resistor **R102 / R202** beside it.
+- 10 µF capacitor **C103 / C203** and 100 kΩ resistor **R104 / R204**.
+- AO3400A N-MOSFET **Q103 / Q203**, the switch's driver. It looks the same as the AO3401A: keep
+  the two in their labelled bags. 100 kΩ resistor **R103 / R203** next to it.
+- 1 µH inductor **L101 / L201**, upright by the board edge.
+- TPS613222A boost **U102 / U202** below the inductor: three legs on one side, two on the other,
+  pin 1 (SW) at the footprint's mark. Tack one corner leg, check all five sit on their pads, then
+  solder the rest and look for bridges.
+- 22 µF capacitors **C101, C104 / C201, C204** beside and below the boost.
 
-  With a hot-air station instead: flux the pads, set the chip, and heat it at about 330 °C on a low
-  airflow until it settles onto its pads. A mobile-phone repair shop can also fit the chip in a
-  few minutes; take the board and the chip, then do the steps from the inductor on.
-- 1 µH inductor **L101 / L201**, beside it.
-- 22 µF capacitors **C101, C104 / C201, C204** and 10 µF capacitor **C103 / C203**.
-- 732 kΩ resistor **R102 / R202** and 100 kΩ resistor **R104 / R204**, the feedback divider beside
-  it, and 100 kΩ resistor **R103 / R203** below it (above it on the right half).
+The MOSFETs go on like the battery switch's: the lone leg first, then the other two.
 
 The data buffer and the LED capacitors:
 
@@ -418,6 +402,8 @@ The data buffer and the LED capacitors:
 - 10 µF capacitor **C105 / C205**, beside the last LED.
 - The footprints beside each LED (**C111–C143 / C211–C243**) stay empty. Fit 100 nF in a few of
   them only if the chain glitches on a full-white step.
+
+![LED switch close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-ledswitch.png)
 
 ![LED boost close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-boost.png)
 
@@ -434,7 +420,7 @@ The data buffer and the LED capacitors:
 All three are through-hole: place them on the back and solder them on the front.
 
 - JST-PH side-entry connector **BT101 / BT201**, turned to match its outline on the map.
-- 6 mm reset button **SW191 / SW291**, the one labelled GENERATE.
+- 6 mm reset button **SW191 / SW291**, the one labelled GENERATE, above the battery connector.
 - SK12D07VG5 slide switch **SW190 / SW290**, at the top edge, its body flat on the board and its knob
   out over the edge. Solder the three pins and the two mounting tabs, then trim them flush on the
   front. Pad 3 is unconnected.
@@ -455,8 +441,8 @@ upside down compared with most keyboards: chip and USB-C away from the PCB.
 1. Before soldering, check the SuperMini with the multimeter: **B+** (pad 13), **GND** and **VCC**
    (pad 16). On USB, VCC must read 3.3 V: some SuperMini batches have no 3.3 V regulator and put
    about 4.7 V there, which would overdrive the OLED's lines. Check `INFO_UF2.TXT` on its drive
-   shows a nice!nano-compatible bootloader. Then bridge its **BOOST** link, the two pads of the unfitted 0 Ω link on its back, with a
-   solder blob or a 0 Ω resistor: the charger then charges at about 300 mA.
+   shows a nice!nano-compatible bootloader. Leave its BOOST (BI-PROG) link open: bridged, the
+   charger runs near 100 °C.
 2. Cut two 12-pin lengths of the female socket strip and two of the round male pins. Push the socket
    strips into the footprint from the back, push the male pins into the sockets, and lay the
    controller on the pins.
@@ -485,11 +471,12 @@ Keep the pins' plastic carrier on: it stays between the socket and the controlle
    body diode still conducts, so check the polarity even with it off.
 5. **LED supply, before any LED goes on.** Flash the LED test build (`keygen_left-led-test` or
    `keygen_right-led-test`, see [Flashing](#flashing)), plug in the battery and USB, and measure the
-   LED rail at C101 / C201 against GND: 4.83–5.08 V. Above that, the boost's feedback resistor
-   R102 / R202 has a bad joint and the rail would sit at 5.5–6 V, past the LEDs' rating: fix it first.
+   LED rail at C101 / C201 against GND: 4.85–5.15 V. Near 0 V, the switch is off: check Q102 / Q202,
+   Q103 / Q203 and R104 / R204. About the battery's voltage less half a volt, the boost isn't
+   switching: check U102 / U202 and L101 / L201.
 6. **Charge current.** With the multimeter in series with the battery and USB plugged in, confirm
-   about 300 mA. An empty 4000 mAh cell takes about fourteen hours. With no battery fitted, the keys, OLED and
-   Bluetooth run from USB, but the lighting has no supply.
+   about 100 mA. An empty 4000 mAh cell takes about forty hours; a day's use, an hour or two. With
+   no battery fitted, the keys, OLED and Bluetooth run from USB, but the lighting has no supply.
 7. **Lead length.** Measure the battery lead from the pouch to the end of the plug. It runs about
    50 mm in the case, from the bay to **BT101 / BT201**; with less than about 80 mm, plug it in
    before taping the cell down (see [Battery](#battery)).
@@ -927,7 +914,7 @@ halves do not pair, flash `settings_reset-nice_nano.uf2` to both, then the norma
 | Half does not run on battery | Red wire on the **+** pad. Battery above 3.0 V. Slide switch on. Q101 / Q201 and R101 / R201 soldered |
 | One key does not work | Switch fully seated, pins straight. Diode present and the right way round. Socket joints. Continuity from the socket to the controller pin |
 | Several keys register at once | A diode missing or reversed, or a short between a row and a column |
-| LEDs dark from one point on | The first dark LED or the one before it: a bad joint, or turned the wrong way. Data from P0.06 through the buffer (U103 / U203) and R105 / R205 reaching the first LED. The LED rail at about 4.95 V while the LEDs are on; if not, the boost (U102 / U202, its inductor, capacitors and divider), its enable (P0.08, R103 / R203) and B+. SYS + `A` toggles the strip, and on battery SYS + `Z` must allow it; check the rail voltage, not its visible state alone |
+| LEDs dark from one point on | The first dark LED or the one before it: a bad joint, or turned the wrong way. Data from P0.06 through the buffer (U103 / U203) and R105 / R205 reaching the first LED. The LED rail at about 5 V while the LEDs are on; if not, the LED switch (Q102 / Q202, its driver Q103 / Q203 and R102–R104 / R202–R204), the boost (U102 / U202, its inductor and capacitors), P0.08 and B+. SYS + `A` toggles the strip, and on battery SYS + `Z` must allow it; check the rail voltage, not its visible state alone |
 | OLED blank | Module pin order against the footprint (GND, VCC, SCL, SDA). 3.3 V on VCC, switched on through P0.13. SDA on P0.17, SCL on P0.20, address 0x3C. The screen blanks when idle: press a key |
 | Halves do not connect | Both halves on and charged. Flash `settings_reset` to both, then the normal firmware |
 

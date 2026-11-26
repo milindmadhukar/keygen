@@ -9,8 +9,8 @@ script draws those pieces on the free board between each controller and its thum
   top, left half       the window, upright beside the controller: title bar, KEY over GEN, moon,
                        stars, serial, a stacked frame
   top, right half      crescent moon, STMPD emblem and stars beside the encoder
-  bottom, both halves  the STMPD emblem over a GENERATE button and the flashing hint, under the
-                       reset button (double-tap: bootloader), beside the encoder opening
+  bottom, both halves  the STMPD emblem over a GENERATE button and the flashing hint (double-tap
+                       the reset button: bootloader), beside the encoder opening
   bottom, left half    the logo and the repo link along the bottom edge
   bottom, right half   the maker's line along the bottom edge
   everywhere else      stars, on both faces, wherever the board is free
@@ -437,8 +437,8 @@ def artwork(b):
     # Each piece below sits where nothing clips it: clear of the board edge, the pads and holes (the
     # encoder's pins and mounting slots among them) and the footprints' own silkscreen.
 
-    # bottom, both halves: under the reset button, in the strip between the encoder opening, the
-    # mounting hole above it and the board edge
+    # bottom, both halves: in the strip between the encoder opening, the mounting hole above it and
+    # the board edge
     art["B"].append(place(generate_stack(), 182.1, 137.7, mirror=True))
     art["B"].append(place(generate_stack(), 241.55, 137.7, mirror=True))
 

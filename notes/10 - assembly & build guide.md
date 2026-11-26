@@ -29,17 +29,19 @@ From `fab/BOM.md` (left 1xx, right 2xx):
 |---|---|---|---|
 | AO3401A P-MOSFET (SOT-23), Q101/Q201 | 1 | back | between the controller and the power switch |
 | 1 MΩ resistor (1206), R101/R201 | 1 | back | below the MOSFET |
-| TPS61023 boost (SOT-563), U102/U202 | 1 | back | LED boost, between the battery connector and the board edge; 0.5 mm pitch |
+| AO3401A P-MOSFET (SOT-23), Q102/Q202 | 1 | back | LED supply switch, below the reset button beside the battery connector |
+| AO3400A N-MOSFET (SOT-23), Q103/Q203 | 1 | back | drives the LED supply switch from P0.08 |
+| 1 MΩ + 100 kΩ resistors (1206), R1x2/R1x4 | 1 + 1 | back | LED switch gate pull-up and gate drive |
+| 100 kΩ resistor (1206), R103/R203 | 1 | back | LED_EN pull-down |
+| TPS613222A boost (SOT-23-5), U102/U202 | 1 | back | 5 V LED boost, below the LED switch toward the board edge |
 | 1 µH inductor (1210), L101/L201 | 1 | back | beside the boost |
 | 22 µF capacitors (1206), C1x1/C1x4 | 2 | back | boost output |
 | 10 µF capacitors (1206), C1x3/C1x5 | 2 | back | boost input; beside the last LED |
-| 732 kΩ + 100 kΩ resistors, 1 % (1206), R1x2/R1x4 | 1 + 1 | back | boost feedback, beside the boost |
-| 100 kΩ resistor, 1 % (1206), R103/R203 | 1 | back | boost enable pull-down, below the boost |
 | SN74LV1T125 buffer (SOT-23-5) + 100 nF (0805), U1x3/C1x2 | 1 + 1 | back | LED data buffer, beside the first LED |
 | 330 Ω resistor (0805), R105/R205 | 1 | back | beside the first LED's DIN |
 | SK12D07VG5 power slide switch (through-hole), SW190/SW290 | 1 | back | top edge, knob out; solder and trim on the front |
 | JST-PH 2-pin side-entry, BT101/BT201 | 1 | back | battery connector; + marked on the silkscreen |
-| 6 mm reset button, SW191/SW291 | 1 | back | labelled GENERATE |
+| 6 mm reset button, SW191/SW291 | 1 | back | labelled GENERATE; above the battery connector, below the power switch |
 | nRF52840 SuperMini, U101/U201 | 1 | back | socketed; check B+, GND and VCC first |
 | SK6812MINI-E LED | 33 | back | reverse-mount through the board cut-out |
 | 1N4148W diode (SOD-123) | 34 | back | band (cathode) toward pad 1; D107/D207 is the encoder's, beside its opening |
@@ -52,18 +54,18 @@ From `fab/BOM.md` (left 1xx, right 2xx):
 
 ### 1. Inspect the board
 - Check the LED cut-outs are milled cleanly and nothing is bridged.
-- Continuity: no short between B+, the LED rail, the boost's SW node and GND.
+- Continuity: no short between B+, the boost's input (BOOST_IN), the LED rail, the boost's SW node and GND.
 
 ### 2. Power parts
 - AO3401A and its 1 MΩ gate resistor. The SK12D07VG5 slide switch at the top edge goes on with the through-hole parts.
-- The LED boost first: the TPS61023 (0.5 mm pitch: flux, then a fine tip or hot air; pin 1 to the footprint's mark), its inductor, capacitors and resistors.
+- The LED supply first: the AO3401A and AO3400A switch transistors with their three resistors, then the TPS613222A (SOT-23-5, pin 1 to the footprint's mark), its inductor and capacitors.
 - The SN74LV1T125 buffer, its 100 nF and the 330 Ω beside the first LED, and the 10 µF beside the last LED.
 - JST-PH connector and the reset button.
 - These are the small SMD parts; doing them first keeps the board flat on the mat.
 
 ### 3. Controller
 - Before soldering, check the SuperMini with a multimeter: B+ (pad 13), GND and VCC (pad 16).
-- Bridge the BOOST link on the SuperMini's back (a solder blob or a 0 Ω resistor across its two pads) for about 300 mA charging.
+- Leave the BOOST link on the SuperMini's back open, so the charger runs at its stock 100 mA.
 - Solder the low-profile machined socket strips to the PCB, and the matching round pins to the controller.
 - Seat the controller with its **chip and USB-C facing away from the PCB**. The footprint assumes this. Seated the other way, the pinout is mirrored and battery + lands on a GPIO ([[15 - datasheet audit]]).
 - Check the USB-C end lines up with the board's top edge.
@@ -73,8 +75,8 @@ From `fab/BOM.md` (left 1xx, right 2xx):
 - **Battery polarity:** JST-PH packs come wired both ways round. With a multimeter, confirm the red wire lands on the PCB's **+** pad before plugging in. Swap the crimps if it doesn't.
 - **Protection board:** check the cell has one; the controller has no over-discharge cut-off. A cell without its own gets the separate 1S protection board: its leads to B+ and B−, the JST-PH plug's wires to P+ and P−, taped with Kapton across the lead end.
 - Plug the battery in, then check the slide switch turns the half on and off. Leave the switch **on** while charging.
-- **Charge current:** with the multimeter in series with the battery, confirm about 300 mA on USB. An empty 4000 mAh cell takes about fourteen hours.
-- **LED rail:** about 4.95 V at the boost's output with the lighting on, near 0 V with it off.
+- **Charge current:** with the multimeter in series with the battery, confirm about 100 mA on USB. An empty 4000 mAh cell takes about forty hours; a day's use, an hour or two.
+- **LED rail:** about 5.0 V at the boost's output with the lighting on, near 0 V with it off.
 
 ### 5. LEDs, one column at a time
 - SK6812MINI-E, reverse-mount on the back, lit side through the cut-out. **Mind the corner mark**.
@@ -166,8 +168,8 @@ Key testers: [keyboard-test.space](https://keyboard-test.space), [keyboardchecke
 ### LEDs dark from one point on
 - The first dark LED, or the one before it, has a bad joint or is turned the wrong way.
 - Data from P0.06 through the buffer (U3) and R5 reaching the first LED; the buffer needs the LED rail to run.
-- The LED rail at about 4.95 V while the LEDs are on; if not, check the boost (U2, L1, its capacitors, R2/R4), its enable (P0.08, R3) and B+.
-- LED power comes from the boost, which is off whenever the firmware has the LEDs off. On battery the lighting stays off unless the System-layer Z key allows it.
+- The LED rail at about 5.0 V while the LEDs are on; if not, check B+ on the boost's input (BOOST_IN) through the LED switch (Q2, Q3, R2, R4), its control from P0.08 (LED_EN, R3), then the boost (U2, L1, its capacitors).
+- LED power comes from the boost, whose supply is switched off whenever the firmware has the LEDs off. On battery the lighting stays off unless the System-layer Z key allows it.
 
 ### OLED blank
 - Module pin order against the footprint (GND, VCC, SCL, SDA); a module with GND and VCC swapped gets reverse power.

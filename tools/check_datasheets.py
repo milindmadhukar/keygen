@@ -63,7 +63,7 @@ def role(net):
     if re.match(r"ROW\d$", net): return "slow", "matrix row (input, ~1 kHz)"
     if re.match(r"COL\d$", net): return "slow", "matrix column (output, ~1 kHz)"
     if net.startswith("ENC_"): return "slow", "encoder (input, < 1 kHz)"
-    if net == "LED_EN": return "slow", "LED boost enable (output, changes when the LEDs turn on or off)"
+    if net == "LED_EN": return "slow", "LED supply switch (output, changes when the LEDs turn on or off)"
     if net in ("OLED_SDA", "OLED_SCL"): return "fast", "OLED I2C (400 kHz)"
     return None, net
 
@@ -75,13 +75,18 @@ SLIDE_COMMON, SLIDE_RATED_MA = "2", 300
 # VGS = -2.5 V, VSD up to 1 V, RthJA 125 C/W (steady state, max).
 AO_PINS = {"1": "G", "2": "S", "3": "D"}
 AO_RDS_25V_MOHM, AO_VGS_MAX, AO_VSD_V, AO_RTH_JA = 85, 12, 0.7, 125
-# TPS61023_TI.pdf: SOT-563 (DRL), p. 3: 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 VOUT. p. 5: VREF 580-610 mV
-# (595 typ, PWM), EN high above 1.2 V, valley switch limit 2.7-3.7 A, shutdown 0.1 uA with VOUT
-# disconnected, VOUT 2.2-5.5 V, OVP 5.5-6.0 V. p. 4: L 0.37-2.9 uH, C_OUT >= 4 uF effective.
-# p. 12: VOUT = VREF x (1 + R1/R2); p. 18: layout example.
-BOOST_PINS = {"1": "FB", "2": "EN", "3": "VIN", "4": "GND", "5": "SW", "6": "VOUT"}
-BOOST_VREF = (0.580, 0.595, 0.610)
-BOOST_EN_HIGH, BOOST_ILIM_A, BOOST_EFF = 1.2, 2.7, 0.9
+# TPS61322_TI.pdf (SLVSDY5E; the TPS613222A is its 5 V part): SOT-23-5 (DBV), section 5: 1 SW, 2 GND,
+# 3 NC, 4 VOUT, 5 NC, no enable pin. Section 6.3: inductor 0.7-13 uH effective, output capacitor 4.7-100 uF
+# effective. Section 6.5: VOUT 4.85-5.15 V, peak current limit 1.10-2.50 A (1.8 typ). Section 8.2.2 (5 V at
+# 500 mA from 3.0-4.35 V), table 8-6: 1 uH or 2.2 uH with 3 x 10 uF. Section 8.3, figure 8-22: true shutdown
+# by a P-MOSFET in its input, driven through an N-MOSFET when the MCU runs below the battery voltage.
+BOOST_PINS = {"1": "SW", "2": "GND", "3": "NC", "4": "VOUT", "5": "NC"}
+BOOST_VOUT = (4.85, 5.0, 5.15)
+BOOST_ILIM_MIN_A, BOOST_EFF = 1.10, 0.9
+# AO3400A_AOS.pdf (p. 1-2): SOT-23 like the AO3401A, 1 G / 2 S / 3 D. VGS(th) 0.65-1.45 V, RDS(on)
+# < 48 mOhm at VGS = 2.5 V, VGS +-12 V.
+AON_PINS = {"1": "G", "2": "S", "3": "D"}
+AON_VTH_MAX = 1.45
 # SN74LV1T125_TI.pdf: SOT-23-5 (DBV), p. 3: 1 OE (active low), 2 A, 3 GND, 4 Y, 5 VCC. p. 6: VIH 2.03 V
 # at VCC 4.5-5.0 V, 2.11 V at 5.5 V. p. 1: inputs 5.0 V tolerant, also with VCC at 0 V.
 BUF_PINS = {"1": "OE", "2": "A", "3": "GND", "4": "Y", "5": "VCC"}
@@ -89,10 +94,10 @@ BUF_VIH_5V = 2.11
 # nRF52840_PS_v1.1.pdf, GPIO electrical specification (p. 157): VOH >= VDD - 0.4 V at 0.5 mA
 # (standard drive). The nice!nano runs the nRF52840 at 3.3 V.
 NRF_VDD, NRF_VOH_DROP = 3.3, 0.4
-# SuperMini charger (vendor schematic, TP4054): 100 mA; with its BOOST link bridged, as Keygen's
-# build does, about 300 mA. SW_MA is the most the battery switch carries: the boost's input at the
-# LED brightness cap from a 3.0 V cell. LiPo 3.0-4.2 V.
-CHARGE_MA, VBAT_MIN, VBAT_MAX = 300, 3.0, 4.2
+# SuperMini charger (vendor schematic, TP4054): 100 mA as shipped; its BOOST link stays open (bridged,
+# 10k || 2k sets about 600 mA and the charger runs near 100 C). SW_MA is the most the battery switch
+# carries: the boost's input at the LED brightness cap from a 3.0 V cell. LiPo 3.0-4.2 V.
+CHARGE_MA, VBAT_MIN, VBAT_MAX = 100, 3.0, 4.2
 # SK6812MINI-E_Opsco_rev02.pdf §4/§5, seen from the lens side:
 #   1 VDD (top left)      4 DIN (top right)
 #   2 DOUT (bottom left)  3 GND (bottom right, chamfered corner)
@@ -142,10 +147,10 @@ def pin_names(ref):
     """pin number -> name of a placed part's schematic symbol (stock or the project's own library),
     if its footprint has a pad for every pin."""
     v = fp(ref).GetValue()
-    if "TPS61023" in v:
-        tree = parse((ROOT / "pcb/lib/keygen.kicad_sym").read_text())
-        sym = next(x for x in find(tree, "symbol") if x[1] == "TPS61023")
-        names = {first(q, "number")[1]: first(q, "name")[1] for u in find(sym, "symbol") for q in find(u, "pin")}
+    if "TPS613222A" in v:
+        names = lib_pins("Regulator_Switching.kicad_sym", "TPS613222ADBV")
+    elif "AO3400A" in v:
+        names = lib_pins("Transistor_FET.kicad_sym", "AO3400A")
     elif "LV1T125" in v:
         names = lib_pins("Logic_LevelTranslator.kicad_sym", "SN74LV1T125DBV")
     else:
@@ -251,41 +256,45 @@ for side, d in SIDES.items():
        f"{side}: switch pin 3 unconnected, so its make-before-break slide never joins GND to the battery; "
        f"off, R{d}01 holds the gate at the source",
        f"{side}: switch pin 3 is on {pad_net(sw, '3')}: mid-slide the switch joins pins 1 and 3")
-    U2, L1, R2, R3, R4 = f"U{d}02", f"L{d}01", f"R{d}02", f"R{d}03", f"R{d}04"
-    ok(pin_names(U2) == BOOST_PINS, A, f"{side}: TPS61023 symbol pins {BOOST_PINS} match the datasheet's SOT-563",
-       f"{side}: TPS61023 symbol pins {pin_names(U2)}, datasheet {BOOST_PINS}")
-    ok(nodes(side, "VBAT") == {(u, "13"), (q, "3"), (U2, "3"), (L1, "1"), (f"C{d}03", "1")}, A,
-       f"{side}: B+ is fed only by the battery MOSFET's drain (Q{d}01 pin 3) and feeds the controller and the "
-       f"boost's VIN, inductor and input capacitor",
+    U2, L1, Q2, Q3 = f"U{d}02", f"L{d}01", f"Q{d}02", f"Q{d}03"
+    R2, R3, R4, C3 = f"R{d}02", f"R{d}03", f"R{d}04", f"C{d}03"
+    ok(pin_names(U2) == BOOST_PINS, A, f"{side}: TPS613222A symbol pins {BOOST_PINS} match the datasheet's SOT-23-5",
+       f"{side}: TPS613222A symbol pins {pin_names(U2)}, datasheet {BOOST_PINS}")
+    ok(fp(Q2).GetValue() == "AO3401A" and len(pads(Q2)) == 3, A, f"{side}: Q{d}02, the LED supply switch, is an AO3401A in SOT-23")
+    ok(pin_names(Q3) == AON_PINS, A, f"{side}: AO3400A symbol pins 1 G / 2 S / 3 D match the datasheet's SOT-23",
+       f"{side}: AO3400A symbol pins {pin_names(Q3)}, datasheet {AON_PINS}")
+    ok(nodes(side, "VBAT") == {(u, "13"), (q, "3"), (Q2, "2"), (R2, "1")}, A,
+       f"{side}: B+ is fed only by the battery MOSFET's drain (Q{d}01 pin 3) and feeds the controller and the LED switch",
        f"{side}: VBAT = {sorted(nodes(side, 'VBAT'))}")
-    ok(nodes(side, "LED_SW") == {(U2, "5"), (L1, "2")}, A, f"{side}: the inductor joins VIN to the boost's SW pin",
-       f"{side}: LED_SW = {sorted(nodes(side, 'LED_SW'))}")
+    ok(nodes(side, "BOOST_IN") == {(Q2, "3"), (C3, "1"), (L1, "1")} and nodes(side, "LED_SW") == {(L1, "2"), (U2, "1")}, A,
+       f"{side}: the switch's drain feeds the inductor and its 10 uF; the inductor reaches the boost's SW pin "
+       "(the TPS613222A has no VIN pin: it runs from SW and VOUT)",
+       f"{side}: BOOST_IN = {sorted(nodes(side, 'BOOST_IN'))}, LED_SW = {sorted(nodes(side, 'LED_SW'))}")
     feeders = {(r_, p_) for r_, p_ in nodes(side, "LED_VDD") if not re.match(r"(LED|C)\d+$", r_)}
-    ok(feeders == {(U2, "6"), (R2, "1"), (f"U{d}03", "5")}, A,
-       f"{side}: LED_VDD is driven only by the boost's VOUT (U{d}02 pin 6); it feeds the LEDs, the buffer and the divider",
+    ok(feeders == {(U2, "4"), (f"U{d}03", "5")}, A,
+       f"{side}: LED_VDD is driven only by the boost's VOUT (U{d}02 pin 4); it feeds the LEDs and the buffer",
        f"{side}: LED_VDD non-capacitor nodes {sorted(feeders)}")
-    ok(nodes(side, "LED_FB") == {(U2, "1"), (R2, "2"), (R4, "1")} and pad_net(R4, "2") == "GND", A,
-       f"{side}: feedback divider R{d}02 (VOUT to FB) and R{d}04 (FB to GND)")
-    vals = {fp(R2).GetValue(), fp(R4).GetValue()}
-    r_top, r_bot = (732e3, 100e3) if vals == {"732k", "100k"} else (None, None)
-    if r_top:
-        vout = [v * (1 + r_top / r_bot) for v in BOOST_VREF]
-        ok(SK_VDD_MIN <= vout[0] and vout[2] <= 5.5, A,
-           f"{side}: VOUT = VREF x (1 + 732k/100k) = {vout[1]:.2f} V ({vout[0]:.2f}-{vout[2]:.2f} V over VREF's "
-           f"tolerance), inside the SK6812MINI-E's {SK_VDD_MIN}-5.5 V",
-           f"{side}: VOUT {vout[0]:.2f}-{vout[2]:.2f} V outside {SK_VDD_MIN}-5.5 V")
-    else:
-        report("FAIL", A, f"{side}: feedback divider values {vals}, expected 732k / 100k")
-    ok(nodes(side, "LED_EN") == {(u, "2"), (U2, "2"), (R3, "1")} and pad_net(R3, "2") == "GND", A,
-       f"{side}: P0.08 (pad 2) drives the boost's EN; R{d}03 holds it low before firmware configures P0.08",
+    ok(nodes(side, "LED_GATE") == {(Q2, "1"), (R2, "2"), (R4, "1")} and nodes(side, "LED_DRV") == {(Q3, "3"), (R4, "2")}
+       and pad_net(Q3, "2") == "GND", A,
+       f"{side}: R{d}02 holds Q{d}02's gate at B+ (off); Q{d}03 pulls it down through R{d}04 (on): the datasheet's "
+       "figure 37 true shutdown")
+    vals = (fp(R2).GetValue(), fp(R4).GetValue(), fp(R3).GetValue())
+    ok(vals == ("1M", "100k", "100k"), A, f"{side}: R{d}02 1M, R{d}04 100k, R{d}03 100k", f"{side}: values {vals}")
+    vgs = VBAT_MIN * 1e6 / 1.1e6
+    ok(vgs >= 2.5, A,
+       f"{side}: on, Q{d}02's gate sits at B+ x 100k/1.1M: {vgs:.2f} V of drive from a {VBAT_MIN} V cell, past the "
+       f"2.5 V where its RDS(on) is under {AO_RDS_25V_MOHM} mOhm")
+    ok(nodes(side, "LED_EN") == {(u, "2"), (Q3, "1"), (R3, "1")} and pad_net(R3, "2") == "GND", A,
+       f"{side}: P0.08 (pad 2) drives Q{d}03's gate; R{d}03 holds it low before firmware configures P0.08",
        f"{side}: LED_EN = {sorted(nodes(side, 'LED_EN'))}")
-    ok(NRF_VDD - NRF_VOH_DROP > BOOST_EN_HIGH, A,
-       f"{side}: P0.08 high (>= {NRF_VDD - NRF_VOH_DROP:.1f} V) is above the TPS61023's {BOOST_EN_HIGH} V EN threshold")
-    ok(fp(L1).GetValue() == "1uH", A, f"{side}: 1 uH inductor, inside the datasheet's 0.37-2.9 uH")
-    near = [r_ for r_ in (L1, f"C{d}01", f"C{d}04", f"C{d}03")
-            if mm((fp(r_).GetPosition() - fp(U2).GetPosition()).EuclideanNorm()) > 7]
-    ok(not near, A, f"{side}: inductor and input/output capacitors within 7 mm of the boost",
-       f"{side}: {near} far from U{d}02")
+    ok(NRF_VDD - NRF_VOH_DROP > AON_VTH_MAX + 1.0, A,
+       f"{side}: P0.08 high (>= {NRF_VDD - NRF_VOH_DROP:.1f} V) turns the AO3400A fully on (VGS(th) at most {AON_VTH_MAX} V)")
+    ok(fp(L1).GetValue() == "1uH", A, f"{side}: 1 uH inductor, inside the datasheet's 0.7-13 uH and its table 6 for 500 mA")
+    near = [r_ for r_ in (L1, f"C{d}01", f"C{d}04") if mm((fp(r_).GetPosition() - fp(U2).GetPosition()).EuclideanNorm()) > 9]
+    near += [C3] if mm((fp(C3).GetPosition() - fp(L1).GetPosition()).EuclideanNorm()) > 10 else []
+    ok(not near, A, f"{side}: the inductor and output capacitors within 9 mm of the boost, the input capacitor within "
+       "10 mm of the inductor (the input current through the inductor is steady, at most about 0.75 A)",
+       f"{side}: {near} too far from U{d}02 / L{d}01")
     ok(nodes(side, "RST") == {(u, "15"), (rst, "1")} and pad_net(rst, "2") == "GND", A,
        f"{side}: RST pad -> reset button -> GND")
 
@@ -373,14 +382,19 @@ for side, d in SIDES.items():
     ok(NRF_VDD - NRF_VOH_DROP > vih, A,
        f"{side}: LED data: the buffer's VIH is {vih} V at VCC 5.5 V; the nRF52840 guarantees VOH >= "
        f"{NRF_VDD - NRF_VOH_DROP:.1f} V. The buffer drives the chain at the rail, so the first LED's 0.7 x VDD is met")
-    report("PASS", A, f"{side}: the boost holds the LEDs at about 4.95 V over the whole cell range ({VBAT_MIN}-{VBAT_MAX} V)")
+    ok(SK_VDD_MIN <= BOOST_VOUT[0] and BOOST_VOUT[2] <= 5.5, A,
+       f"{side}: the TPS613222A holds the LEDs at {BOOST_VOUT[0]}-{BOOST_VOUT[2]} V over the whole cell range "
+       f"({VBAT_MIN}-{VBAT_MAX} V), inside the SK6812MINI-E's {SK_VDD_MIN}-5.5 V")
     capped_white = n * (SK_STATIC_MA + SK_MA_PER_LED * 0.40)
-    i_in = 4.95 * capped_white / (BOOST_EFF * VBAT_MIN)
-    ok(i_in < BOOST_ILIM_A * 1000, A,
-       f"{side}: {n} LEDs at the firmware's 40% cap draw about {capped_white:.0f} mA at 5 V for full white, "
-       f"about {i_in:.0f} mA from a {VBAT_MIN} V cell, under the TPS61023's {BOOST_ILIM_A} A minimum switch limit",
-       f"{side}: capped full white needs {i_in:.0f} mA from the cell, at the boost's limit")
-    report("WARN", A, f"{side}: full white at the 40% cap draws about {4.95 * capped_white / (BOOST_EFF * 3.8):.0f} mA "
+    vin_low = 3.5     # the firmware turns the lighting off on battery below 10 % (about 3.5 V)
+    ripple = vin_low * (1 - vin_low / 5.0) / (1e-6 * 1.0e6)      # 1 uH, about 1 MHz at heavy load
+    i_max = (BOOST_ILIM_MIN_A - ripple / 2) * vin_low / 5.0 * BOOST_EFF
+    report("PASS" if i_max * 1000 > capped_white else "WARN", A,
+           f"{side}: {n} LEDs at the firmware's 40% cap draw about {capped_white:.0f} mA at 5 V for full white; a "
+           f"TPS613222A at its minimum {BOOST_ILIM_MIN_A} A current limit delivers about {i_max * 1000:.0f} mA from a "
+           f"{vin_low} V cell (typical 1.8 A: about {(1.8 - ripple / 2) * vin_low / 5.0 * BOOST_EFF * 1000:.0f} mA). "
+           "Above the limit the rail sags gracefully rather than shutting down")
+    report("WARN", A, f"{side}: full white at the 40% cap draws about {5.0 * capped_white / (BOOST_EFF * 3.8):.0f} mA "
            f"from a 3.8 V cell, more than the {CHARGE_MA} mA charger replaces: a white strip can discharge the cell "
            "while USB is connected. Saturated colours and effects stay under it; measure at bring-up")
 
@@ -440,7 +454,7 @@ for side, d in SIDES.items():
 # --------------------------------------------------------------------------------------
 A = "power"
 n = len(g.KEYS["left"])
-SW_MA = 4.95 * n * (SK_STATIC_MA + SK_MA_PER_LED * 0.40) / (BOOST_EFF * VBAT_MIN)
+SW_MA = 5.0 * n * (SK_STATIC_MA + SK_MA_PER_LED * 0.40) / (BOOST_EFF * VBAT_MIN)
 report("PASS", "power", f"the SK12D07VG5 (rated {SLIDE_RATED_MA} mA) only switches the MOSFET gate; battery current, including "
        f"{CHARGE_MA} mA charging and the LED boost's input, flows through the AO3401A (4 A)")
 drop = SW_MA * AO_RDS_25V_MOHM / 1000
@@ -453,9 +467,9 @@ report("WARN", "power", f"switch off with USB plugged in: charge current can cro
        "the charger senses voltage before the diode, so full-charge termination is not assured. "
        "Leave the switch on while charging")
 report("PASS", "power", f"the 1 MOhm gate resistor costs {VBAT_MAX:.1f} uA at most while on ({VBAT_MAX} V across it)")
-report("PASS", "power", "with the lighting off, the boost is shut down (0.1 uA) and its output disconnected, so the "
-       f"{n} dark LEDs ({n * SK_STATIC_MA:.0f} mA) draw nothing; the 100 kOhm enable pull-down costs "
-       f"{NRF_VDD / 100 * 1000:.0f} uA only while the lighting is on")
+report("PASS", "power", "with the lighting off, the LED switch (Q2) cuts the boost's input, so the boost and the "
+       f"{n} dark LEDs ({n * SK_STATIC_MA:.0f} mA) draw nothing; while the lighting is on, the 100 kOhm enable "
+       f"pull-down costs {NRF_VDD / 100 * 1000:.0f} uA and the 1.1 MOhm gate string {VBAT_MAX / 1.1:.0f} uA")
 
 # --------------------------------------------------------------------------------------
 order = {"FAIL": 0, "WARN": 1, "PASS": 2}

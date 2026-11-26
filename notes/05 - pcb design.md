@@ -17,7 +17,7 @@ name: 05 - pcb design
 | Stackup | 2 layers, FR-4 1.6 mm, 1 oz copper, HASL, black soldermask, white silkscreen |
 | Footprints | marbastlib (MX hotswap, EC11, nice!nano) and Keebio-Parts, as git submodules in `lib/` |
 | Mounting | 5 M2 holes per half, placed where nothing else is |
-| Rules | 0.25 mm signal, 0.4 mm power, 0.2 mm clearance (0.15 mm at the LED boost's 0.5 mm pitch pins), 0.15 mm minimum track, 0.2 mm copper-to-edge |
+| Rules | 0.25 mm signal, 0.4 mm power, 0.2 mm clearance, 0.15 mm minimum track, 0.2 mm copper-to-edge. The smallest SMD pitch is 0.95 mm (SOT-23, SOT-23-5) |
 
 ## Key matrix
 
@@ -39,10 +39,10 @@ Each half is **5 rows × 7 columns, COL2ROW**: each switch connects to its colum
 ### Per-key RGB: SK6812MINI-E
 - Reverse-mount on the back, shining up through a window under each switch. Each half has 33 windows (about 3.5 × 3.2 mm) that the fab mills; the LED pads sit about 0.25 mm from them.
 - One daisy chain per half: data runs from the controller (P0.06, a full-speed pin) along the data line to an **SN74LV1T125** buffer (U103/U203, SOT-23-5) on the LED rail beside the first LED, then through a 330 Ω resistor (R105/R205, 0805) into the first LED and through every LED in turn. The buffer reads 3.3 V as high (2.03 V threshold at 5 V) and drives the chain at 5 V.
-- **Power:** the LED rail (LED_VDD) is 4.95 V from a **TI TPS61023** boost (U102/U202, SOT-563) on B+, its enable driven directly from P0.08 and held low by a 100 kΩ resistor. Shut down, it disconnects its output, so the rail sits at 0 V. A 1 µH 1210 inductor, 2 × 22 µF at the output, 10 µF at the input and a 732 kΩ / 100 kΩ feedback divider sit around it on the back between the battery connector and the board edge (on the right half the group is turned half a turn and sits higher), laid out as the datasheet's example.
+- **Power:** the LED rail (LED_VDD) is 5.0 V (4.85–5.15 V) from a **TI TPS613222A** fixed-output boost (U102/U202, SOT-23-5), fed from B+ through a MOSFET switch, TI's own true-shutdown circuit (TPS61322 datasheet, section 8.3, figure 8-22). An **AO3401A P-MOSFET** (Q102/Q202) has its source on B+ and its drain on the boost's input (BOOST_IN), with a 1 MΩ resistor (R102/R202) holding its gate (LED_GATE) at B+ so it is off. An **AO3400A N-MOSFET** (Q103/Q203), its gate on P0.08 (LED_EN) and held low by a 100 kΩ resistor (R103/R203) while the controller boots or sleeps, pulls the gate down through a second 100 kΩ (R104/R204, to LED_DRV): on, the gate sits at B+ × 100k/1.1M, about 3.4 V of gate drive at 3.7 V, and the turn-on is slowed. With the switch off the boost has no supply and the rail sits at 0 V. Around the boost sit a 1 µH 1210 inductor (L101/L201, BOOST_IN to LED_SW), 10 µF at its input (C103/C203) and 2 × 22 µF at its output (C101/C104, C201/C204), the datasheet's 500 mA parts. The group sits on the back below the reset button, beside the battery connector and toward the board edge, its parts 1 mm or more apart for an iron.
 - **Decoupling:** a 10 µF capacitor (C105/C205) beside the last LED, and an optional 0805 100 nF footprint beside every LED (C111–C143, C211–C243), left empty.
-- **Current:** 12 mA per colour, so 36 mA per LED at full white, about 1.2 A for 33 LEDs. Brightness is capped in firmware. Each LED draws about 1 mA even when dark; the boost is off whenever the lighting is.
-- The datasheet's VDD range is 3.7–5.5 V; the boost holds the rail at 4.95 V over the cell's whole 3.0–4.2 V. See [[12 - final design#Schematic]].
+- **Current:** 12 mA per colour, so 36 mA per LED at full white, about 1.2 A for 33 LEDs. Brightness is capped in firmware at 40 % PWM: about 508 mA at 5 V for full white. At the TPS613222A's minimum 1.1 A current limit it delivers roughly 0.5 A from a 3.5 V cell (about 0.9 A at the typical 1.8 A limit); above its limit the rail sags rather than shutting down. Each LED draws about 1 mA even when dark; the LED supply is switched off whenever the lighting is, so the dark LEDs draw nothing.
+- The datasheet's VDD range is 3.7–5.5 V; the boost holds the rail at 5.0 V over the cell's whole 3.0–4.2 V. See [[12 - final design#Schematic]].
 
 ### Rotary encoders
 **EC11** with a push switch and a 20 mm D shaft on each half, fixed to the top frame over an 18 × 20 mm opening in the PCB, below the controller, mirrored: shafts at (167.0, 134.5) left and (256.5, 134.5) right, in board coordinates. A press on the knob goes into the case, not into the gasket-mounted plate and PCB. ENC101 and ENC201 are board-only footprints with no pads, which carry the encoder and knob 3D models. Each encoder connects through a five-wire jumper lead to a 1×5 right-angle 2.54 mm pin header on the back (J102, J202), beside the opening, its pins pointing away from the thumb keys: A, C (GND), B, S1 (COL6), S2 (K06). Each takes a 17 × 13 mm knurled aluminium knob, whose edge sits 10 mm below the OLED, 5.7 mm from the thumb cluster's top key and 9.1 mm from the G/H column. On both halves A is on P0.10 (pad 23) and B on P0.09 (pad 24), both NFC pins used as GPIO. Each push switch is in its half's matrix at row 0 / column 6, with its own 1N4148 (D107, D207) on the back beside the opening.
@@ -53,7 +53,7 @@ A generic **0.96 in. 128×64 SSD1306 I2C module** per half (J101 / J201), on a 1
 ### Power
 - **Battery:** JST-PH 2-pin side-entry connector (BT101/BT201) on the back. A "+" on the silkscreen marks the + pad.
 - **Battery switch:** the SK12D07VG5 right-angle slide switch (through-hole, top edge, knob out) drives the gate of an **AO3401A P-MOSFET** (source on the battery, drain on B+), with a 1 MΩ resistor holding the gate at the source when it is off. Its pin 3 is unconnected: the switch makes before it breaks.
-- **Reset:** a 6 mm button on the back, labelled GENERATE, mirrored between the halves. Double-tap enters the bootloader.
+- **Reset:** a 6 mm through-hole button (SW191/SW291) on the back, labelled GENERATE, above the battery connector, between it and the slide switch near the top edge, clear of the battery plug's path. Double-tap enters the bootloader. The case's reset pinhole in the floor sits under it.
 
 ## Routing
 

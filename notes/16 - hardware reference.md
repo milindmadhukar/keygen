@@ -17,7 +17,7 @@ updated: 2026-10-22T19:00
 - **Matrix:** 5 rows × 7 columns per half, COL2ROW, with a 1N4148W diode (SOD-123, on the back) per key. Each half's
   encoder push switch sits in its matrix at row 0 / column 6.
 - **Controller pins:** both halves use the same pin map, with every edge pin in use. LED data is on
-  P0.06 and the LED boost's enable on P0.08. The OLED's I2C is on P0.17 (SDA) and P0.20 (SCL), both
+  P0.06 and the LED supply switch on P0.08. The OLED's I2C is on P0.17 (SDA) and P0.20 (SCL), both
   full-speed pins. The encoder is on P0.10 and P0.09, the NFC pins, set up as GPIOs in firmware.
   The full pin table is in the build plan (`plan/index.html`).
 - **OLED:** a generic 0.96 in. SSD1306 module per half, held in the top frame on four pegs and
@@ -26,9 +26,10 @@ updated: 2026-10-22T19:00
   lower end with its header along its bottom edge, and the firmware turns the image 180°. It runs
   from the controller's switched 3.3 V output (VCC), which the firmware keeps on through P0.13.
 - **Power and charging:** each half has its own LiPo and charges through its own controller's
-  USB-C at about 300 mA (TP4054, with the controller's BOOST link bridged), about fourteen hours for
-  an empty 4000 mAh cell; a 1-to-2 USB-C cable charges both from one charger. On USB the controller and the
-  OLED run from USB through the module's diode and P-MOSFET; the LED boost runs from B+, so bright
+  USB-C at about 100 mA (TP4054, its stock current, with the controller's BOOST link left open),
+  about forty hours for an empty 4000 mAh cell and an hour or two for a day's use; a 1-to-2 USB-C
+  cable charges both from one charger. On USB the controller and the
+  OLED run from USB through the module's diode and P-MOSFET; the LED supply runs from B+, so bright
   white lighting can still draw more from the cell than the charger replaces. The battery level
   reads full while plugged in. With no battery fitted, the keys, OLED and Bluetooth run from USB
   and the lighting has no supply. Battery life has not been measured (see
@@ -44,14 +45,19 @@ updated: 2026-10-22T19:00
   the battery connector. With a 6.1 mm installed battery stack, it clears assumed 2 mm underside
   parts by 4.4 mm at rest and 2.9 mm at full gasket travel, and stays at least 15 mm from the
   controller's antenna end.
-- **LED power:** a TI TPS61023 synchronous boost (SOT-563, on pads 0.4 mm longer than KiCad's for
-  hand soldering) turns B+ into a 4.95 V LED rail
-  (LED_VDD), inside the SK6812MINI-E's 3.7–5.5 V over the whole charge. P0.08 drives its enable
-  directly (ZMK's ext-power), and a 100 kΩ resistor holds it off while the controller boots or
-  sleeps; shut down, the converter disconnects its output, so the rail sits at 0 V. A 1 µH, 1210
-  inductor (TDK TMS322512ALM-1R0MTAA), 2 × 22 µF at the output, 10 µF at the input and a 732 kΩ /
-  100 kΩ feedback divider complete it, laid out as the datasheet's example. Its switch limit is
-  2.7–3.7 A.
+- **LED power:** a MOSFET switch feeding a TI TPS613222A boost (SOT-23-5, fixed 5.0 V,
+  4.85–5.15 V) turns B+ into the LED rail (LED_VDD), inside the SK6812MINI-E's 3.7–5.5 V over the
+  whole charge. It is TI's own true-shutdown circuit (TPS61322 datasheet, section 8.3, figure 8-22):
+  an AO3401A P-MOSFET from B+ to the boost's input, its gate held at B+ by 1 MΩ, pulled down
+  through 100 kΩ by an AO3400A N-MOSFET whose gate is on P0.08 (ZMK's ext-power, high = LEDs on).
+  On, the P-MOSFET's gate sits at B+ × 100k/1.1M, about 3.4 V of gate drive at 3.7 V, and the
+  turn-on is slowed. A 100 kΩ resistor holds P0.08's line low while the controller boots or
+  sleeps. With the switch off the boost has no supply, the rail sits at 0 V and the dark LEDs draw
+  nothing. A 1 µH, 1210 inductor (TDK TMS322512ALM-1R0MTAA), 10 µF at the input and 2 × 22 µF at
+  the output complete it, the datasheet's 500 mA parts. Its peak current limit is 1.10–2.50 A
+  (1.8 A typical): roughly 0.5 A out from a 3.5 V cell at the minimum, about 0.9 A at the typical,
+  against about 508 mA for full white at the firmware's 40 % cap. Above its limit the rail sags
+  rather than shutting down.
 - **LED data:** P0.06 drives an SN74LV1T125 single buffer beside the first LED, powered from the
   LED rail; its input threshold is 2.03 V at 5 V, so the controller's 3.3 V data drives the chain
   at 5 V, through a 330 Ω resistor into the first LED's DIN. Its inputs take 5.5 V with no supply,
@@ -71,10 +77,11 @@ References and soldering notes for every part are in `fab/BOM.md`.
 | Akko V3 Lavender Purple Pro switch + Kailh hotswap socket | 33 | 33 |
 | 1N4148W diode (SOD-123) | 34 | 34 |
 | SK6812MINI-E RGB LED | 33 | 33 |
-| TPS61023 boost (SOT-563), 1 µH inductor (1210) | 1 + 1 | 1 + 1 |
+| AO3401A P-MOSFET + AO3400A N-MOSFET, SOT-23 (LED supply switch) | 1 + 1 | 1 + 1 |
+| 1 MΩ + 2 × 100 kΩ resistors, 1206 (LED switch gate, LED_EN pull-down) | 1 + 2 | 1 + 2 |
+| TPS613222A boost (SOT-23-5), 1 µH inductor (1210) | 1 + 1 | 1 + 1 |
 | 22 µF capacitors, 1206 (boost output) | 2 | 2 |
 | 10 µF capacitors, 1206 (boost input, last LED) | 2 | 2 |
-| 732 kΩ + 2 × 100 kΩ resistors, 1206 (feedback, enable) | 1 + 2 | 1 + 2 |
 | SN74LV1T125 buffer (SOT-23-5), 330 Ω resistor (0805) | 1 + 1 | 1 + 1 |
 | 100 nF capacitor, 0805 (buffer; 33 optional beside the LEDs) | 1 | 1 |
 | KP 357090P LiPo battery + JST-PH connector | 1 | 1 |
@@ -89,8 +96,8 @@ References and soldering notes for every part are in `fab/BOM.md`.
 - **Routed and DRC clean.** DRC with schematic parity shows 0 errors, 0 warnings, 0 unconnected
   items and 0 parity issues.
 - **Rules:** 0.25 mm signal traces; the battery and LED supply traces 0.4–0.6 mm (0.6 mm for most of
-  them) wherever clearance allows. 0.2 mm clearance (0.15 mm at the LED boost's 0.5 mm-pitch pins),
-  0.15 mm minimum track, 0.2 mm copper-to-edge. That is within JLCPCB's 2-layer capability.
+  them) wherever clearance allows. 0.2 mm clearance, 0.15 mm minimum track, 0.2 mm
+  copper-to-edge; the smallest SMD pitch is 0.95 mm (SOT-23, SOT-23-5). That is within JLCPCB's 2-layer capability.
 - **Mounting holes:** no copper, tracks, vias or ground fill within 3 mm of each M2 hole on either
   face, where the shim, the brass standoff and the screw head bear on the board.
 - **Routing:** Freerouting does most of the signal routing, then a custom grid maze router

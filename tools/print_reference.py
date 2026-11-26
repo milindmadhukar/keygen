@@ -581,7 +581,7 @@ def main():
 
         # power parts, enlarged
         cr = doc.page("Power parts beside each controller, from the back",
-                      "The boost converter, battery switch, LED buffer and their resistors and capacitors.", total)
+                      "The battery switch, the LED switch, the boost converter, the LED buffer and their resistors and capacitors.", total)
         boxes = []
         for name, digit in (("left", "1"), ("right", "2")):
             bat = b.FindFootprintByReference(f"BT{digit}01").GetPosition()     # the parts round it, not C5 at the last LED

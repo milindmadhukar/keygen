@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Widen the battery and LED supply tracks (BAT_RAW, VBAT, LED_VDD) wherever clearance allows.
+"""Widen the battery and LED supply tracks (BAT_RAW, VBAT, BOOST_IN, LED_SW, LED_VDD) wherever
+clearance allows.
 
 The routers lay most tracks at 0.25 mm. These nets carry the LED boost's input current (about
-0.75 A at the 40 % cap, more on a low cell) and the LED rail, so each of their segments narrower
-than 0.6 mm is widened to the first of 0.6, 0.5 or 0.4 mm that keeps 0.21 mm from other nets'
-copper, 0.26 mm from other nets' holes, 0.25 mm from the board edge and out of the keep-out
-areas. Run it after smooth_route.py (which joins only runs of one width), then refill the zones
+0.75 A at the 40 % cap, more on a low cell, through the LED switch: VBAT, BOOST_IN, LED_SW) and
+the LED rail, so each of their segments narrower than 0.6 mm is widened to the first of 0.6, 0.5
+or 0.4 mm that keeps 0.21 mm from other nets' copper, 0.26 mm from other nets' holes, 0.25 mm from
+the board edge and out of the keep-out areas. Run it after smooth_route.py (which joins only runs of one width), then refill the zones
 (cleanup_pcb.py does). Edits are made on the file text. Needs shapely: run it with the keygen-cad
 venv's python (notes/17).
 """
@@ -21,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from sexp import parse, dump, first
 
 PCB = Path(__file__).resolve().parent.parent / "pcb/keygen.kicad_pcb"
-POWER = re.compile(r"/(left|right)/(BAT_RAW|VBAT|LED_VDD)$")
+POWER = re.compile(r"/(left|right)/(BAT_RAW|VBAT|BOOST_IN|LED_SW|LED_VDD)$")
 WIDTHS = (0.6, 0.5, 0.4)
 CLR, HOLE_CLR, EDGE_CLR = 0.21, 0.26, 0.25
 T = pcbnew.ToMM

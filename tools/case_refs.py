@@ -10,7 +10,7 @@ import pcbnew
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTE = ROOT / "notes/14 - case & plate requirements.md"   # tools/sync_notes.sh copies it to the vault
-WHAT = {"U": "Controller (underside), USB-C at the top edge", "SW90": "Power slide switch (underside), knob through the top wall", "SW91": "Reset button (underside) -> floor pinhole",
+WHAT = {"U[12]01": "Controller (underside), USB-C at the top edge", "SW90": "Power slide switch (underside), knob through the top wall", "SW91": "Reset button (underside) -> floor pinhole",
         "BT": "Battery JST-PH connector (underside)", "ENC": "Rotary encoder shaft (top)", "H": "M2 mounting hole",
         "J[12]01": "OLED wiring pin 1 (top); the module is above it, in the top frame",
         "J[12]02": "Encoder lead header pin 1 (underside)"}
@@ -18,8 +18,8 @@ WHAT = {"U": "Controller (underside), USB-C at the top edge", "SW90": "Power sli
 def describe(ref):
     for k, v in WHAT.items():
         if k.startswith("SW") and ref.startswith("SW") and ref[-2:] == k[-2:]: return v
-        if k.startswith("J") and re.fullmatch(k, ref): return v
-        if not k.startswith(("SW", "J")) and re.match(rf"{k}\d+$", ref): return v
+        if "[" in k and re.fullmatch(k, ref): return v
+        if "[" not in k and not k.startswith("SW") and re.match(rf"{k}\d+$", ref): return v
     return None
 
 def table():

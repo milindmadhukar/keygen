@@ -81,7 +81,7 @@ Measured from the top-left corner of each half's bounding box, looking at the sw
 | J101 | OLED wiring pin 1 (top); the module is above it, in the top frame | 141.2 | 39.1 |
 | J102 | Encoder lead header pin 1 (underside) | 155.9 | 79.4 |
 | SW190 | Power slide switch (underside), knob through the top wall | 149.6 | 7.0 |
-| SW191 | Reset button (underside) -> floor pinhole | 152.6 | 41.2 |
+| SW191 | Reset button (underside) -> floor pinhole | 153.4 | 18.2 |
 | U101 | Controller (underside), USB-C at the top edge | 129.1 | 20.8 |
 
 **Right half**: board outline 160.2 × 126.0 mm (bounding box)
@@ -98,7 +98,7 @@ Measured from the top-left corner of each half's bounding box, looking at the sw
 | J201 | OLED wiring pin 1 (top); the module is above it, in the top frame | 26.6 | 39.1 |
 | J202 | Encoder lead header pin 1 (underside) | 14.5 | 79.4 |
 | SW290 | Power slide switch (underside), knob through the top wall | 10.7 | 7.0 |
-| SW291 | Reset button (underside) -> floor pinhole | 14.2 | 41.2 |
+| SW291 | Reset button (underside) -> floor pinhole | 11.4 | 18.2 |
 | U201 | Controller (underside), USB-C at the top edge | 31.2 | 20.8 |
 
 <!-- case-refs:end -->

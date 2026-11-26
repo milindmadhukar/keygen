@@ -42,7 +42,7 @@ MCU_TYPES = {"GND": "power_in", "B+": "power_in", "VCC": "power_out", "RST": "in
 # Net on each MCU pad (both halves). Pads not listed get a no-connect flag.
 MCU_NETS = {
     1: "LED_DIN",            # SK6812 data via SPI MOSI (ZMK led_strip)
-    2: "LED_EN",             # P0.08: LED boost enable (ZMK ext-power), high = LEDs powered
+    2: "LED_EN",             # P0.08: LED supply switch (ZMK ext-power), high = LEDs powered
     3: "GND", 4: "GND", 14: "GND",
     5: "OLED_SDA", 6: "OLED_SCL",   # P0.17, P0.20: the OLED's I2C (both full speed)
     13: "VBAT", 15: "RST",
@@ -81,7 +81,7 @@ FP = {
     "enc_header": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Horizontal",
     "pwr": "keygen:SW_SK12D07VG5",
     "fet": "Package_TO_SOT_SMD:SOT-23",
-    "boost": "keygen:SOT-563_HandSolder",
+    "boost": "Package_TO_SOT_SMD:SOT-23-5_HandSoldering",
     "buf": "Package_TO_SOT_SMD:SOT-23-5_HandSoldering",
     "ind": "Inductor_SMD:L_1210_3225Metric_Pad1.42x2.65mm_HandSolder",
     "cap_led": "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder",   # one beside each LED
@@ -123,26 +123,6 @@ def nice_nano_symbol():
             prop("Datasheet", "https://nicekeyboards.com/docs/nice-nano/pinout-schematic", hide=True),
             prop("Description", "nRF52840 Pro Micro-format board, nice!nano v2 pinout (24 edge pads)", hide=True),
             body, pinunit, [S("embedded_fonts"), S("no")]]
-
-def tps61023_symbol():
-    """TI TPS61023 synchronous boost, SOT-563 (DRL): 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 VOUT."""
-    body = [S("symbol"), "TPS61023_0_1",
-            [S("rectangle"), [S("start"), -7.62, 5.08], [S("end"), 7.62, -5.08],
-             [S("stroke"), [S("width"), 0.254], [S("type"), S("default")]], [S("fill"), [S("type"), S("background")]]]]
-    pins = [S("symbol"), "TPS61023_1_1",
-            make_pin("power_in", -10.16, 2.54, 0, "VIN", "3"),
-            make_pin("input", -10.16, -2.54, 0, "EN", "2"),
-            make_pin("passive", 10.16, 2.54, 180, "SW", "5"),
-            make_pin("power_out", 10.16, 0, 180, "VOUT", "6"),
-            make_pin("input", 10.16, -2.54, 180, "FB", "1"),
-            make_pin("power_in", 0, -7.62, 90, "GND", "4")]
-    return [S("symbol"), "TPS61023", [S("pin_names"), [S("offset"), 1.016]],
-            [S("exclude_from_sim"), S("no")], [S("in_bom"), S("yes")], [S("on_board"), S("yes")],
-            prop("Reference", "U", 0, 7.62), prop("Value", "TPS61023", 0, -10.16),
-            prop("Footprint", FP["boost"], hide=True),
-            prop("Datasheet", "https://www.ti.com/lit/ds/symlink/tps61023.pdf", hide=True),
-            prop("Description", "3.7 A synchronous boost converter, 0.5-5.5 V in, 2.2-5.5 V out, SOT-563", hide=True),
-            body, pins, [S("embedded_fonts"), S("no")]]
 
 def flatten(child_lib, child, parent_name):
     """Inline an `extends` symbol: the parent's graphics/pins with the child's properties."""
@@ -315,40 +295,26 @@ def keygen_footprints():
     fp.append(model(f"{SHAPES}/Knob_17mm.step", offset=(0, 0, KNOB_MODEL_Z)))
     save(fp, "EC11_Case_Mount")
 
-    # SOT-563 for hand soldering (the LED boost): KiCad's pads, each 0.4 mm longer outwards, so an
-    # iron tip has 0.6 mm of pad beyond the leads; the inner edges and the 0.5 mm pitch stay
-    fp = load(Path("/usr/share/kicad/footprints/Package_TO_SOT_SMD.pretty"), "SOT-563")
-    for pad in find(fp, "pad"):
-        at, size = first(pad, "at"), first(pad, "size")
-        x = float(str(at[1])); at[1] = round(x + (0.2 if x > 0 else -0.2), 4)
-        size[1] = round(float(str(size[1])) + 0.4, 4)
-    for ln in find(fp, "fp_line"):
-        if first(ln, "layer")[1] == "F.CrtYd":
-            for k in ("start", "end"):
-                pt = first(ln, k)
-                x = float(str(pt[1]))
-                if abs(abs(x) - 1.2) < 1e-6: pt[1] = 1.6 if x > 0 else -1.6
-    for d in find(fp, "descr"): d[1] = d[1] + " (Keygen: pads 0.4 mm longer outwards, for hand soldering)"
-    save(fp, "SOT-563_HandSolder")
-
 def keygen_lib():
     lib = [S("kicad_symbol_lib"), [S("version"), 20241209], [S("generator"), "keygen_gen_schematic"],
-           [S("generator_version"), "9.0"], nice_nano_symbol(), tps61023_symbol()]
+           [S("generator_version"), "9.0"], nice_nano_symbol()]
     (PCB / "lib").mkdir(parents=True, exist_ok=True)
     (PCB / "lib/keygen.kicad_sym").write_text(dump(lib) + "\n")
 
 LIBSYMS = {
     "keygen:nice_nano_v2": lambda: nice_nano_symbol(),
-    "keygen:TPS61023": lambda: tps61023_symbol(),
-    "Device:L": lambda: lib_symbol(STOCK / "Device.kicad_sym", "L"),
-    "Logic_LevelTranslator:SN74LV1T125DBV": lambda: flatten(STOCK / "Logic_LevelTranslator.kicad_sym",
-                                                              "SN74LV1T125DBV", "SN74LV1T125DCK"),
     "marbastlib-mx:MX_SW_HS_CPG151101S11": lambda: lib_symbol(MARB / "marbastlib-mx.kicad_sym", "MX_SW_HS_CPG151101S11"),
     "LED:SK6812MINI-E": lambda: flatten(STOCK / "LED.kicad_sym", "SK6812MINI-E", "SK6812"),
     "Device:D": lambda: lib_symbol(STOCK / "Device.kicad_sym", "D"),
     "Device:C": lambda: lib_symbol(STOCK / "Device.kicad_sym", "C"),
     "Device:R": lambda: lib_symbol(STOCK / "Device.kicad_sym", "R"),
     "Transistor_FET:AO3401A": lambda: flatten(STOCK / "Transistor_FET.kicad_sym", "AO3401A", "TP0610T"),
+    "Transistor_FET:AO3400A": lambda: flatten(STOCK / "Transistor_FET.kicad_sym", "AO3400A", "Q_NMOS_GSD"),
+    "Regulator_Switching:TPS613222ADBV": lambda: flatten(STOCK / "Regulator_Switching.kicad_sym", "TPS613222ADBV",
+                                                          "TPS613221ADBV"),
+    "Device:L": lambda: lib_symbol(STOCK / "Device.kicad_sym", "L"),
+    "Logic_LevelTranslator:SN74LV1T125DBV": lambda: flatten(STOCK / "Logic_LevelTranslator.kicad_sym",
+                                                              "SN74LV1T125DBV", "SN74LV1T125DCK"),
     "Device:RotaryEncoder_Switch": lambda: lib_symbol(STOCK / "Device.kicad_sym", "RotaryEncoder_Switch"),
     "Device:Battery_Cell": lambda: lib_symbol(STOCK / "Device.kicad_sym", "Battery_Cell"),
     "Switch:SW_SPDT": lambda: lib_symbol(STOCK / "Switch.kicad_sym", "SW_SPDT"),
@@ -494,7 +460,7 @@ def build(side, root, sheet):
     mnets = {str(k): v for k, v in MCU_NETS.items()}
     sh.symbol("keygen:nice_nano_v2", R("U", 1), "nRF52840 Pro Micro", MX, MY, FP["mcu"], nets=mnets)
     sh.text("Encoder A/B on P0.10/P0.09 (NFC pins): set nfct-pins-as-gpios.\n"
-            "P0.08: LED boost enable. P0.17/P0.20: OLED SDA/SCL.\n"
+            "P0.08: LED supply (switch and boost). P0.17/P0.20: OLED SDA/SCL.\n"
             "VCC (pad 16, switched by P0.13): OLED power; firmware holds P0.13 high.",
             MX + 25.4, MY - 15.24)
 
@@ -507,7 +473,7 @@ def build(side, root, sheet):
     sh.symbol("Switch:SW_SPDT", R("SW", 90), "SK12D07VG5 power", PX, PY, FP["pwr"],
               nets={"1": "GND", "2": "BAT_GATE"})
     sh.symbol("Switch:SW_Push", R("SW", 91), "Reset", PX + 25.4, PY, FP["rst"], nets={"1": "RST", "2": "GND"})
-    for i, net in enumerate(("GND", "VBAT")):
+    for i, net in enumerate(("GND", "VBAT", "LED_SW")):
         sh.symbol("power:PWR_FLAG", f"#FLG{base + i + 1}", "PWR_FLAG", PX + 12.7 + i * 12.7, PY + 22.86, nets={"1": net}, in_bom=False)
 
     # ---- battery load switch ---------------------------------------------------------
@@ -520,34 +486,41 @@ def build(side, root, sheet):
     sh.symbol("Device:R", R("R", 1), "1M", QX + 15.24, QY, FP["res"], nets={"1": "BAT_GATE", "2": "BAT_RAW"})
     sh.text("Switch 2-1: gate to GND, on. Switch 2-3 (pin 3 unconnected): R1 holds the gate at\n"
             "the source, off. Leave the switch on while charging:\n"
-            "off, charge current crosses the body diode (~0.21 W at 300 mA); full charge is not assured.", QX - 25.4, QY + 12.7)
+            "off, charge current crosses the body diode (~0.07 W at 100 mA); full charge is not assured.", QX - 25.4, QY + 12.7)
 
-    # ---- LED boost (5 V) -------------------------------------------------------------
-    # The LEDs run from a 5 V rail, inside the SK6812MINI-E's 3.7-5.5 V over the whole charge. A TI
-    # TPS61023 boosts B+ (VBAT) to 5 V; P0.08 drives its EN directly (high above 1.2 V), and R3 holds
-    # it off while the controller boots or sleeps. Shut down, the converter disconnects its output
-    # from the input (0.1 uA), so LED_VDD sits at 0 V and the dark LEDs draw nothing.
-    # VOUT = VREF x (1 + R2/R4) = 0.595 V x (1 + 732k/100k) = 4.95 V (datasheet section 8.2).
+    # ---- LED supply: switch and 5 V boost -------------------------------------------------
+    # The LEDs run from a 5 V rail, inside the SK6812MINI-E's 3.7-5.5 V over the whole charge. Q2, a
+    # P-MOSFET, switches B+ (VBAT) onto the boost's input: R2 holds its gate at the source, off; P0.08
+    # turns Q3 on, which pulls the gate down through R4 to VBAT x R4/(R2+R4), about -3.4 V of gate drive
+    # at 3.7 V. R4 and the gate charge slow the turn-on. R3 holds Q3 off while the controller boots or
+    # sleeps. A TI TPS613222A (fixed 5 V, no enable pin of its own) boosts the switched input; with
+    # Q2 off it has no supply, so LED_VDD sits at 0 V and the dark LEDs draw nothing. This is the
+    # datasheet's own true-shutdown circuit (TPS61322, SLVSDY5E, figure 8-22) with its 500 mA parts:
+    # 1 uH and 3 x 10 uF at the output (table 8-6), here 2 x 22 uF and C5's 10 uF.
     LX, LY = 459.74, 132.08
-    sh.text("LED BOOST, 5 V (P0.08 high = LEDs powered)", LX - 25.4, LY - 15.24, 2)
-    sh.symbol("keygen:TPS61023", R("U", 2), "TPS61023", LX, LY, FP["boost"],
-              nets={"3": "VBAT", "2": "LED_EN", "5": "LED_SW", "6": "LED_VDD", "1": "LED_FB", "4": "GND"})
-    sh.symbol("Device:L", R("L", 1), "1uH", LX, LY - 10.16, FP["ind"], nets={"1": "VBAT", "2": "LED_SW"})
-    sh.symbol("Device:C", R("C", 3), "10uF", LX - 20.32, LY + 2.54, FP["cap"], nets={"1": "VBAT", "2": "GND"})
-    sh.symbol("Device:C", R("C", 1), "22uF", LX + 20.32, LY + 2.54, FP["cap"], nets={"1": "LED_VDD", "2": "GND"})
-    sh.symbol("Device:C", R("C", 4), "22uF", LX + 30.48, LY + 2.54, FP["cap"], nets={"1": "LED_VDD", "2": "GND"})
-    sh.symbol("Device:R", R("R", 2), "732k", LX + 20.32, LY + 15.24, FP["res"], nets={"1": "LED_VDD", "2": "LED_FB"})
-    sh.symbol("Device:R", R("R", 4), "100k", LX + 30.48, LY + 15.24, FP["res"], nets={"1": "LED_FB", "2": "GND"})
-    sh.symbol("Device:R", R("R", 3), "100k", LX - 20.32, LY + 15.24, FP["res"], nets={"1": "LED_EN", "2": "GND"})
-    sh.text("L1: 1 uH, 1210, saturation above the 3.7 A switch limit (TDK TMS322512ALM-1R0MTAA).\n"
-            "C1/C4: 2 x 22 uF at VOUT. C3: 10 uF at VIN. R2/R4 set 4.95 V. R3 holds EN low.",
-            LX - 25.4, LY + 25.4)
+    sh.text("LED SUPPLY: SWITCH + 5 V BOOST (P0.08 high = LEDs powered)", LX - 25.4, LY - 15.24, 2)
+    sh.symbol("Transistor_FET:AO3401A", R("Q", 2), "AO3401A", LX - 25.4, LY, FP["fet"],
+              nets={"1": "LED_GATE", "2": "VBAT", "3": "BOOST_IN"})
+    sh.symbol("Transistor_FET:AO3400A", R("Q", 3), "AO3400A", LX - 25.4, LY + 25.4, FP["fet"],
+              nets={"1": "LED_EN", "2": "GND", "3": "LED_DRV"})
+    sh.symbol("Device:R", R("R", 2), "1M", LX - 7.62, LY, FP["res"], nets={"1": "VBAT", "2": "LED_GATE"})
+    sh.symbol("Device:R", R("R", 4), "100k", LX - 7.62, LY + 12.7, FP["res"], nets={"1": "LED_GATE", "2": "LED_DRV"})
+    sh.symbol("Device:R", R("R", 3), "100k", LX - 43.18, LY + 25.4, FP["res"], nets={"1": "LED_EN", "2": "GND"})
+    sh.symbol("Device:C", R("C", 3), "10uF", LX + 7.62, LY + 2.54, FP["cap"], nets={"1": "BOOST_IN", "2": "GND"})
+    sh.symbol("Device:L", R("L", 1), "1uH", LX + 15.24, LY - 7.62, FP["ind"], nets={"1": "BOOST_IN", "2": "LED_SW"})
+    sh.symbol("Regulator_Switching:TPS613222ADBV", R("U", 2), "TPS613222A", LX + 35.56, LY, FP["boost"],
+              nets={"1": "LED_SW", "2": "GND", "4": "LED_VDD"})
+    sh.symbol("Device:C", R("C", 1), "22uF", LX + 55.88, LY + 2.54, FP["cap"], nets={"1": "LED_VDD", "2": "GND"})
+    sh.symbol("Device:C", R("C", 4), "22uF", LX + 66.04, LY + 2.54, FP["cap"], nets={"1": "LED_VDD", "2": "GND"})
+    sh.text("Q2 on with P0.08 high; R2 holds it off, R4 sets the gate drive and slows the turn-on, R3 holds Q3 off.\n"
+            "C3: 10 uF at the boost's input. L1: 1 uH, 1210, 4.6 A (TDK TMS322512ALM-1R0MTAA).\n"
+            "C1/C4: 2 x 22 uF at the 5 V output. U2 pins 3 and 5: no connection inside.", LX - 25.4, LY + 38.1)
 
     # ---- LED data buffer -------------------------------------------------------------
     # P0.06 drives 3.3 V; the first LED wants 0.7 x VDD = 3.5 V. An SN74LV1T125 on the 5 V rail reads
     # 2.03 V as high and drives the chain at the rail; its inputs take 5 V with VCC at 0 V, so the
     # controller can't feed the dark rail. R5 limits the current into the first LED's input.
-    BX, BY = 459.74, 185.42
+    BX, BY = 459.74, 198.12
     sh.text("LED DATA BUFFER (3.3 V to 5 V)", BX - 25.4, BY - 15.24, 2)
     sh.symbol("Logic_LevelTranslator:SN74LV1T125DBV", R("U", 3), "SN74LV1T125", BX, BY, FP["buf"],
               nets={"1": "GND", "2": "LED_DIN", "3": "GND", "4": "LED_DY", "5": "LED_VDD"})

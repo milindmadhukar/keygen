@@ -119,7 +119,7 @@ STEEL_EDGE_KEEP = 12.0         # the magnets' disc to the floor's edge, which ke
 FOOT_D, FOOT_H = 8.0, 3.0      # silicone bumper, stuck on the floor by hand
 FOOT_MARK_D, FOOT_MARK_DEPTH = 9.0, 0.4   # shallow round recess in the floor's underside that places each foot
 FOOT_PROUD = FOOT_H - FOOT_MARK_DEPTH     # how far a foot stands below the floor
-FOOT_IN, FOOT_TOP_IN = 7.0, 17.0   # foot centres from the floor's edges, and the top two from its top edge
+FOOT_IN, FOOT_TOP_IN = 7.0, 23.0   # foot centres from the floor's edges, and the top two from its top edge
 FOOT_STACK_SHIFT = 14.0        # the right half's feet, moved this far in from the left's mirrored places, so the
                                # halves stacked floor to floor rest foot on floor, not foot on foot
 WEDGE_ANGLE = 13.0             # the optional tenting wedge lifts the inner edge by this much
