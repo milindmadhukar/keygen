@@ -98,7 +98,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 
 | Keys | Do |
 |---|---|
-| `1` … `5` | Bluetooth profile 1 … 5 |
+| `1` … `5`, or `U` `I` `O` `P` `\` | Bluetooth profile 1 … 5 |
 | `=` | Forget the current Bluetooth profile's pairing |
 | `Q` `W` `E` | Output to USB, to Bluetooth, toggle |
 | `A` `S` `D` `F` `G` | LEDs on/off, effect, hue, brighter, dimmer |
