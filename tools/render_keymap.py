@@ -31,6 +31,8 @@ LABELS = {
     "&studio_unlock": "Studio unlock", "&bootloader": "Boot loader", "&sys_reset": "Reset",
     "&out OUT_USB": "USB", "&out OUT_BLE": "BLE", "&out OUT_TOG": "USB/BLE",
     "&bt BT_CLR": "BT clear", **{f"&bt BT_SEL {i}": f"BT {i + 1}" for i in range(5)},
+    "&bt_clr_hold 0 0": {"t": "BT clear", "h": "hold 1.5 s"},
+    **{f"&bt_sel_hold {i} 0": {"t": f"BT {i + 1}", "h": "hold"} for i in range(5)},
     "&rgb_ug RGB_TOG": "LEDs", "&rgb_ug RGB_EFF": "Effect", "&rgb_ug RGB_HUI": "Hue",
     "&rgb_ug RGB_BRI": "Bright +", "&rgb_ug RGB_BRD": "Bright −",
     "&kg_bl": "LEDs on battery",

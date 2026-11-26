@@ -29,6 +29,33 @@
 
 / {
     behaviors {
+        /* Bluetooth profiles act only when held, so a slip or a stray press can't switch or forget
+         * one: half a second to select a profile, a second and a half to forget its pairing. */
+        bt_sel_m: bt_sel_m {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            bindings = <&macro_param_1to2>, <&bt BT_SEL MACRO_PLACEHOLDER>;
+        };
+        bt_clr_m: bt_clr_m {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR>;
+        };
+        bt_sel_hold: bt_sel_hold {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <500>;
+            bindings = <&bt_sel_m>, <&none>;
+        };
+        bt_clr_hold: bt_clr_hold {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+            bindings = <&bt_clr_m>, <&none>;
+        };
+
         /* tap Esc, hold Ctrl; balanced so a quick Esc then ':' stays a tap */
         esc_ctrl: esc_ctrl {
             compatible = "zmk,behavior-hold-tap";
@@ -122,15 +149,14 @@
 
         sys_layer {
             display-name = "System";
-// = clears the current Bluetooth profile, 1-5 select it. Q W E = USB / BLE / toggle output.
+// Hold = 1.5 s to clear the current Bluetooth profile, hold 1-5 0.5 s to select one. Q W E = USB / BLE / toggle output.
 // A S D F G = RGB on-off / effect / hue / brighter / dimmer. Z = lighting on battery, allowed or off.
 // The same on the right number row: 6 7 8 9 0 = on-off / effect / hue / brighter / dimmer, - = on battery.
-// U I O P \ = Bluetooth profile 1-5 too, beside the number row's 1-5.
 // Esc = ZMK Studio unlock.
 // T / Y reset, B / N bootloader, each on its own half.
             bindings = <
-    &bt BT_CLR &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4    &trans &trans    &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &kg_bl
-    &trans &out OUT_USB &out OUT_BLE &out OUT_TOG &trans &sys_reset                         &sys_reset &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4
+    &bt_clr_hold 0 0 &bt_sel_hold 0 0 &bt_sel_hold 1 0 &bt_sel_hold 2 0 &bt_sel_hold 3 0 &bt_sel_hold 4 0    &trans &trans    &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &kg_bl
+    &trans &out OUT_USB &out OUT_BLE &out OUT_TOG &trans &sys_reset                         &sys_reset &trans &trans &trans &trans &trans
     &studio_unlock &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD    &trans &trans &trans &trans &trans &trans
     &trans &kg_bl &trans &trans &trans &bootloader                                          &bootloader &trans &trans &trans &trans &trans
     &trans &trans &trans &trans                                                                         &trans &trans &trans &trans
