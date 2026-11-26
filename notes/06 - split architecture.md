@@ -23,7 +23,7 @@ name: 06 - split architecture
 - **One firmware build per half**, flashed by double-tapping that half's reset button (GENERATE) and copying its UF2.
 - **Host link:** Bluetooth with 5 profiles, or USB-C into the left half. Plugging USB in makes it the output. Profiles and output switching sit on the System layer.
 - **Pairing:** the halves bond to each other on first boot. A settings-reset build clears the bond if they lose each other.
-- **Latency:** the Bluetooth split adds a few milliseconds, well below what typing notices.
+- **Latency:** the Bluetooth split adds a few milliseconds, well below what typing notices. The link lets the right half skip at most 3 connection events (`CONFIG_ZMK_SPLIT_BLE_PREF_LATENCY=3`, 7.5 ms each), so commands from the left, such as a lighting change, reach it within about 30 ms.
 
 ## Power per half
 
