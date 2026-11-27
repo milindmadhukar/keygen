@@ -18,7 +18,7 @@ name: 06 - split architecture
 | Half | Role | Does |
 |---|---|---|
 | Left | ZMK central | Scans its own keys and encoder, receives the right half's events over Bluetooth, talks to the host, and shows output, profile, layer and battery on its OLED |
-| Right | ZMK peripheral | Scans its keys and encoder, sends events to the left half, and shows its own battery and link on its OLED |
+| Right | ZMK peripheral | Scans its keys and encoder, sends events to the left half, and shows its own battery and link, the layer and typing speed the left sends it, and the lighting menu on its OLED |
 
 - **One firmware build per half**, flashed by double-tapping that half's reset button (GENERATE) and copying its UF2.
 - **Host link:** Bluetooth with 5 profiles, or USB-C into the left half. Plugging USB in makes it the output. Profiles and output switching sit on the System layer.

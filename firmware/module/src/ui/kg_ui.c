@@ -11,15 +11,11 @@
 #define WAKE_MS 280      /* the CRT power-on after idle */
 
 /* layer names: short for the left half's strip, long with a hint for the right half */
-static const char *const layer_short[KG_LAYERS] = {"BASE", "NAV", "FN", "SYS", "LED"};
-static const char *const layer_long[KG_LAYERS] = {"BASE", "NAV", "FN", "SYSTEM", "LIGHT"};
+static const char *const layer_short[KG_LAYERS] = {"BASE", "NAV", "FN", "LED", "SYS"};
+static const char *const layer_long[KG_LAYERS] = {"BASE", "NAV", "FN", "LIGHT", "SYSTEM"};
 static const char *const layer_hint[KG_LAYERS] = {
-    "QWERTY", "ARROWS . HOME . END", "F-KEYS . NUMPAD . MEDIA", "BLUETOOTH . LEDS . RESET",
-    "THE KNOB SETS THE LEDS"};
-
-const char *const kg_effect_names[4] = {"SOLID", "BREATHE", "SPECTRUM", "SWIRL"};
-static const char *const field_names[KG_FIELD_COUNT] = {"POWER", "EFFECT", "HUE",
-                                                        "SAT",   "BRIGHT", "SPEED"};
+    "QWERTY", "ARROWS . HOME . END", "F-KEYS . NUMPAD . MEDIA", "TURN: SET . PRESS: NEXT",
+    "BLUETOOTH . LEDS . RESET"};
 
 static struct {
     enum kg_side side;
@@ -32,6 +28,8 @@ static struct {
     uint32_t layer_at;
     bool menu;
     uint32_t menu_at;
+    struct kg_fx_presses demo; /* key presses for the menu's preview of GLOW and SPLASH */
+    uint32_t demo_at;
 } ui;
 
 static kg_fb scratch;
@@ -198,6 +196,28 @@ static uint32_t draw_left(kg_fb fb, const struct kg_state *s, uint32_t now) {
     return next;
 }
 
+static void append(char *buf, const char *text) {
+    while (*buf) {
+        buf++;
+    }
+    while ((*buf++ = *text++)) {
+    }
+}
+
+/* the hint under the layer's name; on BASE, what the LEDs show */
+static const char *layer_hint_text(const struct kg_state *s, uint8_t layer, char *buf) {
+    if (layer != 0) {
+        return layer_hint[layer];
+    }
+    buf[0] = 0;
+    append(buf, "QWERTY . LEDS ");
+    append(buf, !s->light.on               ? "OFF"
+                : s->light_battery_off     ? "OFF ON BATTERY"
+                : s->light.effect < KG_FX_COUNT ? kg_fx_names[s->light.effect]
+                                                : "");
+    return buf;
+}
+
 /* right half: link and battery, the layer large, the WPM graph or, idle, a starfield */
 static uint32_t draw_right(kg_fb fb, const struct kg_state *s, uint32_t now) {
     uint32_t next = 0;
@@ -219,7 +239,8 @@ static uint32_t draw_right(kg_fb fb, const struct kg_state *s, uint32_t now) {
         kg_text_center(fb, &kg_font5, name, 64, 16, 2, KG_SET);
         kg_hline(fb, 2, 22, 64 - w / 2 - 8, KG_SET);
         kg_hline(fb, 64 + w / 2 + 6, 22, 64 - w / 2 - 8, KG_SET);
-        kg_text_center(fb, &kg_font3, layer_hint[ui.layer], 64, 33, 1, KG_SET);
+        char hint[40];
+        kg_text_center(fb, &kg_font3, layer_hint_text(s, ui.layer, hint), 64, 33, 1, KG_SET);
     }
     kg_fill(fb, 0, 0, KG_W, 12, KG_CLEAR);
     kg_fill(fb, 0, 39, KG_W, KG_H - 39, KG_CLEAR);
@@ -275,110 +296,111 @@ static uint32_t draw_right(kg_fb fb, const struct kg_state *s, uint32_t now) {
     return next;
 }
 
-static const char *hue_name(const struct kg_light *l) {
-    if (l->sat < 15) {
-        return "WHITE";
-    }
-    static const struct {
-        uint16_t below;
-        const char *name;
-    } hues[] = {{15, "RED"},   {45, "ORANGE"}, {70, "YELLOW"}, {160, "GREEN"}, {200, "CYAN"},
-                {260, "BLUE"}, {300, "PURPLE"}, {340, "PINK"},  {361, "RED"}};
-    for (unsigned i = 0; i < sizeof(hues) / sizeof(hues[0]); i++) {
-        if (l->hue < hues[i].below) {
-            return hues[i].name;
+/* the lighting menu's preview: every key of both halves where it sits, lit as the effect lights it */
+static void preview(kg_fb fb, const struct kg_state *s, uint32_t now, int top) {
+    if (s->light.effect == KG_FX_GLOW || s->light.effect == KG_FX_SPLASH) {
+        if (now - ui.demo_at > 450) {
+            ui.demo_at = now;
+            kg_fx_press(&ui.demo, (now / 450 * 2654435761u >> 8) % KG_FX_LEDS, now);
         }
     }
-    return "RED";
+    struct kg_fx_frame f;
+    kg_fx_begin(&f, &s->light, &ui.demo, now);
+    for (int i = 0; i < KG_FX_LEDS; i++) {
+        int x = 3 + (kg_fx_leds[i].x - 60) * 120 / 1890 - 2;
+        int y = top + (kg_fx_leds[i].y - 40) * 22 / 500 - 2;
+        int level = s->light.on ? kg_fx_level(&f, i) : 0;
+        kg_dither(fb, x, y, 5, 4, level);
+        if (level < 4) {
+            kg_pixel(fb, x + 2, y + 2, KG_SET); /* the key's place, when it is dark */
+        }
+    }
 }
 
 static void bar(kg_fb fb, int x, int y, int w, int v, int max) {
-    kg_box(fb, x, y, w, 7, KG_SET);
-    kg_fill(fb, x + 2, y + 2, (w - 4) * v / (max ? max : 1), 3, KG_SET);
+    kg_box(fb, x, y, w, 9, KG_SET);
+    kg_fill(fb, x + 2, y + 2, (w - 4) * v / (max ? max : 1), 5, KG_SET);
 }
 
-/* right half: the lighting menu, four of its fields at a time */
+/* right half: the lighting menu. A live preview of the effect across both halves, then one field
+ * at a time, large: turning the knob changes it, pressing it moves to the next. */
 static uint32_t draw_menu(kg_fb fb, const struct kg_state *s, uint32_t now) {
-    char buf[8];
-    const struct kg_light *l = &s->light;
-    uint32_t next = 0;
+    char buf[12];
+    const struct kg_fx_settings *l = &s->light;
+    uint8_t field = s->menu_field < KG_FIELD_COUNT ? s->menu_field : 0;
 
     kg_fill(fb, 0, 0, KG_W, 9, KG_SET);
     kg_text(fb, &kg_font5, "LIGHTING", 2, 1, 1, KG_CLEAR);
-    num(buf, s->menu_field + 1, "/6");
+    num(buf, field + 1, "/");
+    num(buf + strlen(buf), KG_FIELD_COUNT, "");
     kg_text(fb, &kg_font3, buf, KG_W - 2 - kg_text_width(&kg_font3, buf, 1), 2, 1, KG_CLEAR);
 
-    int first = s->menu_field < 1 ? 0 : s->menu_field - 1;
-    if (first > KG_FIELD_COUNT - 4) {
-        first = KG_FIELD_COUNT - 4;
-    }
-    for (int row = 0; row < 4; row++) {
-        int f = first + row, y = 11 + row * 11;
-        bool sel = f == s->menu_field;
-        if (sel) {
-            kg_fill(fb, 0, y, 41, 10, KG_SET);
-        }
-        kg_text(fb, &kg_font5, field_names[f], 2, y + 2, 1, sel ? KG_CLEAR : KG_SET);
-        int vx = 45;
-        switch (f) {
-        case KG_FIELD_POWER:
-            kg_box(fb, vx, y + 1, 19, 9, KG_SET);
-            kg_fill(fb, l->on ? vx + 10 : vx + 2, y + 3, 7, 5, KG_SET);
-            kg_text(fb, &kg_font5, l->on ? "ON" : "OFF", vx + 24, y + 2, 1, KG_SET);
-            break;
-        case KG_FIELD_EFFECT:
-            if (sel) {
-                kg_blit(fb, &kg_icon_left, vx, y + 3, KG_SET);
-                kg_blit(fb, &kg_icon_right, KG_W - 4, y + 3, KG_SET);
-            }
-            kg_text_center(fb, &kg_font5, kg_effect_names[l->effect & 3], 86, y + 2, 1, KG_SET);
-            break;
-        case KG_FIELD_HUE:
-            kg_box(fb, vx, y + 1, 50, 8, KG_SET);
-            for (int i = 0; i < 46; i++) {
-                if ((i % 6) == 0) {
-                    kg_pixel(fb, vx + 2 + i, y + 7, KG_SET);
-                }
-            }
-            kg_fill(fb, vx + 2 + l->hue * 45 / 359 - 1, y + 2, 3, 5, KG_SET);
-            kg_text(fb, &kg_font3, hue_name(l), vx + 53, y + 3, 1, KG_SET);
-            break;
-        case KG_FIELD_SAT:
-            bar(fb, vx, y + 2, 50, l->sat, 100);
-            kg_text(fb, &kg_font3, num(buf, l->sat, "%"), vx + 53, y + 3, 1, KG_SET);
-            break;
-        case KG_FIELD_BRIGHT:
-            bar(fb, vx, y + 2, 50, l->brt, l->brt_max);
-            kg_text(fb, &kg_font3, num(buf, l->brt * 100 / (l->brt_max ? l->brt_max : 1), "%"),
-                    vx + 53, y + 3, 1, KG_SET);
-            break;
-        case KG_FIELD_SPEED: {
-            bool recent = s->menu_stamp && now - s->menu_stamp < 400 && sel;
-            const char *what = !recent || !l->speed_step ? "SLOWER . FASTER"
-                               : l->speed_step > 0      ? "FASTER"
-                                                        : "SLOWER";
-            kg_text_center(fb, &kg_font3, what, 86, y + 3, 1, KG_SET);
-            if (recent) {
-                next = 100;
-            }
-            break;
-        }
-        }
-    }
+    preview(fb, s, now, 13);
 
-    if (!s->usb_power) {
-        if ((now / 600) % 2) {
-            kg_fill(fb, 0, 56, KG_W, 8, KG_SET);
-            kg_text_center(fb, &kg_font3, "LEDS LIGHT ON USB POWER", 64, 57, 1, KG_CLEAR);
-        } else {
-            kg_text_center(fb, &kg_font3, "LEDS LIGHT ON USB POWER", 64, 57, 1, KG_SET);
-        }
-        next = 600;
-    } else {
-        kg_dotted_hline(fb, 0, 55, KG_W);
-        kg_text_center(fb, &kg_font3, "TURN: SET   PRESS: NEXT", 64, 58, 1, KG_SET);
+    /* the field's name, or a blinking note when the LEDs stay off on battery */
+    const char *name = kg_fx_field_names[field];
+    if (s->light_battery_off && field != KG_FIELD_BATTERY && (now / 700) % 2) {
+        name = "OFF ON BATTERY";
     }
-    return next;
+    int w = kg_text_width(&kg_font3, name, 1);
+    kg_text_center(fb, &kg_font3, name, 64, 39, 1, KG_SET);
+    kg_dotted_hline(fb, 2, 41, 60 - w / 2);
+    kg_dotted_hline(fb, 66 + w / 2, 41, 60 - w / 2);
+
+    /* the value, between the knob's arrows */
+    const char *value = NULL;
+    switch (field) {
+    case KG_FIELD_EFFECT:
+        value = kg_fx_names[l->effect % KG_FX_COUNT];
+        break;
+    case KG_FIELD_COLOUR:
+        value = kg_fx_colour_names[l->colour % KG_COL_COUNT];
+        break;
+    case KG_FIELD_BRIGHT:
+        bar(fb, 14, 47, 74, l->brightness, 100);
+        kg_text(fb, &kg_font5, num(buf, l->brightness, "%"), 92, 48, 1, KG_SET);
+        break;
+    case KG_FIELD_SPEED:
+        if (!kg_fx_has_speed(l->effect)) {
+            value = "STILL";
+            break;
+        }
+        for (int i = 0; i < KG_FX_SPEEDS; i++) {
+            int h = 3 + i * 2, x = 34 + i * 12;
+            if (i < l->speed) {
+                kg_fill(fb, x, 57 - h, 8, h, KG_SET);
+            } else {
+                kg_box(fb, x, 57 - h, 8, h, KG_SET);
+            }
+        }
+        break;
+    case KG_FIELD_DIRECTION:
+        value = !kg_fx_has_direction(l->effect) ? "ANY" : l->reverse ? "REVERSE" : "FORWARD";
+        break;
+    case KG_FIELD_POWER:
+        value = l->on ? "ON" : "OFF";
+        break;
+    case KG_FIELD_BATTERY:
+        value = l->battery ? "ALLOWED" : "USB ONLY";
+        break;
+    }
+    if (value) {
+        int scale = kg_text_width(&kg_font5, value, 2) <= 104 ? 2 : 1;
+        kg_text_center(fb, &kg_font5, value, 64, scale == 2 ? 45 : 49, scale, KG_SET);
+    }
+    kg_blit(fb, &kg_icon_left, 2, 49, KG_SET);
+    kg_blit(fb, &kg_icon_right, KG_W - 5, 49, KG_SET);
+
+    /* where the field is in the menu */
+    for (int i = 0; i < KG_FIELD_COUNT; i++) {
+        int x = 64 - KG_FIELD_COUNT * 4 + i * 8;
+        if (i == field) {
+            kg_fill(fb, x, 61, 5, 3, KG_SET);
+        } else {
+            kg_pixel(fb, x + 2, 62, KG_SET);
+        }
+    }
+    return 40;
 }
 
 static uint32_t draw_status(kg_fb fb, const struct kg_state *s, uint32_t now, bool menu) {

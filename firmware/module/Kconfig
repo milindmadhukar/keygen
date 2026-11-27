@@ -3,21 +3,32 @@ config KEYGEN_OLED_SCREENS
     default y
     depends on ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
     help
-      The boot animations and status screens in src/ui, drawn by src/display.c in place of ZMK's
-      status screen. Needs ZMK_DISPLAY_STATUS_SCREEN_CUSTOM.
+      The boot animations, status screens and lighting menu in src/ui, drawn by src/display.c in
+      place of ZMK's status screen. Needs ZMK_DISPLAY_STATUS_SCREEN_CUSTOM.
 
-config KEYGEN_BATTERY_LIGHTING
-    bool "Per-key lighting on battery: opt-in, dimmer, and off on a low cell"
+DT_CHOSEN_KEYGEN_LEDS := zmk,underglow
+
+config KEYGEN_LIGHTING
+    bool "Keygen's per-key lighting"
     default y
-    depends on ZMK_RGB_UNDERGLOW
+    depends on !ZMK_RGB_UNDERGLOW
+    depends on $(dt_chosen_enabled,$(DT_CHOSEN_KEYGEN_LEDS))
+    select LED_STRIP
     help
-      On USB the lighting behaves as ZMK's own. On battery it stays off unless lighting on
-      battery is allowed (&kg_bl, saved across restarts); when allowed it is capped at
-      KEYGEN_BATTERY_LIGHTING_BRT percent of the brightness scale, halved below
+      Drives the zmk,underglow LED chain with the effects in src/fx, which follow the keys' places
+      on the board, in place of ZMK's RGB underglow; &light sets them, from keys or the lighting
+      menu. The left half sends its settings and clock to the right (src/link.c), so the halves
+      draw one picture. On battery the lighting stays off unless allowed; when allowed it is
+      capped at KEYGEN_BATTERY_LIGHTING_BRT percent of the brightness scale, halved below
       KEYGEN_BATTERY_LIGHTING_DIM_BELOW percent charge and off below
       KEYGEN_BATTERY_LIGHTING_OFF_BELOW. Whenever the lighting is off, the LED supply is off too.
 
-if KEYGEN_BATTERY_LIGHTING
+if KEYGEN_LIGHTING
+
+config KEYGEN_LIGHTING_BRT_MAX
+    int "PWM at full brightness, percent"
+    range 1 100
+    default 40
 
 config KEYGEN_LIGHTING_TEST
     bool "Bring-up build: lighting on from the start, on battery too, nothing saved"
@@ -25,6 +36,10 @@ config KEYGEN_LIGHTING_TEST
       For testing the LEDs as they are soldered: each half lights its strip on its own, without
       the other half or a key press, and changes nothing in the saved settings. Flash the normal
       build afterwards.
+
+config KEYGEN_LIGHTING_TEST_EFFECT
+    int "The bring-up build's effect (enum kg_fx_effect: 2 is SWIRL, every colour on every LED)"
+    default 2
 
 config KEYGEN_BATTERY_LIGHTING_BRT
     int "Brightness ceiling on battery, percent of the brightness scale"

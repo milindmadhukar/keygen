@@ -3,14 +3,16 @@
  *   number row (14, the two encoder presses in the middle), top, home, bottom (12 each), extra row (8),
  *   thumb 1u row (4), thumb bottom row (6: 1.25u, 1.25u rest, 1.25u centre per half).
  *
- * Layers: BASE, NAV (hold left 1.25u), FN (hold right 1.25u), SYS (hold both).
+ * Layers: BASE, NAV (hold left 1.25u), FN (hold right 1.25u), LIGHT (the lighting menu, opened with
+ * SYS + the right knob's press), SYS (hold both).
  *
  * The right half has no Shift, Ctrl or Alt: those come from the left half. Its two 1u thumb keys
  * are ':' (Vim's command line) and dictation (Ctrl+Alt+Space, OpenWhispr's toggle), and its outer
  * bottom key is '_'.
  *
  * Knobs: the left one is a scroll wheel on every layer (with Super held it walks Hyprland's
- * workspaces), and pressing it is a middle click. The right one is volume / page / brightness.
+ * workspaces), and pressing it is a middle click. The right one is volume / page / brightness, and
+ * in the lighting menu it sets the lighting.
  */
 
 #include <behaviors.dtsi>
@@ -20,12 +22,13 @@
 /* one wheel step per knob detent: at ZMK's default speed (10) a short tap rounds down to nothing */
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 100
 #include <dt-bindings/zmk/pointing.h>
-#include <dt-bindings/zmk/rgb.h>
+#include <dt-bindings/keygen/lighting.h>
 
 #define BASE 0
 #define NAV  1
 #define FN   2
-#define SYS  3
+#define LIGHT 3
+#define SYS  4
 
 / {
     behaviors {
@@ -73,11 +76,20 @@
             tap-ms = <20>;
         };
 
-        /* lighting on battery: allowed or off, saved (module/src/power/battery_lighting.c) */
-        kg_bl: kg_bl {
-            compatible = "keygen,behavior-battery-lighting";
-            display-name = "Battery Lighting";
-            #binding-cells = <0>;
+        /* the per-key lighting and its menu on the right OLED (module/src/light.c): LIGHT is
+         * active while the menu is open, which closes itself after 20 s without input */
+        light: light {
+            compatible = "keygen,behavior-lighting";
+            display-name = "Lighting";
+            #binding-cells = <1>;
+            menu-layer = <LIGHT>;
+        };
+
+        /* the right knob in the menu: the field shown, a step at a detent */
+        light_knob: light_knob {
+            compatible = "zmk,behavior-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            bindings = <&light LT_DOWN>, <&light LT_UP>;
         };
     };
 
@@ -147,18 +159,36 @@
             sensor-bindings = <&scroll_encoder &inc_dec_kp C_BRI_UP C_BRI_DN>;
         };
 
+        light_layer {
+            display-name = "Light";
+// The lighting menu on the right OLED: turn the right knob to change the field shown, press it for the
+// next field. Esc closes the menu (so does 20 s without input). Every other key types as usual.
+            bindings = <
+    &trans &trans &trans &trans  &trans  &trans    &trans &light LT_NEXT    &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans  &trans  &trans              &trans &trans &trans &trans &trans &trans
+    &light LT_CLOSE &trans &trans &trans &trans &trans       &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans  &trans  &trans              &trans &trans &trans &trans &trans &trans
+    &trans &trans &trans &trans                                            &trans &trans &trans &trans
+                         &trans  &trans                      &trans &trans
+                  &trans &trans  &trans                      &trans &trans &trans
+            >;
+
+            sensor-bindings = <&scroll_encoder &light_knob>;
+        };
+
         sys_layer {
             display-name = "System";
 // Hold = 1.5 s to clear the current Bluetooth profile, hold 1-5 0.5 s to select one. Q W E = USB / BLE / toggle output.
-// A S D F G = RGB on-off / effect / hue / brighter / dimmer. Z = lighting on battery, allowed or off.
-// The same on the right number row: 6 7 8 9 0 = on-off / effect / hue / brighter / dimmer, - = on battery.
+// Right knob press = the lighting menu. A S D F G = lights on-off / next effect / next colour / brighter / dimmer.
+// Z = lighting on battery, allowed or off.
+// The same on the right number row: 6 7 8 9 0 = on-off / effect / colour / brighter / dimmer, - = on battery.
 // Esc = ZMK Studio unlock.
 // T / Y reset, B / N bootloader, each on its own half.
             bindings = <
-    &bt_clr_hold 0 0 &bt_sel_hold 0 0 &bt_sel_hold 1 0 &bt_sel_hold 2 0 &bt_sel_hold 3 0 &bt_sel_hold 4 0    &trans &trans    &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &kg_bl
+    &bt_clr_hold 0 0 &bt_sel_hold 0 0 &bt_sel_hold 1 0 &bt_sel_hold 2 0 &bt_sel_hold 3 0 &bt_sel_hold 4 0    &trans &light LT_MENU    &light LT_TOG &light LT_EFF &light LT_COL &light LT_BRI &light LT_BRD &light LT_BAT
     &trans &out OUT_USB &out OUT_BLE &out OUT_TOG &trans &sys_reset                         &sys_reset &trans &trans &trans &trans &trans
-    &studio_unlock &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD    &trans &trans &trans &trans &trans &trans
-    &trans &kg_bl &trans &trans &trans &bootloader                                          &bootloader &trans &trans &trans &trans &trans
+    &studio_unlock &light LT_TOG &light LT_EFF &light LT_COL &light LT_BRI &light LT_BRD    &trans &trans &trans &trans &trans &trans
+    &trans &light LT_BAT &trans &trans &trans &bootloader                                          &bootloader &trans &trans &trans &trans &trans
     &trans &trans &trans &trans                                                                         &trans &trans &trans &trans
                          &trans &trans                                                      &trans &trans
                   &trans &trans &trans                                                      &trans &trans &trans

@@ -14,9 +14,9 @@ include:
   # swirl effect so every LED shows every colour
   - board: nice_nano//zmk
     shield: keygen_left
-    cmake-args: -DCONFIG_KEYGEN_LIGHTING_TEST=y -DCONFIG_ZMK_RGB_UNDERGLOW_EFF_START=3
+    cmake-args: -DCONFIG_KEYGEN_LIGHTING_TEST=y
     artifact-name: keygen_left-led-test-nice_nano
   - board: nice_nano//zmk
     shield: keygen_right
-    cmake-args: -DCONFIG_KEYGEN_LIGHTING_TEST=y -DCONFIG_ZMK_RGB_UNDERGLOW_EFF_START=3
+    cmake-args: -DCONFIG_KEYGEN_LIGHTING_TEST=y
     artifact-name: keygen_right-led-test-nice_nano

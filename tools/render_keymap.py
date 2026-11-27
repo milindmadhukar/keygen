@@ -17,8 +17,8 @@ ASSETS = ROOT / "assets"
 DRAWER = ["uvx", "--from", "keymap-drawer==0.23.0", "keymap"]
 
 # key positions of the encoder presses, and what turning each knob does per layer
-KNOBS = {6: {"Base": "scroll", "Nav": "scroll", "Fn": "scroll"},
-         7: {"Base": "volume", "Nav": "page", "Fn": "bright"}}
+KNOBS = {6: {"Base": "scroll", "Nav": "scroll", "Fn": "scroll", "Light": "scroll"},
+         7: {"Base": "volume", "Nav": "page", "Fn": "bright", "Light": "set"}}
 
 LABELS = {
     "&esc_ctrl LCTRL ESC": {"t": "Esc", "h": "Ctrl"},
@@ -33,9 +33,9 @@ LABELS = {
     "&bt BT_CLR": "BT clear", **{f"&bt BT_SEL {i}": f"BT {i + 1}" for i in range(5)},
     "&bt_clr_hold 0 0": {"t": "BT clear", "h": "hold 1.5 s"},
     **{f"&bt_sel_hold {i} 0": {"t": f"BT {i + 1}", "h": "hold"} for i in range(5)},
-    "&rgb_ug RGB_TOG": "LEDs", "&rgb_ug RGB_EFF": "Effect", "&rgb_ug RGB_HUI": "Hue",
-    "&rgb_ug RGB_BRI": "Bright +", "&rgb_ug RGB_BRD": "Bright −",
-    "&kg_bl": "LEDs on battery",
+    "&light LT_TOG": "LEDs", "&light LT_EFF": "Effect", "&light LT_COL": "Colour",
+    "&light LT_BRI": "Bright +", "&light LT_BRD": "Bright −", "&light LT_BAT": "LEDs on battery",
+    "&light LT_MENU": "Lighting menu", "&light LT_NEXT": "Next field", "&light LT_CLOSE": "Close menu",
 }
 
 CONFIG = {

@@ -11,7 +11,7 @@ them, and turns the frames into:
     assets/oled-boot-left.mp4, oled-boot-right.mp4   the boot animation on each half
     assets/oled-left.mp4, oled-right.mp4   the status screens through layers, modifiers, caps lock,
                                            a profile change, USB and a lost link
-    assets/oled-light-menu.mp4             the lighting menu on the right half
+    assets/oled-light-menu.mp4             the lighting menu on the right half, with its live preview
     assets/oled-<video>-poster.png         a frame of each video with a play mark, for the docs to link
 
     python3 tools/render_oled.py
@@ -23,6 +23,7 @@ import media
 
 ROOT = Path(__file__).resolve().parent.parent
 UI = ROOT / "firmware/module/src/ui"
+FX = ROOT / "firmware/module/src/fx"        # the lighting effects, for the menu's preview
 SIM = ROOT / "firmware/module/sim/kg_sim.c"
 W, H = 128, 64
 PIXEL = "#F2F4F6"                        # a white OLED
@@ -109,8 +110,8 @@ def video(scene, path, poster_ms):
 def simulate(tmp):
     """Run the firmware UI simulator into tmp; also used by the Blender bootup render."""
     exe = Path(tmp) / "kg_sim"
-    sources = [SIM, *sorted(UI.glob("kg_*.c"))]
-    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{UI}", "-o", exe,
+    sources = [SIM, *sorted(UI.glob("kg_*.c")), *sorted(FX.glob("kg_*.c"))]
+    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{UI}", f"-I{FX}", "-o", exe,
                     *sources, "-lm"], check=True)
     subprocess.run([exe, tmp], check=True)
 

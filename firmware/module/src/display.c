@@ -5,7 +5,8 @@
  * queue, so it never runs alongside LVGL. LVGL draws its empty screen once and is idle after that.
  *
  * The left half knows the whole keyboard's state. The right half, a split peripheral, knows its
- * own battery, the link and caps lock; ZMK doesn't send it the layer or the typing speed.
+ * own battery, the link and caps lock; the left half sends it the layer, the words per minute and
+ * the modifiers over src/link.c, and the lighting and its menu come from src/light.c on both.
  */
 
 #include <zephyr/bluetooth/conn.h>
@@ -49,15 +50,13 @@
 #include <zmk/events/hid_indicators_changed.h>
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
-#include <zmk/rgb_underglow.h>
-#endif
-
+#include "keygen.h"
 #include "kg_ui.h"
 
 #define CENTRAL IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 #define REFRESH_MS 1000 /* at least one frame a second, for the clocks and the WPM history */
 #define CAPS_LOCK BIT(1) /* HID LED report: bit 0 num lock, bit 1 caps lock */
+#define AWAKE_MS 5000    /* how often a key press on the left keeps the right half awake */
 
 static const struct device *const oled = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 
@@ -73,6 +72,9 @@ static uint8_t battery_right = KG_BATTERY_UNKNOWN;
 static uint8_t wpm;
 static bool linked;
 static bool caps;
+#if !CENTRAL
+static uint8_t remote_layer, remote_mods; /* from the left half */
+#endif
 
 static void render(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(render_work, render);
@@ -122,24 +124,49 @@ static void collect(void) {
     s->battery[0] = KG_BATTERY_UNKNOWN;
     s->battery[1] = zmk_battery_state_of_charge();
     s->linked = zmk_split_bt_peripheral_is_connected();
-    s->layer = 0;
-    s->mods = 0;
+    s->layer = remote_layer < KG_LAYERS ? remote_layer : 0;
+    s->mods = remote_mods;
 #endif
 
     s->caps = caps;
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW)
-    bool on = false;
-    zmk_rgb_underglow_get_state(&on);
-    struct zmk_led_hsb hsb = zmk_rgb_underglow_calc_hue(0);
-    s->light.on = on;
-    s->light.effect = zmk_rgb_underglow_calc_effect(0);
-    s->light.hue = hsb.h;
-    s->light.sat = hsb.s;
-    s->light.brt = hsb.b;
-    s->light.brt_max = CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX;
+#if IS_ENABLED(CONFIG_KEYGEN_LIGHTING)
+    s->light = *kg_light_settings();
+    s->light_battery_off = kg_light_battery_off();
+    uint8_t field;
+    s->menu_open = kg_light_menu(&field);
+    s->menu_field = field;
 #endif
 }
+
+void kg_display_refresh(void) {
+    if (active) {
+        schedule(0);
+    }
+}
+
+#if !CENTRAL
+void kg_screen_received(uint8_t layer, uint8_t remote_wpm, uint8_t mods) {
+    bool changed = layer != remote_layer || remote_wpm != wpm || mods != remote_mods;
+    remote_layer = layer;
+    remote_mods = mods;
+    wpm = remote_wpm;
+    if (changed) {
+        kg_display_refresh();
+    }
+}
+#else
+/* the right half's screen: what changed, a moment later so a burst of events sends one message */
+static bool awake;
+static uint32_t awake_at;
+
+static void send_screen(struct k_work *work) {
+    int layer = zmk_keymap_highest_layer_active();
+    kg_link_send_screen(layer >= 0 ? layer : 0, wpm, zmk_hid_get_explicit_mods(), awake);
+    awake = false;
+}
+static K_WORK_DELAYABLE_DEFINE(screen_work, send_screen);
+#endif
 
 static void render(struct k_work *work) {
     if (!active || !device_is_ready(oled)) {
@@ -182,6 +209,23 @@ static int display_listener(const zmk_event_t *eh) {
     if (pos && pos->state) {
         kg_ui_skip_boot(k_uptime_get_32());
     }
+
+#if CENTRAL
+    /* the layer, modifiers or typing speed may have changed: tell the right half; and on a key
+     * press now and then, that the keyboard is in use, so it doesn't go idle while the left is typed on */
+    bool send = as_zmk_layer_state_changed(eh) || as_zmk_keycode_state_changed(eh);
+#if IS_ENABLED(CONFIG_ZMK_WPM)
+    send = send || as_zmk_wpm_state_changed(eh);
+#endif
+    if (pos && pos->state && k_uptime_get_32() - awake_at > AWAKE_MS) {
+        awake = true;
+        awake_at = k_uptime_get_32();
+        send = true;
+    }
+    if (send) {
+        k_work_schedule(&screen_work, K_MSEC(20));
+    }
+#endif
 
 #if CENTRAL
     const struct zmk_peripheral_battery_state_changed *pb =

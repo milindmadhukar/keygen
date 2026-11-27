@@ -1,0 +1,15 @@
+description: Keygen's per-key lighting and its menu on the right OLED (src/light.c)
+
+compatible: "keygen,behavior-lighting"
+
+include: one_param.yaml
+
+properties:
+  menu-layer:
+    type: int
+    required: true
+    description: The layer that is active while the lighting menu is open; it binds the knob to the menu
+  menu-timeout-ms:
+    type: int
+    default: 20000
+    description: The menu closes itself after this long without input

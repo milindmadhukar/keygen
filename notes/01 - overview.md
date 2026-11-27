@@ -22,7 +22,7 @@ A custom split ergonomic keyboard built from scratch, covering the full hardware
 ### Electronics
 - **USB-C** on each half, through the case
 - **Bluetooth** to the host (5 profiles) and between the halves, with a LiPo battery per half
-- **OLED status screen** (0.96 in., 128×64) on each half: a boot animation, then the output, Bluetooth profiles, both batteries, layer, modifiers and words per minute on the left; the right half's own battery and link on the right
+- **OLED status screen** (0.96 in., 128×64) on each half: a boot animation, then the output, Bluetooth profiles, both batteries, layer, modifiers and words per minute on the left; the right half's own battery, link, layer and typing speed, and the lighting menu, on the right
 - **Per-key RGB** (SK6812MINI-E), which also shows status: caps lock, layer, Bluetooth profile, battery level
 - **Rotary encoder** on each half's inner edge: the left one scrolls (press: middle click), the right one sets the volume (press: mute)
 

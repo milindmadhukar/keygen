@@ -32,10 +32,10 @@ clearances, including the battery stack at full gasket travel.
 | Keys | 66 (33 per half): 52 × 1u, 14 × 1.25u |
 | Thumb cluster | 2 × 2 block rotated 30° (two 1u over two 1.25u) plus one 1.25u key per hand |
 | Encoders | HongYan EC11H with a 20 mm D shaft on each half, fixed to the top frame and plugged into a pin header on the PCB, with a 17 mm aluminium D-shaft knob, in the key matrix. Left: scroll wheel, press for middle click. Right: volume, press to mute |
-| Displays | 0.96 in. 128 × 64 SSD1306 OLED per half (I2C), held in the top frame and plugged into the PCB, showing Keygen's own boot animation and status screens |
+| Displays | 0.96 in. 128 × 64 SSD1306 OLED per half (I2C), held in the top frame and plugged into the PCB, showing Keygen's own boot animation and status screens; the right one also holds the lighting menu |
 | Switches | Akko V3 Lavender Purple Pro (tactile, 5-pin) in Kailh hotswap sockets (CPG151101S11) |
 | Keycaps | Blank DSA PBT, smoke translucent |
-| Lighting | 33 SK6812MINI-E reverse-mount RGB backlights per half, on a 5 V rail from a TPS613222A boost behind a MOSFET switch that the firmware turns off with the lighting. An SN74LV1T125 buffer drives their data at 5 V. ZMK's addressable RGB driver; on battery the lighting is optional (a System-layer key), dimmer, and off on a low cell |
+| Lighting | 33 SK6812MINI-E reverse-mount RGB backlights per half, on a 5 V rail from a TPS613222A boost behind a MOSFET switch that the firmware turns off with the lighting. An SN74LV1T125 buffer drives their data at 5 V. Keygen's own [lighting](firmware/README.md#lighting): 18 effects drawn from each key's place on the board, in Spectrum or one of 12 colours, set from the System layer or a menu on the right OLED with the right knob; on battery the lighting is optional, dimmer, and off on a low cell |
 | Controller | nRF52840 SuperMini (nice!nano v2 clone, Pro Micro format), one per half, socketed on the underside |
 | Connectivity | Host: USB-C (left half) or Bluetooth, 5 profiles. Halves: Bluetooth split |
 | Power | KP 357090P LiPo pouch per half (3.5 × 70 × 90 mm, listed 4000 mAh) with a protection board, JST-PH connector, slide switch driving a P-MOSFET battery switch. Each half charges from its own USB-C at about 100 mA |

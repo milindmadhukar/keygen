@@ -53,6 +53,15 @@
         status = "disabled";
     };
 
+    /* the left half's link to the right (module/src/link.c): the firmware invokes it itself */
+    behaviors {
+        kg_link: kg_link {
+            compatible = "keygen,behavior-link";
+            display-name = "Keygen Link";
+            #binding-cells = <0>;
+        };
+    };
+
     sensors: sensors {
         compatible = "zmk,keymap-sensors";
         sensors = <&left_encoder &right_encoder>;

@@ -2,8 +2,7 @@
 
 Keygen runs [ZMK](https://zmk.dev) `main` (Zephyr 4.1), pinned to one commit in
 [`west.yml`](west.yml). Each half is a nice!nano v2 (`nice_nano//zmk`) with its own build; the halves
-talk over Bluetooth, with the left half as the central. The config builds; it has not yet run on
-the boards.
+talk over Bluetooth, with the left half as the central.
 
 ## Layout
 
@@ -23,9 +22,14 @@ firmware/
     │                                           OLED on I2C (P0.17/P0.20), P0.13 held on for its power
     └── Kconfig.*, keygen.zmk.yml
 module/                             a ZMK module, loaded through ../zephyr/module.yml
-├── CMakeLists.txt, Kconfig         KEYGEN_BATTERY_LIGHTING and its limits, KEYGEN_OLED_SCREENS
-├── dts/bindings/behaviors/         keygen,behavior-battery-lighting (&kg_bl)
-├── src/power/battery_lighting.c    the lighting on battery, built into both halves
+├── CMakeLists.txt, Kconfig         KEYGEN_LIGHTING and its limits, KEYGEN_OLED_SCREENS
+├── dts/bindings/behaviors/         keygen,behavior-lighting (&light), keygen,behavior-link
+├── include/dt-bindings/keygen/     lighting.h: the &light commands
+├── src/light.c                     the per-key lighting: settings, battery rules, &light, the menu
+├── src/link.c                      the left half to the right: lighting, a shared clock, screen state
+├── src/fx/                         the lighting effects: plain C, from each key's place on the board
+│   ├── kg_fx.c, kg_fx.h            the effects, colours and settings
+│   └── kg_fx_leds.c                every LED's key and position, from tools/gen_zmk_layout.py
 ├── src/display.c                   fills a kg_state from ZMK and draws src/ui on each half's OLED
 ├── src/ui/                         the OLED screens: plain C on a 128 × 64, 1-bit framebuffer
 │   ├── kg_ui.c, kg_ui.h            status screens and the lighting menu, from one kg_state
@@ -35,8 +39,9 @@ module/                             a ZMK module, loaded through ../zephyr/modul
 └── sim/kg_sim.c                    the screens on a PC, through scripted scenes
 ```
 
-[`keygen-layouts.dtsi`](boards/shields/keygen/keygen-layouts.dtsi) is generated from the same Redox
-layout and key table as the PCB. Regenerate it after changing either:
+[`keygen-layouts.dtsi`](boards/shields/keygen/keygen-layouts.dtsi) and
+[`kg_fx_leds.c`](module/src/fx/kg_fx_leds.c) are generated from the same Redox layout and key table
+as the PCB. Regenerate them after changing either:
 
 ```sh
 python3 tools/gen_zmk_layout.py
@@ -64,7 +69,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 - The two 1.25u thumb keys hold the NAV and FN layers. Holding both gives SYS.
 - Left knob (the left key marked ↻): a scroll wheel on every layer; press for a middle click. With
   Super held, turning it walks Hyprland's workspaces (Super + mouse wheel).
-- Right knob: volume; press to mute.
+- Right knob: volume; press to mute. SYS + its press opens the lighting menu (LIGHT, below).
 
 ### NAV (hold the left 1.25u)
 
@@ -101,20 +106,65 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 | `1` … `5`, held half a second | Bluetooth profile 1 … 5 |
 | `=`, held a second and a half | Forget the current Bluetooth profile's pairing |
 | `Q` `W` `E` | Output to USB, to Bluetooth, toggle |
-| `A` `S` `D` `F` `G` | LEDs on/off, effect, hue, brighter, dimmer |
+| Right knob press | The lighting menu on the right OLED (LIGHT, below) |
+| `A` `S` `D` `F` `G` | LEDs on/off, next effect, next colour, brighter, dimmer |
 | `6` `7` `8` `9` `0` `-` | The same, then lighting on battery (as `Z`) |
-| `Z` | Lighting on battery: allow or forbid (saved, forbidden at first; shown in ZMK Studio as Battery Lighting) |
+| `Z` | Lighting on battery: allow or forbid (saved, forbidden at first) |
 | `Esc` | Unlock ZMK Studio |
 | `T` / `Y` | Reset the left / right half |
 | `B` / `N` | Bootloader on the left / right half |
+
+### LIGHT (the lighting menu)
+
+![Light layer](../assets/keymap-light.svg)
+
+Open while the lighting menu is on the right OLED; every other key types as on the layers below.
+
+| Keys | Do |
+|---|---|
+| Right knob | Change the field shown |
+| Right knob press | The next field |
+| `Esc` | Close the menu; it also closes after 20 s without input |
+
+## Lighting
+
+Keygen drives its 66 per-key LEDs itself ([`module/src/light.c`](module/src/light.c)), with the
+effects in [`module/src/fx`](module/src/fx), in place of ZMK's RGB underglow. Each effect is drawn
+from every key's place on the board, so waves, beams and spirals cross both halves as one picture:
+the left half sends the right its settings and its clock ([`module/src/link.c`](module/src/link.c)).
+`&light` sets them, from the System layer or the lighting menu; both halves save them.
+
+| Effect | |
+|---|---|
+| Solid | One colour; in Spectrum, a rainbow laid across the board |
+| Cycle | The whole board through the spectrum; in one colour, a slow drift round it |
+| Swirl | The spectrum along each half's chain, turning |
+| Wave, Rise | A wave across the board, or up it |
+| Mirror | A wave from the middle out to both edges |
+| Cross | A column and a row of light crossing each half |
+| Beam, Sweep | A bar of light across the board, or down it row by row, a fading trail behind |
+| Sine | A sine wave travelling along the rows |
+| Spiral, Windmill | A spiral, or three blades, turning about each half's middle |
+| Snake | A snake back and forth along the rows of both halves |
+| Meteors | Meteors falling across the board, tails behind them |
+| Ripples | Rings spreading from keys at random |
+| Chaos | Every key twinkling in a colour of its own |
+| Glow, Splash | A pressed key lights then fades, or sends a ring out across its half |
+
+- Colour: Spectrum, red, orange, yellow, lime, green, teal, cyan, blue, purple, magenta, pink or
+  white. In one colour, the rainbow effects become waves of brightness in it.
+- Brightness 5-100 % in steps of 5, of the brightest the LEDs are allowed (40 % PWM); speed 1-5;
+  direction forward or reverse, for the effects that move one way.
+- On USB, the lighting runs as set; on battery, only if allowed (below, LEDs).
 
 ## OLED screens
 
 Each half's OLED runs the screens in [`module/src/ui`](module/src/ui) in place of ZMK's status
 screen: [`module/src/display.c`](module/src/display.c) fills their state from ZMK and writes each
 frame to the SSD1306. The right half is a split peripheral: ZMK gives it the link, its battery and
-caps lock, but not the layer or the typing speed, so it shows BASE and an empty words-per-minute
-graph. The firmware sets the OLED up at power-on, so plug a module in with the half switched off.
+caps lock, and the left half sends it the layer, the words per minute and the modifiers
+([`module/src/link.c`](module/src/link.c)). The firmware sets the OLED up at power-on, so plug a
+module in with the half switched off.
 [`tools/render_oled.py`](../tools/render_oled.py) compiles the same screens on the PC and plays
 scripted scenes through them; the videos below (MP4, linked from each picture) are its output,
 pixel for pixel, at the panel's 2:1 with square pixels.
@@ -146,17 +196,20 @@ each half, then dissolves into the status screen; a key press skips it.
   dotted when open) and the connection state; both batteries, with a bolt on USB power; the layers,
   the active one lit; Shift, Ctrl, Alt and Super, lit while held; and the words per minute.
 - Right: the link and its own battery along the top, caps lock between them; the active layer in
-  large type with a line on what it holds, sliding when it changes; and a graph of the last minute's
-  words per minute, which turns to drifting stars after a few seconds idle.
+  large type with a line on what it holds (on Base, what the LEDs show), sliding when it changes;
+  and a graph of the last minute's words per minute, which turns to drifting stars after a few
+  seconds idle.
 - Coming back from idle, each screen opens like a CRT turning on.
 
 ### Lighting menu
 
-Drawn for the right OLED, beside the right knob: power, effect (Solid, Breathe, Spectrum, Swirl),
-hue, saturation, brightness and speed, with a note on battery power that the LEDs light only on USB
-power. Nothing in the keymap opens it yet; the right knob sets the volume.
+On the right OLED, beside the right knob, opened with SYS + the knob's press: a live preview of
+the effect across both halves' keys, then one field at a time, large: effect, colour, brightness,
+speed, direction, lights on or off, and lighting on battery. Turning the knob changes the field,
+pressing it moves to the next; the dots along the bottom show where the field is. On battery power
+with lighting on battery forbidden, the field's name alternates with OFF ON BATTERY.
 
-[![Right OLED lighting menu: power, effect, hue, saturation, brightness and speed](https://github.com/milindmadhukar/keygen/releases/download/media/oled-light-menu-poster.png)](https://github.com/milindmadhukar/keygen/releases/download/media/oled-light-menu.mp4)
+[![Right OLED lighting menu: a preview of the effect, then effect, colour, brightness, speed and direction](https://github.com/milindmadhukar/keygen/releases/download/media/oled-light-menu-poster.png)](https://github.com/milindmadhukar/keygen/releases/download/media/oled-light-menu.mp4)
 
 ## Hardware support
 
@@ -166,11 +219,11 @@ power. Nothing in the keymap opens it yet; the right knob sets the volume.
 | Encoders | EC11 on each half, A on P0.10, B on P0.09 (NFC pins as GPIO); each press at row 0 / column 6 |
 | OLED | 0.96 in. 128 × 64 SSD1306 per half on I2C (SDA P0.17, SCL P0.20, address 0x3C), mounted upside down so the image is turned 180°. Keygen's own screens ([`display.c`](module/src/display.c)): a boot animation, then the status (above). Blanks when idle. Powered from the nice!nano's 3.3 V output, which P0.13 keeps on |
 | Mouse | Scroll only, for the left knob (ZMK pointing) |
-| LEDs | 33 SK6812MINI-E per half on P0.06. ZMK's addressable RGB driver (`CONFIG_ZMK_RGB_UNDERGLOW`, `&rgb_ug`) runs them as one strip. The output is capped at 40 % (fresh-build initial PWM is about 16 % because ZMK scales its 40 % start value by that cap), and P0.08 (ext-power) enables the 5 V LED boost. The Keygen module ([`battery_lighting.c`](module/src/power/battery_lighting.c)) alone turns the lighting on and off, and saves what you set (on or off, brightness, lighting on battery): off when idle; on USB as you set it; on battery off unless SYS + `Z` allows it, and when allowed capped at half the brightness scale (20 % PWM), halved below 20 % charge and off below 10 %, each with 5 % of hysteresis. Each half follows its own USB and cell, so the halves can differ. Whenever the lighting is off, the module turns the boost off too. Check the rail voltage and current during bring-up ([logic audit](../docs/logic-audit.md)) |
+| LEDs | 33 SK6812MINI-E per half on P0.06, driven at 30 frames a second by Keygen's own lighting ([`light.c`](module/src/light.c), [Lighting](#lighting)). The output is capped at 40 % PWM, and P0.08 (ext-power) enables the 5 V LED boost. Fresh build: on, Cycle in Spectrum at half brightness. Off when idle; on USB as set; on battery off unless SYS + `Z` allows it, and when allowed capped at half the brightness scale (20 % PWM), halved below 20 % charge and off below 10 %, each with 5 % of hysteresis. Each half follows its own USB and cell, so the halves can differ. Whenever the lighting is off, the module turns the boost off too. Check the rail voltage and current during bring-up ([logic audit](../docs/logic-audit.md)) |
 | Host | USB-C on the left half or Bluetooth, 5 profiles; USB is used while plugged in |
 | Split | Bluetooth, left half central |
 | Battery | Both halves report their level to the host. On USB the level reads full: ZMK measures the controller's supply (VDDH), which then runs from USB |
-| Sleep | Idle after 30 s: OLEDs and LEDs off, Bluetooth connected. Deep sleep after 1 hour idle, per half, never on that half's USB power. A key or knob press wakes a half from deep sleep by rebooting it; turning a knob does not |
+| Sleep | Idle after 30 s without a key on either half (a key on the left keeps the right awake): OLEDs and LEDs off, Bluetooth connected. Deep sleep after 1 hour idle, per half, never on that half's USB power. A key or knob press wakes a half from deep sleep by rebooting it; turning a knob does not |
 | ZMK Studio | Live remapping over USB on the left half |
 
 ## Building

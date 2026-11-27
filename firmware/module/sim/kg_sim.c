@@ -33,7 +33,8 @@ static struct kg_state still(void) {
         .battery = {87, 64},
         .usb_power = true,
         .linked = true,
-        .light = {.on = true, .effect = 3, .hue = 200, .sat = 100, .brt = 30, .brt_max = 40},
+        .light = {.on = true, .effect = KG_FX_WAVE, .colour = KG_COL_SPECTRUM, .speed = 3,
+                  .brightness = 60},
     };
     return s;
 }
@@ -100,33 +101,32 @@ static void right_script(struct kg_state *s, int t, uint32_t now) {
 }
 
 static void menu_script(struct kg_state *s, int t, uint32_t now) {
+    (void)now;
     static const struct {
         int at;
         char op; /* o open, c close, n next, + up, - down, b battery, u usb */
     } steps[] = {
-        {600, 'o'},  {1300, 'n'}, {1800, '+'}, {2300, '+'}, {2800, '+'}, {3400, 'n'},
-        {3600, '+'}, {3700, '+'}, {3800, '+'}, {3900, '+'}, {4000, '+'}, {4100, '+'},
-        {4200, '+'}, {4300, '+'}, {4800, 'n'}, {5100, '-'}, {5300, '-'}, {5500, '-'},
-        {6000, 'n'}, {6300, '+'}, {6600, '-'}, {6800, '-'}, {7000, '-'}, {7500, 'n'},
-        {7800, '+'}, {8400, '-'}, {9000, 'b'}, {10600, 'u'}, {11200, 'c'},
+        {600, 'o'},   {1600, '+'},  {2800, '+'},  {4000, '+'},  {5600, 'n'},  {6200, '+'},
+        {6600, '+'},  {7000, '+'},  {7800, 'n'},  {8400, '-'},  {8800, '-'},  {9200, '-'},
+        {9800, 'n'},  {10400, '+'}, {11400, 'n'}, {12000, '+'}, {13000, 'n'}, {13600, '+'},
+        {14400, '+'}, {15200, 'n'}, {15800, 'b'}, {16800, '+'}, {17600, 'u'}, {18400, 'c'},
     };
-    if (t == -STEP || t < 0) {
-        s->light = (struct kg_light){.on = true, .effect = 0, .hue = 0, .sat = 100, .brt = 30,
-                                     .brt_max = 40};
+    if (t < 0) {
+        s->light = (struct kg_fx_settings){.on = true, .effect = KG_FX_SWIRL,
+                                           .colour = KG_COL_SPECTRUM, .speed = 3,
+                                           .brightness = 60};
         s->menu_open = false;
-        s->menu_field = 0;
+        s->menu_field = KG_FIELD_EFFECT;
         return;
     }
     for (unsigned i = 0; i < sizeof(steps) / sizeof(steps[0]); i++) {
-        if (t != steps[i].at) {
+        if (steps[i].at < t || steps[i].at >= t + STEP) {
             continue;
         }
-        struct kg_light *l = &s->light;
-        int d = steps[i].op == '+' ? 1 : -1;
         switch (steps[i].op) {
         case 'o':
             s->menu_open = true;
-            s->menu_field = KG_FIELD_POWER;
+            s->menu_field = KG_FIELD_EFFECT;
             break;
         case 'c':
             s->menu_open = false;
@@ -136,33 +136,15 @@ static void menu_script(struct kg_state *s, int t, uint32_t now) {
             break;
         case 'b':
             s->usb_power = false;
+            s->light_battery_off = !s->light.battery;
             break;
         case 'u':
             s->usb_power = true;
+            s->light_battery_off = false;
             break;
         default:
-            switch (s->menu_field) {
-            case KG_FIELD_POWER:
-                l->on = !l->on;
-                break;
-            case KG_FIELD_EFFECT:
-                l->effect = (l->effect + 4 + d) % 4;
-                break;
-            case KG_FIELD_HUE:
-                l->hue = (l->hue + 360 + d * 20) % 360;
-                break;
-            case KG_FIELD_SAT:
-                l->sat = (uint8_t)(l->sat + d * 10);
-                break;
-            case KG_FIELD_BRIGHT:
-                l->brt = (uint8_t)(l->brt + d * 5);
-                break;
-            case KG_FIELD_SPEED:
-                l->speed_step = (int8_t)d;
-                break;
-            }
+            kg_fx_adjust(&s->light, s->menu_field, steps[i].op == '+' ? 1 : -1);
         }
-        s->menu_stamp = now;
     }
 }
 
@@ -176,7 +158,7 @@ int main(int argc, char **argv) {
     scene(dir, "boot-right", KG_SIDE_RIGHT, true, 0, KG_BOOT_MS + 800, NULL);
     scene(dir, "left", KG_SIDE_LEFT, false, 0, 11000, left_script);
     scene(dir, "right", KG_SIDE_RIGHT, false, 40000, 17000, right_script);
-    scene(dir, "light-menu", KG_SIDE_RIGHT, false, 9000, 12000, menu_script);
+    scene(dir, "light-menu", KG_SIDE_RIGHT, false, 9000, 19400, menu_script);
     scene(dir, "still-left", KG_SIDE_LEFT, false, 0, 1000, NULL);
     scene(dir, "still-right", KG_SIDE_RIGHT, false, 0, 1000, NULL);
     return 0;

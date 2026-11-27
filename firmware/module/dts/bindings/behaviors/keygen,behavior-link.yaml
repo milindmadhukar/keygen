@@ -1,0 +1,7 @@
+description: >
+  Keygen's link from the left half to the right (src/link.c): the lighting settings, the shared
+  clock and the screen's state. The firmware invokes it itself; it is not for the keymap.
+
+compatible: "keygen,behavior-link"
+
+include: zero_param.yaml
