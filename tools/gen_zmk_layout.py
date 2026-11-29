@@ -39,6 +39,11 @@ def kle_keys():
     return out
 
 def attrs(k):
+    # a rotated key turns about its own centre: older ZMK Studio builds turn a key with its origin
+    # at (0, 0) about the key's corner instead, which drew two thumb keys over the encoder presses
+    if k["r"]:
+        cx, cy = centre(k)
+        k = dict(k, x=cx - k["w"] / 2, y=cy - k["h"] / 2, rx=cx, ry=cy)
     v = [round(k[n] * 100) for n in ("w", "h", "x", "y", "r", "rx", "ry")]
     return "<&key_physical_attrs " + " ".join(f"{(f'({n})' if n < 0 else n):>6}" for n in v) + ">"
 
