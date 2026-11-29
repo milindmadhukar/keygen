@@ -371,11 +371,11 @@ path.combo { stroke: #7f7f7f; }
 </g>
 <g transform="translate(966, 273)" class="key keypos-56">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">{</text>
+<text x="0" y="0" class="key tap">-</text>
 </g>
 <g transform="translate(1022, 273)" class="key keypos-57">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">}</text>
+<text x="0" y="0" class="key tap">+</text>
 </g>
 <g transform="translate(381, 240) rotate(30.0)" class="key keypos-58">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
@@ -391,7 +391,7 @@ path.combo { stroke: #7f7f7f; }
 </g>
 <g transform="translate(683, 240) rotate(-30.0)" class="key keypos-61">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">:</text>
+<text x="0" y="0" class="key tap">Shift</text>
 </g>
 <g transform="translate(284, 268) rotate(15.0)" class="key keypos-62">
 <rect rx="6" ry="6" x="-33" y="-26" width="66" height="52" class="key"/>

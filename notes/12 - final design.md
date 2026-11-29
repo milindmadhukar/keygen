@@ -49,7 +49,7 @@ The outer columns are 1.25u. The extra bottom row follows the Kinesis Advantage.
 > [!success] Keymap decided (2026-10-20), for a Vim + Hyprland user with small hands
 > - **Blank keycaps**, so only the letters are fixed (QWERTY); everything else is free to move.
 > - **Esc key = tap Esc, hold Ctrl** (balanced hold-tap, 200 ms): Esc and Ctrl-w/d/u/r on the home row for Vim.
-> - **Extra row = brackets**: every bracket pair without Shift. Arrows are on HJKL in the Nav layer.
+> - **Extra row**: `` ` `` Caps Word `(` `)` on the left, `[` `]` `-` `+` on the right, so `-` and `+` sit side by side for zooming; `{` `}` are Shift + `[` `]`. Arrows are on HJKL in the Nav layer.
 > - **Caps = Caps Word** (types ONE_WORD in capitals, then stops); Caps Lock is on Fn.
 > - **Number row kept**: Hyprland's Super+1…0 workspaces need it. A numpad sits on the Fn layer for long number entry.
 > - Config: `firmware/keygen.keymap` in the repo.
@@ -60,11 +60,11 @@ The outer columns are 1.25u. The extra bottom row follows the Kinesis Advantage.
 |---|---|---|
 | 1.25u, hand side (rest) | `Space` | `Backspace` |
 | 1.25u, centre side | `Super` | `Enter` |
-| 1u, over the rest key | `Ctrl` | `:` |
+| 1u, over the rest key | `Ctrl` | `Shift` |
 | 1u, over the centre key | `Alt` | Dictate (`Ctrl`+`Alt`+`Space`) |
 | 1.25u, toward the palm | hold `Nav` | hold `Fn` |
 
-**Super** sits one step from the resting thumb because Hyprland uses it constantly: Super + number row for workspaces, Super + HJKL for focus, Super + Enter across both thumbs. Shift, Ctrl and Alt live on the left half only, so the right half's keys each do something of their own: `:` opens Vim's command line in one press, and Dictate sends `Ctrl`+`Alt`+`Space`, OpenWhispr's dictation toggle in Hyprland. Del is Fn + the left thumb's Space. Both 1.25u keys are layer keys; holding both gives the System layer.
+**Super** sits one step from the resting thumb because Hyprland uses it constantly: Super + number row for workspaces, Super + HJKL for focus, Super + Enter across both thumbs. Ctrl and Alt live on the left half only. Each half has a Shift: the left pinky's, and the right thumb's over Backspace, so shifted symbols on the right half need no stretch. Dictate sends `Ctrl`+`Alt`+`Space`, OpenWhispr's dictation toggle in Hyprland. Del is Fn + the left thumb's Space. Both 1.25u keys are layer keys; holding both gives the System layer.
 
 Every 2×2 key is at most one step from where the thumb rests. That keeps the whole cluster in reach for small hands.
 The upper two keys stay 1u: with 1.25u lower caps, they can sit 4.76 mm closer to the resting thumb than before. Making the upper caps 1.25u too would push their switch centres 2.38 mm back to preserve cap clearance.
@@ -72,7 +72,7 @@ The upper two keys stay 1u: with 1.25u lower caps, they can sit 4.76 mm closer t
 ### Nav, Fn and System layers
 
 - **Nav** (hold left 1.25u): **arrows on `H` `J` `K` `L`** (← ↓ ↑ →), vim-style; `Y` `U` `I` `O` = Home, PgDn, PgUp, End; `A` `S` `D` `F` = plain Super, Alt, Ctrl, Shift so modified arrows need one hand. Nav is on the opposite thumb to HJKL so Shift + arrow selection is comfortable.
-- **Fn** (hold right 1.25u): F1–F12 on the number row; numpad `7 8 9 / 4 5 6 / 1 2 3` on `U I O / J K L / M , .`, with `0` and `.` on `[` `]`; Del on the left thumb's Space, Caps Lock, PrtSc, Ins, media keys.
+- **Fn** (hold right 1.25u): F1–F12 on the number row; numpad `7 8 9 / 4 5 6 / 1 2 3` on `U I O / J K L / M , .`, with `0` and `.` on `[` `]`; Del on the left thumb's Space, Caps Lock, PrtSc (on `Q`, and on `G` beside the media keys), Ins, media keys `S` `D` `F`.
 - **System** (hold both): Bluetooth profiles 1–5 on the number keys, USB/Bluetooth output, LED controls, ZMK Studio unlock, reset and bootloader per half.
 
 ### Knobs

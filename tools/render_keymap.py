@@ -22,7 +22,7 @@ KNOBS = {6: {"Base": "scroll", "Nav": "scroll", "Fn": "scroll", "Light": "scroll
 
 LABELS = {
     "&esc_ctrl LCTRL ESC": {"t": "Esc", "h": "Ctrl"},
-    "&kp LGUI": "Super", "&kp LCTRL": "Ctrl", "&kp LALT": "Alt", "&kp LSHFT": "Shift", "&kp BSPC": "Bksp",
+    "&kp LGUI": "Super", "&kp LCTRL": "Ctrl", "&kp LALT": "Alt", "&kp LSHFT": "Shift", "&kp RSHFT": "Shift", "&kp BSPC": "Bksp",
     "&kp RET": "Enter", "&kp SPACE": "Space", "&kp TAB": "Tab", "&kp DEL": "Del", "&kp INS": "Ins", "&kp PSCRN": "PrtSc",
     "&kp CAPS": "Caps Lock", "&caps_word": "Caps Word", "&kp LC(LA(SPACE))": "Dictate",
     "&kp LEFT": "←", "&kp DOWN": "↓", "&kp UP": "↑", "&kp RIGHT": "→",

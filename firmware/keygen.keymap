@@ -6,9 +6,9 @@
  * Layers: BASE, NAV (hold left 1.25u), FN (hold right 1.25u), LIGHT (the lighting menu, opened with
  * SYS + the right knob's press), SYS (hold both).
  *
- * The right half has no Shift, Ctrl or Alt: those come from the left half. Its two 1u thumb keys
- * are ':' (Vim's command line) and dictation (Ctrl+Alt+Space, OpenWhispr's toggle), and its outer
- * bottom key is '_'.
+ * The right half has no Ctrl or Alt: those come from the left half. Its two 1u thumb keys are
+ * dictation (Ctrl+Alt+Space, OpenWhispr's toggle) and Shift, and its outer bottom key is '_'. Its
+ * extra row is [ ] - +, so - and + sit side by side; { } are Shift + [ ].
  *
  * Knobs: the left one is a scroll wheel on every layer (with Super held it walks Hyprland's
  * workspaces), and pressing it is a middle click. The right one is volume / page / brightness, and
@@ -110,16 +110,16 @@
 // | Tab  |  Q  |  W  |  E  |  R  |  T  |                          |  Y  |  U  |  I  |  O  |  P  |   \  |
 // |Esc/Ct|  A  |  S  |  D  |  F  |  G  |                          |  H  |  J  |  K  |  L  |  ;  |   '  |
 // | Shft |  Z  |  X  |  C  |  V  |  B  |                          |  N  |  M  |  ,  |  .  |  /  |   _  |
-// |  `   |CapsW|  (  |  )  |                                                  |  [  |  ]  |  {  |  }  |
-//                        | Ctrl | Alt |                    |Dictat|  :   |
+// |  `   |CapsW|  (  |  )  |                                                  |  [  |  ]  |  -  |  +  |
+//                        | Ctrl | Alt |                    |Dictat|Shift |
 //                 | NAV  |Space |Super|                    |Enter | Bksp |  FN  |
             bindings = <
     &kp EQUAL  &kp N1 &kp N2 &kp N3 &kp N4 &kp N5    &mkp MCLK &kp C_MUTE    &kp N6 &kp N7 &kp N8    &kp N9  &kp N0   &kp MINUS
     &kp TAB    &kp Q  &kp W  &kp E  &kp R  &kp T                   &kp Y  &kp U  &kp I     &kp O   &kp P    &kp BSLH
     &esc_ctrl LCTRL ESC &kp A &kp S &kp D &kp F &kp G              &kp H  &kp J  &kp K     &kp L   &kp SEMI &kp SQT
     &kp LSHFT  &kp Z  &kp X  &kp C  &kp V  &kp B                   &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp UNDER
-    &kp GRAVE  &caps_word &kp LPAR &kp RPAR                                      &kp LBKT  &kp RBKT &kp LBRC &kp RBRC
-                             &kp LCTRL &kp LALT                    &kp LC(LA(SPACE)) &kp COLON
+    &kp GRAVE  &caps_word &kp LPAR &kp RPAR                                      &kp LBKT  &kp RBKT &kp MINUS &kp PLUS
+                             &kp LCTRL &kp LALT                    &kp LC(LA(SPACE)) &kp RSHFT
                    &mo NAV   &kp SPACE &kp LGUI                    &kp RET  &kp BSPC  &mo FN
             >;
 
@@ -145,11 +145,11 @@
         fn_layer {
             display-name = "Fn";
 // Number row: F1-F10, F11 on =, F12 on -. Numpad under the right hand (0 and . on the [ ] keys).
-// Space (left thumb) = Del, CapsW = Caps Lock, Q = PrtSc, W = Ins, S D F = prev / play-pause / next.
+// Space (left thumb) = Del, CapsW = Caps Lock, Q and G = PrtSc, W = Ins, S D F = prev / play-pause / next.
             bindings = <
     &kp F11 &kp F1 &kp F2 &kp F3 &kp F4 &kp F5    &trans &kp C_PP    &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &kp F12
     &trans  &kp PSCRN &kp INS &trans &trans &trans            &trans &kp N7 &kp N8 &kp N9 &trans  &trans
-    &trans  &trans &kp C_PREV &kp C_PP &kp C_NEXT &trans      &trans &kp N4 &kp N5 &kp N6 &trans  &trans
+    &trans  &trans &kp C_PREV &kp C_PP &kp C_NEXT &kp PSCRN   &trans &kp N4 &kp N5 &kp N6 &trans  &trans
     &trans  &trans &trans &trans &trans &trans                &trans &kp N1 &kp N2 &kp N3 &trans  &trans
     &trans  &kp CAPS &trans &trans                                          &kp N0 &kp DOT &trans &trans
                           &trans  &trans                      &trans &trans

@@ -63,9 +63,10 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 
 - `Esc`: tap for Esc, hold for Ctrl.
 - `Caps Word`: capitals until the end of the word.
-- Shift, Ctrl and Alt are on the left half only. The right half's 1u thumb keys are `:` (above
+- Ctrl and Alt are on the left half only. The right half's 1u thumb keys are Shift (above
   Backspace) and dictation (above Enter: Ctrl+Alt+Space, OpenWhispr's toggle); its outer bottom key is
   `_`.
+- The right extra row is `[` `]` `-` `+`, so `-` and `+` sit side by side; `{` `}` are Shift + `[` `]`.
 - The two 1.25u thumb keys hold the NAV and FN layers. Holding both gives SYS.
 - Left knob (the left key marked ↻): a scroll wheel on every layer; press for a middle click. With
   Super held, turning it walks Hyprland's workspaces (Super + mouse wheel).
@@ -94,6 +95,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 | `Space` (left thumb) | Delete |
 | `Caps Word` | Caps Lock |
 | `Q` `W` | Print Screen, Insert |
+| `G` | Print Screen |
 | `S` `D` `F` | Previous, play/pause, next track |
 | Right knob, its press | Screen brightness, play/pause |
 
