@@ -1,96 +1,70 @@
 ---
 created: 2026-03-09
-updated: 2026-10-22T17:00
+updated: 2026-12-03T18:00
 name: 08 - electronics & components
 ---
+# Electronics & components
 
-> [!success] Decision (2026-10-19)
-> Each half carries an nRF52840 SuperMini (a nice!nano v2 clone), 33 MX switches in Kailh hotswap sockets, 1N4148W SMD diodes, 33 per-key **SK6812MINI-E** LEDs, a LiPo on a JST-PH connector, an SK12D07VG5 slide switch driving an AO3401A P-MOSFET battery switch, a reset button, an EC11 encoder (D shaft) with a 17 mm knob, and a 0.96 in. SSD1306 I2C OLED module. USB-C comes from the controller module, the LEDs run from a 5 V TPS613222A boost on the battery behind a MOSFET switch, and an SN74LV1T125 buffer drives their data at 5 V. The per-half table is in [[12 - final design#Parts per half]]; the shopping list is [[13 - bill of materials]].
+Each half has its own controller, battery, matrix, display and LED supply. This note covers the circuits and assembly checks; see [[12 - final design#Controller pin map]] for the pins and [[13 - bill of materials]] for sourcing.
+
+![Back of both halves with component references](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-power.png)
+*Component locations on the back of the left and right boards.*
 
 ## Parts per half
 
-| Part | Left | Right | References | Notes |
-|---|---|---|---|---|
-| nRF52840 SuperMini (nice!nano v2 clone) | 1 | 1 | U101 / U201 | Underside, socketed on low-profile machined pins |
-| MX switch + Kailh MX hotswap socket (CPG151101S11) | 33 | 33 | SW1xx / SW2xx | Sockets on the back; SW101–SW106 and SW108–SW134, the same numbers in 2xx on the right |
-| 1N4148W diode, SOD-123 | 34 | 34 | D1xx / D2xx | SMD, back side; left D101–D134, right D201–D234 |
-| SK6812MINI-E RGB LED | 33 | 33 | LED1xx / LED2xx | Reverse-mount on the back, shining through a PCB cut-out |
-| TPS613222A boost (SOT-23-5) + 1 µH inductor (1210, TDK TMS322512ALM-1R0MTAA) | 1 + 1 | 1 + 1 | U102, L101 / U202, L201 | LED rail, 5.0 V; back side beside the battery connector, below the reset button |
-| AO3401A P-MOSFET + AO3400A N-MOSFET, SOT-23 | 1 + 1 | 1 + 1 | Q102, Q103 / Q202, Q203 | LED supply switch (Q2) and its driver (Q3) |
-| 22 µF capacitors, 1206 | 2 | 2 | C101, C104 / C201, C204 | Boost output |
-| 10 µF capacitors, 1206 | 2 | 2 | C103, C105 / C203, C205 | Boost input; beside the last LED |
-| 1 MΩ + 2 × 100 kΩ resistors, 1206 | 1 + 2 | 1 + 2 | R102, R103, R104 / R202, R203, R204 | Switch gate pull-up (R2); LED_EN pull-down (R3); gate drive (R4) |
-| SN74LV1T125 buffer (SOT-23-5) + 100 nF, 0805 | 1 + 1 | 1 + 1 | U103, C102 / U203, C202 | LED data buffer, beside the first LED |
-| 330 Ω resistor, 0805 | 1 | 1 | R105 / R205 | Beside the first LED's DIN |
-| 100 nF capacitors, 0805 | 0 (33 optional) | 0 (33 optional) | C111–C143 / C211–C243 | One footprint beside every LED, left empty |
-| KP 357090P LiPo pouch + JST-PH 2-pin side-entry connector (S2B-PH-K-S) | 1 | 1 | BT101 / BT201 | Connector on the back |
-| SK12D07VG5 right-angle slide switch | 1 | 1 | SW190 / SW290 | Through-hole, back side at the top edge, knob out |
-| AO3401A P-MOSFET, SOT-23 + 1 MΩ resistor, 1206 | 1 + 1 | 1 + 1 | Q101, R101 / Q201, R201 | Battery switch |
-| 6 mm reset button | 1 | 1 | SW191 / SW291 | Through-hole, back side above the battery connector; double-tap for the bootloader |
-| EC11 rotary encoder (push switch, 20 mm D shaft) + 17 mm knurled aluminium knob | 1 | 1 | ENC101 / ENC201 | Fixed to the top frame by its M7 nut; five-wire jumper lead to a 1×5 pin header, J102 / J202; push switch diode D107 / D207 |
-| 0.96 in. 128×64 SSD1306 I2C OLED module | 1 | 1 | J101 / J201 | In the top frame, plugged into a right-angle header in a 1×4 2.54 mm footprint |
+Both halves use the same quantities; references are shown left / right.
 
-Each half has 34 diodes: 33 for the keys and one for its encoder's push switch, which sits in the key matrix. The generated assembly BOM with every reference and solder note is `fab/BOM.md` in the repo.
+| Part | Qty | References | Mount |
+|---|---:|---|---|
+| nRF52840 SuperMini | 1 | U101 / U201 | Socketed underneath |
+| MX switch + Kailh CPG151101S11 socket | 33 | SW101–106, 108–134 / SW201–206, 208–234 | Back sockets |
+| 1N4148W, SOD-123 | 34 | D101–134 / D201–234 | Back SMD |
+| SK6812MINI-E | 33 | LED1xx / LED2xx | Reverse-mount |
+| TPS613222A + 1 µH TMS322512ALM-1R0MTAA | 1 each | U102, L101 / U202, L201 | Back SMD |
+| AO3401A + AO3400A, SOT-23 | 1 each | Q102, Q103 / Q202, Q203 | Back SMD |
+| 22 µF, 1206 | 2 | C101, C104 / C201, C204 | Boost output |
+| 10 µF, 1206 | 2 | C103, C105 / C203, C205 | Input, last LED |
+| 1 MΩ + 2 × 100 kΩ, 1206 | 1 + 2 | R102–104 / R202–204 | LED switch |
+| SN74LV1T125 + 100 nF, 0805 | 1 each | U103, C102 / U203, C202 | LED data |
+| 330 Ω, 0805 | 1 | R105 / R205 | First LED DIN |
+| Optional 100 nF, 0805 | 33 footprints | C111–143 / C211–243 | Leave empty |
+| KP 357090P + JST-PH S2B-PH-K-S | 1 each | BT101 / BT201 | Back connector |
+| SK12D07VG5 slide switch | 1 | SW190 / SW290 | Back through-hole |
+| AO3401A + 1 MΩ, 1206 | 1 each | Q101, R101 / Q201, R201 | Battery switch |
+| 6 mm reset button | 1 | SW191 / SW291 | Back through-hole |
+| EC11 + 17 mm knob | 1 each | ENC101, J102 / ENC201, J202 | Top frame; 1×5 header |
+| SSD1306 I2C OLED, 0.96 in. | 1 | J101 / J201 | Top frame; 1×4 header |
 
-## Controller
+Each half's 34 diodes serve 33 switches and the encoder push switch (D107 / D207 at row 0, column 6). See the [assembly BOM](https://github.com/milindmadhukar/keygen/blob/main/fab/BOM.md) for every reference and solder note.
 
-- **nRF52840 SuperMini**, one per half: a nice!nano v2 clone with the same 24-pin Pro Micro header and pinout, built in ZMK as the nice!nano v2. It provides the nRF52840, the USB-C port and the LiPo charger.
-- **Charging** at the TP4054's stock current of about 100 mA, with the BOOST link on the controller's back (an unfitted 0 Ω link) left open. Bridged, it puts 10 kΩ ∥ 2 kΩ on the PROG pin, sets about 600 mA and runs the charger near 100 °C.
-- **Power path:** on USB the controller runs from USB; the LED supply runs from B+ and at full white can draw more from the cell than the charge current replaces. With no battery fitted, the keys, OLED and Bluetooth run from USB and the lighting has no supply.
-- **Check before soldering:** B+ (pad 13), GND and VCC (pad 16) with a multimeter, and that the BOOST link is open.
-- **Socketed** on the PCB underside with USB-C facing the top edge, so a controller can be swapped.
-- Pin map and pin budget: [[12 - final design#Controller pin map]]. Pin restrictions were checked in [[15 - datasheet audit]].
+## Controller and matrix
 
-## Matrix
-
-- 5 rows × 7 columns per half, COL2ROW: each switch connects to its column, and each diode's cathode (the band) faces its row.
-- 1N4148W SMD diodes on the back; the band goes toward pad 1.
-- Each encoder's push switch sits at row 0 / column 6 in its half's matrix.
+- **Controller:** nRF52840 SuperMini (nice!nano v2 clone), 24-pin Pro Micro pinout. ZMK builds it as nice!nano v2. It supplies USB-C and a TP4054 LiPo charger. Socket it on low-profile machined pins on the PCB underside, USB-C toward the top edge.
+- **Charging:** about 100 mA with the unfitted 0 Ω BOOST link on the controller's back open. Bridging it puts 10 kΩ ∥ 2 kΩ on PROG, raising charge current to about 600 mA and charger temperature near 100 °C.
+- **Power path:** USB powers the controller, keys, OLED and Bluetooth even without a cell; the LED rail draws from B+, including on USB. At full white, LED current can exceed the charger current.
+- **Before soldering:** check B+ (pad 13), GND and VCC (pad 16) with a multimeter; confirm BOOST is open. Pin restrictions: [[15 - datasheet audit]].
+- **Matrix:** 5 rows × 7 columns per half, COL2ROW. Switch to column, diode cathode (band) to row; the band faces pad 1. Solder the 1N4148W diodes on the back.
 
 ## Per-key RGB
 
-- **SK6812MINI-E**, reverse-mount: the LED sits on the back and shines up through a cut-out under each switch, which suits the translucent caps ([[07 - switch & keycap selection]]).
-- One data chain per half from P0.06 (full-speed pin), driven by ZMK's SPI WS2812 driver at 4 MHz through an SN74LV1T125 buffer on the 5 V rail and a 330 Ω resistor at the first LED.
-- **Current:** 12 mA per colour, about 36 mA per LED at full white, so 33 LEDs reach about 1.2 A per half at full white. Brightness is capped in firmware at 40 % PWM: about 508 mA at 5 V for full white. The TPS613222A delivers roughly 0.5 A from a 3.5 V cell at its minimum 1.1 A current limit (about 0.9 A at the typical 1.8 A); above that the rail sags rather than shutting down.
-- **Idle drain:** about 1 mA per LED even when dark. ZMK's external power control (P0.08) turns off the MOSFET switch ahead of the boost when the LEDs are off: the boost has no supply, the rail sits at 0 V and the dark LEDs draw nothing.
-- On battery the lighting is optional: off unless a System-layer key allows it, then capped at half the brightness scale, halved below 20 % charge and off below 10 %.
-- **Supply voltage:** the datasheet asks for VDD 3.7–5.5 V; the boost holds the rail at 5.0 V (4.85–5.15 V) over the whole charge. See [[12 - final design#Schematic]].
-- **Decoupling:** 10 µF beside the last LED, and an optional 0805 100 nF footprint beside every LED, left empty.
-- **Soldering:** mind the corner mark on each LED, and test the chain one column at a time, since one bad joint stops every LED after it.
+- **LEDs:** 33 reverse-mounted SK6812MINI-E per half shine through PCB cut-outs under the switches. Data starts at P0.06 via ZMK's SPI WS2812 driver at 4 MHz, an SN74LV1T125 buffer powered by 5 V and a 330 Ω series resistor at the first LED.
+- **Rail:** TPS613222A fixed 5 V boost (4.85–5.15 V) feeds the LEDs (VDD 3.7–5.5 V). P0.08 drives the MOSFET switch ahead of the boost. With lighting off, the boost has no input and the rail is at 0 V; powered dark LEDs otherwise draw about 1 mA each.
+- **Current:** 12 mA per colour, about 36 mA per LED; 33 at full white draw about 1.2 A. Firmware caps PWM at 40 %, about 508 mA at 5 V for full white. At a 3.5 V cell the boost delivers about 0.5 A at its minimum 1.1 A current limit (about 0.9 A at its typical 1.8 A limit); the rail sags above its limit.
+- **Battery lighting:** off by default until enabled from the System layer; capped at half the brightness scale, halved below 20 % charge and off below 10 %.
+- **Decoupling:** 10 µF at the last LED; one unpopulated 0805 100 nF footprint at every LED. Check each LED's corner mark and test the chain a column at a time: a failed joint interrupts downstream LEDs.
 
 ## OLED
 
-- **Module:** a generic 0.96 in. 128×64 SSD1306 I2C module (address 0x3C), 27.5 × 28 mm, using its own pull-ups and regulator. The controller's internal pull-ups are on as well, so the bus still works on a module without them.
-- **Pins:** footprint order GND, VCC, SCL, SDA. Check the module's printed order; some swap GND and VCC.
-- **Wiring:** SDA on P0.17 (pad 5), SCL on P0.20 (pad 6), power from the controller's switched 3.3 V VCC (pad 16), which the firmware keeps on by holding P0.13 high.
-- **Mounting:** held in the top frame on four pegs through its corner holes, melted or glued over, its glass in a pocket under a 1 mm lip, 1 mm below the top surface. A lead of four jumper wires, glued into one 4-pin plug, soldered to it plugs onto a right-angle header in the board's 1×4 footprint, so the top frame comes off; the floating plate never carries the module. Position: [[12 - final design#OLED]].
+- **Module:** 0.96 in., 128×64 SSD1306 I2C at 0x3C, approximately 27.5 × 28 mm, with its own regulator and pull-ups. The controller's internal pull-ups are also enabled.
+- **Header:** GND, VCC, SCL, SDA, in that order. Verify the delivered module's labels before soldering; some swap GND and VCC. SDA = P0.17 (pad 5), SCL = P0.20 (pad 6). Controller VCC (pad 16) supplies switched 3.3 V; firmware holds P0.13 high.
+- **Mount:** four corner pegs in the top frame, melted or glued over; glass in a pocket under a 1 mm lip, 1 mm below the top surface. Solder a 45 mm four-wire jumper lead to the module and group its plug ends into a removable 4-pin plug for the right-angle J101 / J201 header. The OLED stays on the top frame, not the floating plate. See [[12 - final design#OLED]].
 
-## Power
+## Battery and switches
 
-- **Battery:** 3.7 V KP 357090P LiPo pouch (3.5 × 70 × 90 mm, listed 4000 mAh), its bare leads soldered to a JST-PH 2.0 plug. The controller has no over-discharge cut-off, so the cell needs a protection board: a cell without its own gets a separate 1S 3 A board on its lead end. The bay takes the cell and board up to 70 × 96 mm. It lies in a bay sunk 1.6 mm into the case floor. With a 6.1 mm installed battery stack and assumed 2 mm underside parts, clearance is 2.5 mm at rest and 1.0 mm at full gasket travel; it stays at least 15 mm from the antenna end. Placement: [[12 - final design#Power]] and [[14 - case & plate requirements]].
-- **Polarity:** LiPo packs come wired both ways. Check that the red wire lands on the + pad marked on the silkscreen before plugging in.
-- **Battery switch:** the SK12D07VG5 only drives the gate of the AO3401A, which carries the battery current, so charging and LED current never pass through the switch contacts. Source to the battery, drain to B+; the 1 MΩ resistor holds the gate at the source when the switch is off, and the switch's pin 3 is unconnected, since it makes before it breaks. The knob, 2 × 2 mm, stands 4 mm out of the body and slides 2 mm. Leave the switch on while charging.
-- **Charging:** through each half's own USB-C, at about 100 mA: about forty hours for an empty 4000 mAh cell with lighting off, an hour or two for a day's use. A 1-to-2 USB-C cable supplies both halves from one source. Runtime needs measurement after the LED rail is proven off on battery (see [`docs/logic-audit.md`](../docs/logic-audit.md)).
+> [!warning] Cell protection and polarity
+> Use a protected cell or a separate 1S 3 A protection board. Verify the JST-PH plug's red wire meets the PCB's marked + pad with a multimeter before plugging in; LiPo lead polarity varies.
 
-## Mounting and case hardware
-
-- M2 screws and standoffs for the 10 mounting holes, with M2 heat-set inserts in the 3D-printed case. Case details: [[09 - case design]], [[14 - case & plate requirements]].
-
-## Status
-
-- Schematic generated and ERC clean; PCB routed and DRC clean with schematic parity.
-- Datasheet audit: 0 failures ([[15 - datasheet audit]]).
-- Assembly BOM generated from the schematic (`fab/BOM.md`); shopping list in [[13 - bill of materials]].
-- Parts not yet ordered.
-
-## Related Notes
-- [[12 - final design]] for the full design
-- [[05 - pcb design]] for the board
-- [[06 - split architecture]] for how the halves connect
-- [[07 - switch & keycap selection]] for switches and keycaps
-- [[10 - assembly & build guide]] for assembly order
-
-### Video Notes
-- [[How To Build A Corne Keyboard - Beginners Guide]]: a per-side parts list with Kailh MX sockets and SK6812-style RGB, and hand-soldering technique
-- [[Designing Keyboard PCBs with KiCad]]: placing the physical parts the PCB carries (diodes, switch footprints, encoder)
-- [[I Built My DREAM Keyboard from Scratch - Modular]]: MCU pin suitability for LEDs, and SMD soldering tools
+- **Cell:** KP 357090P, 3.7 V LiPo (3.5 × 70 × 90 mm, listed 4000 mAh). Solder its leads to a JST-PH 2.0 plug; if unprotected, wire cell to B+/B− on a 1S 3 A protection board and plug to P+/P−. The bay accepts up to 70 × 96 × 5 mm including protection, sunk 1.6 mm into the case floor. A 5 mm nominal cell with 0.3 mm size tolerance, 0.5 mm swelling and 0.3 mm tape has 4.4 mm to the underside parts at rest, 2.9 mm at full 1.5 mm gasket travel; keep it at least 15 mm from the antenna. See [[14 - case & plate requirements]].
+- **Battery switch:** SK12D07VG5 drives the AO3401A gate; MOSFET source to cell, drain to B+. A 1 MΩ resistor pulls the gate to source when off. Pin 3 is unconnected (the switch makes before it breaks). The 2 × 2 mm knob protrudes 4 mm and travels 2 mm. Leave the switch on to charge.
+- **Charging:** each half uses its own USB-C, about 100 mA: about 40 hours from empty at 4000 mAh with lighting off. A 1-to-2 USB-C cable powers both from one source. Battery runtime requires measurement after confirming the LED rail is off on battery; see [logic audit](https://github.com/milindmadhukar/keygen/blob/main/docs/logic-audit.md).
+- **Mounting:** ten M2 mounting holes, screws and standoffs, with heat-set inserts in the printed case. See [[09 - case design]] and [[10 - assembly & build guide]].

@@ -1,68 +1,47 @@
 ---
 created: 2026-03-09
-updated: 2026-10-22T15:00
+updated: 2026-12-03T18:00
 name: 07 - switch & keycap selection
 ---
+# Switches and keycaps
 
-> [!success] Decision (2026-10-20)
-> - **Switch: Akko V3 Lavender Purple Pro** (tactile, 5-pin), in **Kailh MX hotswap** sockets. 2 × 45 from [StacksKB](https://stackskb.com/store/akko-v3-lavender-purple-pro-switch-pack-of-45/) at ₹1,099 a pack: 66 used, 24 spare.
-> - **Keycaps: blank DSA PBT, smoke translucent.** 52 × 1u and 14 × 1.25u, all from one AliExpress seller.
-> - See [[12 - final design#Keycaps]] and [[13 - bill of materials]].
+Keygen uses light tactile MX switches in hotswap sockets, with blank translucent DSA keycaps and foam around the switch plate.
+
+![Smoke translucent keycaps above per-key lighting](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-thumbs.jpg)
+*Blank DSA caps on the thumb cluster, lit from below.*
 
 ## Switches
 
-### Akko V3 Lavender Purple Pro
+**Akko V3 Lavender Purple Pro** switches are 5-pin tactile MX switches in **Kailh MX hotswap** sockets.
 
-| | |
+| Property | Specification |
 |---|---|
-| Type | Tactile, light, 5-pin MX |
-| Force | 40 gf operating, 55 gf rounded bump |
-| Travel | 3.8 mm |
-| Housing | Clear PC top, nylon bottom, POM stem |
-| Sound | Creamy and quiet |
-| Quantity | 66 used, 24 spare (two packs of 45) |
+| Operating force (gf) | 40 |
+| Rounded bump (gf) | 55 |
+| Travel (mm) | 3.8 |
+| Housing | Clear PC top; nylon bottom |
+| Stem | POM |
+| Sound | Creamy, quiet |
 
-**Why:** feedback on every press without a heavy bump, which suits small hands. The clear top lets the per-key LEDs through. The hotswap sockets let any switch be pulled and replaced without soldering, and the 24 spares cover that.
-
-### Requirements it meets
-- MX, in Kailh MX hotswap sockets
-- Creamy rather than loud
-- Light tactile
+Two 45-packs from [StacksKB](https://stackskb.com/store/akko-v3-lavender-purple-pro-switch-pack-of-45/) cost ₹1,099 each: **66 installed, 24 spare**.
 
 ## Keycaps
 
-### Blank DSA PBT, smoke translucent
+**Blank smoke-translucent PBT** caps have a uniform **DSA** profile. Every key is at most 1.25u and sits on its switch without a stabilizer. The caps are textured and show the per-key RGB across their surface.
 
-- **Blank:** only the letters are fixed (QWERTY), so every other key can move between layers and positions freely.
-- **Translucent:** the per-key RGB also shows status, and translucent caps show each key's colour across the whole cap.
-- **DSA:** a uniform profile, so any cap works in any position, including the rotated thumb keys.
-- **PBT:** textured, resists shine.
+| Size | Installed | Purchase |
+|---|---:|---|
+| 1u | 52 | [50-pack](https://www.aliexpress.com/item/1005008827240220.html) + [10-pack](https://www.aliexpress.com/item/1005010720096151.html) |
+| 1.25u | 14 | [20-pack](https://www.aliexpress.com/item/1005008827506189.html) |
 
-| Size | Qty | Source |
-|---|---|---|
-| 1u | 52 | [SZElectronic Store](https://www.aliexpress.com/item/1005008827240220.html), a 50-pack in LBlack, and a [10-pack in LBlack](https://www.aliexpress.com/item/1005010720096151.html) from the same store (8 spares) |
-| 1.25u | 14 (8 outer column, 2 thumb, 4 tall thumb) | [SZElectronic Store](https://www.aliexpress.com/item/1005008827506189.html), 20-pack in LBlack |
+All packs are **LBlack** from SZElectronic Store on AliExpress. Eight 1u caps remain spare; the 1.25u caps cover eight outer-column, two thumb and four tall-thumb keys.
 
-All from SZElectronic Store on AliExpress, ordered with the LEDs, so the smoke shade matches across sizes.
+## Sound layers
 
-Every key is 1.25u or smaller and sits on its switch alone.
+- **Switches:** nylon bottom housing and POM stem.
+- **Keycaps:** PBT.
+- **PCB:** 0.5 mm Poron ring switch pad around each switch.
+- **Plate:** 2 mm EVA foam between pads and plate; Poron gasket strips under the plate tabs.
+- **Case floor:** 5 mm EVA foam. Cut files and stack: [[09 - case design#Sound]].
 
-## Sound
-
-The thocky, creamy sound comes from the switch and the build together:
-
-- **Switch:** nylon bottom housing and a POM stem.
-- **Keycaps:** thick PBT.
-- **Foam:** a 0.5 mm Poron ring switch pad on the PCB under each switch, 2 mm EVA plate foam between the pads and the plate, and 5 mm EVA in the case floor. The plate floats on Poron gaskets. See [[09 - case design#Sound]].
-
-## Related Notes
-- [[02 - layout design]] for key sizes and positions
-- [[05 - pcb design]] for the hotswap sockets and LED windows
-- [[09 - case design]] for the foam
-- [[10 - assembly & build guide]] for switch installation
-- [[13 - bill of materials]] for prices and sources
-
-## Resources
-- [Switch Search Database](https://switches.mx/)
-- [GOLEM Keycap Profiles](https://golem.hu/guide/keycap-profiles/)
-- [GOLEM Keyboard Sound Database](https://golem.hu/sound/)
+See [[02 - layout design]] for key positions, [[05 - pcb design]] for sockets and LED windows, [[10 - assembly & build guide]] for installation, and [[13 - bill of materials]] for sourcing.

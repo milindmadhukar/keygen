@@ -1,56 +1,69 @@
 ---
 created: 2026-03-09
-updated: 2026-10-22T15:00
+updated: 2026-12-03T18:00
 name: 03 - microcontroller selection
 ---
 
-> [!success] Controller
-> **nRF52840 SuperMini**, a nice!nano v2-compatible board, one per half, socketed on the PCB **underside** and hidden, with USB-C out through the top edge of the case. It runs ZMK. See [[12 - final design#Controllers]].
+# Controller
 
-## nRF52840 SuperMini
+Each half runs on an **nRF52840 SuperMini**, socketed on the underside of the PCB with its USB-C port out through the top edge of the case. This note covers the module, its power path and how its pins are used.
+
+![Both bare boards from below, each SuperMini socketed beside the battery connector, reset button and slide switch](https://github.com/milindmadhukar/keygen/releases/download/media/render-bare-bottom.png)
+*The underside of both halves: the blue SuperMini sits under the inner edge, USB-C facing the top.*
+
+## The module
 
 - **Compatibility:** a nice!nano v2 clone with the same 24-pin Pro Micro header and pinout. The board uses no other pads.
-- **MCU:** nRF52840 (ARM Cortex-M4F, 64 MHz), 1 MB flash, 256 KB RAM
-- **Radio:** Bluetooth Low Energy, used for the host link and the link between the halves
-- **USB:** USB-C on the module, which is the keyboard's USB port
-- **Format:** Pro Micro footprint (marbastlib's `nice_nano_H_USBup`), with USB facing the top edge
-- **Firmware:** ZMK builds it as the nice!nano v2 (target `nice_nano//zmk`); flashing is drag-and-drop UF2 after a double-tap of reset
-- **Charger:** an on-board TP4054 LiPo charger at its stock current of about 100 mA, with the BOOST link on the back (an unfitted 0 Ω link) left open: about forty hours for an empty 4000 mAh cell, an hour or two for a day's use. Bridged, the link puts 10 kΩ ∥ 2 kΩ on the TP4054's PROG pin, sets about 600 mA and runs the charger near 100 °C. It has no over-discharge cut-off, so the battery carries its own protection board.
-- **Power path:** on USB, the controller runs from USB through a diode, and a P-MOSFET takes the battery out of its supply. The LED supply (a MOSFET switch feeding a 5 V boost) runs from the cell rail (B+), so bright white lighting can draw more than the charger supplies. With no battery fitted, the keys, OLED and Bluetooth run from USB and the lighting has no supply. The battery level reads full while plugged in, since ZMK measures the controller supply (VDDH).
-- **Check on arrival:** before soldering, check B+ (pad 13), GND and VCC (pad 16) with a multimeter. Confirm the BOOST link is open.
-- **Switched VCC:** an on-board MOSFET on P0.13 cuts the 3.3 V VCC rail. Keygen's VCC (pad 16) powers only the OLED, and the firmware holds P0.13 high with a gpio-hog so it stays on. The LEDs run from a 5 V boost on the battery, behind a MOSFET switch turned on from P0.08.
-- **Mounting:** socketed with low-profile machined round-pin headers, so a controller can be swapped. It sits about 7.5 mm below the PCB, which sets the case depth.
+- **MCU:** nRF52840, ARM Cortex-M4F at 64 MHz, 1 MB flash, 256 KB RAM.
+- **Radio:** Bluetooth Low Energy, for the host and for the link between the halves.
+- **USB:** the module's USB-C is the keyboard's USB port.
+- **Footprint:** marbastlib's `nice_nano_H_USBup`, USB toward the top edge.
+- **Firmware:** ZMK, built as the nice!nano v2 (`nice_nano//zmk`). Flash by double-tapping reset and copying a UF2. See [[04 - firmware options]].
+- **Mounting:** low-profile machined round-pin sockets, so a module can be swapped. It hangs 4.72 mm below the PCB; the case reserves 9.4 mm under the board for it.
 
-## Pin budget
+## Power
 
-21 usable GPIO; 18 on the Pro Micro edge pads.
+- **Charger:** an on-board TP4054 at its stock current of about **100 mA**, with the **BOOST** link on the module's back (an unfitted 0 Ω link) left **open**. An empty 4000 mAh cell takes about forty hours; a day's use takes an hour or two.
+- **Battery protection:** the module has no over-discharge cut-off, so the battery carries its own protection board.
+- **Power path:** on USB the module runs from USB through a diode, and a P-MOSFET takes the battery off its supply. The LED supply runs from the cell rail (B+), so bright white lighting can draw more than the charger supplies. With no battery fitted, the keys, OLED and Bluetooth run from USB and the LEDs have no supply.
+- **Battery level:** reads full while plugged in, since ZMK measures the module's supply (VDDH).
+- **Switched VCC:** an on-board MOSFET on P0.13 switches the 3.3 V VCC output (pad 16). On Keygen it powers only the OLED, and the firmware holds P0.13 high with a gpio-hog.
+- **LED supply:** P0.08 drives a MOSFET switch feeding a TPS613222A fixed 5 V boost. See [[08 - electronics & components#Per-key RGB]].
 
-| Function | Left | Right |
-|---|---|---|
-| Matrix (5 rows × 7 cols) | 12 | 12 |
-| Encoder A/B | 2 | 2 |
-| RGB data | 1 | 1 |
-| LED supply switch | 1 | 1 |
-| OLED SDA/SCL | 2 | 2 |
-| **Total** | **18** | **18** |
+> [!warning] Leave BOOST open
+> Bridging the BOOST link puts 10 kΩ ∥ 2 kΩ on the TP4054's PROG pin, sets about 600 mA and runs the charger near 100 °C. Before soldering, confirm the link is open and check B+ (pad 13), GND and VCC (pad 16) with a multimeter.
 
-Every one of the 18 edge pins is used on both halves; the three inner pads stay unused.
+## Pins
 
-- LED data is on **P0.06**, a full-speed pin.
-- The OLED's I2C is on **P0.17** (SDA, pad 5) and **P0.20** (SCL, pad 6), both full-speed pins.
-- The encoder is on the NFC pins, the same on both halves: A on **P0.10** (pad 23), B on **P0.09** (pad 24), set up as GPIO with `nfct-pins-as-gpios`.
-- **P0.08** switches on the LED supply: high turns on the MOSFET switch that feeds the 5 V boost.
-- The pin restrictions were checked against the nRF52840 datasheet in [[15 - datasheet audit]]. Full pin map: [[12 - final design#Controller pin map]].
+The nRF52840 has 21 usable GPIO, 18 of them on the Pro Micro edge pads. Keygen uses all 18 on both halves; the three inner pads (P1.01, P1.02, P1.07) stay unused. The budget is the same on both halves.
+
+| Function | Pins | Count |
+|---|---|---:|
+| Matrix, 5 rows × 7 columns | Rows and columns | 12 |
+| Encoder A / B | P0.10 / P0.09 | 2 |
+| LED data | P0.06 | 1 |
+| LED supply switch | P0.08 | 1 |
+| OLED SDA / SCL | P0.17 / P0.20 | 2 |
+| **Total** | | **18** |
+
+- **LED data** is on P0.06, a full-speed pin.
+- **OLED I2C** is on P0.17 (pad 5) and P0.20 (pad 6), both full-speed pins.
+- **Encoder** A is on P0.10 (pad 23) and B on P0.09 (pad 24), the NFC pins, set up as GPIO with `nfct-pins-as-gpios`.
+- **LED supply:** P0.08 high turns on the MOSFET switch feeding the 5 V boost.
+- Pin restrictions are checked against the nRF52840 datasheet in [[15 - datasheet audit]]. Full pad-by-pad map: [[12 - final design#Controller pin map]].
 
 ## Related notes
-- [[04 - firmware options]] — ZMK
-- [[05 - pcb design]] — schematic and routing
-- [[06 - split architecture]] — how the halves connect
-- [[08 - electronics & components]] — supporting parts
+
+- [[04 - firmware options]]: ZMK
+- [[05 - pcb design]]: schematic and routing
+- [[06 - split architecture]]: how the halves connect
+- [[08 - electronics & components]]: the parts around the controller
 
 ## Resources
-- [nice!nano documentation](https://nicekeyboards.com/docs/nice-nano/) (the pinout the SuperMini shares)
+
+- [nice!nano documentation](https://nicekeyboards.com/docs/nice-nano/), the pinout the SuperMini shares
 - [ZMK supported hardware](https://zmk.dev/docs/hardware)
 
 ### Video notes
-- [[How To Build A Corne Keyboard - Beginners Guide]] — socketing the controller with Mill-Max pins
+
+- [[How To Build A Corne Keyboard - Beginners Guide]]: socketing the controller with Mill-Max pins

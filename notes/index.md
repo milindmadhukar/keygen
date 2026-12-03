@@ -1,38 +1,46 @@
 ---
 created: 2026-03-09T19:08
-updated: 2026-10-22T15:00
+updated: 2026-12-03T18:00
 title: Keygen Custom Keyboard
 name: Keygen Custom Keyboard
 ---
 # Keygen Custom Keyboard
 
-> [!success] Current design
-> **[[12 - final design]]**: a flat wireless Redox-based split with 66 QWERTY keys, a knob and an OLED status screen on each half, per-key RGB, and hidden nRF52840s running ZMK. Parts and shops: **[[13 - bill of materials]]**. Case and plate checklist: **[[14 - case & plate requirements]]**. PCB checked against the part datasheets: **[[15 - datasheet audit]]**. Build plan repo: [milindmadhukar/keygen](https://github.com/milindmadhukar/keygen).
+**Keygen** is a wireless split ergonomic keyboard built from scratch: 66 QWERTY keys on the Redox layout, a knob and an OLED screen on each half, and per-key RGB under smoke translucent caps. Each half has an nRF52840 controller running ZMK, a LiPo battery and a two-layer PCB designed in KiCad 10, in a gasket-mounted 3D-printed PETG case. It reaches the computer over Bluetooth or USB-C. Current status: [[01 - overview#Status]]. Repository: [milindmadhukar/keygen](https://github.com/milindmadhukar/keygen).
 
-Keygen is a one-off split ergonomic keyboard built from scratch: a custom two-layer PCB designed in KiCad 10, an nRF52840 SuperMini (a nice!nano v2 clone) per half, Bluetooth between the halves and to the computer (or USB-C on the left half), a LiPo per half, ZMK firmware, and a 3D-printed tented case. The PCB is routed and DRC clean, the manufacturing files are exported, and the ZMK config builds; ordering, assembly and the case come next.
+<video src="https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-turntable.mp4" poster="https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-turntable-poster.jpg" controls preload="none" playsinline width="100%"></video>
+*Both halves on a turntable, lit through the switches and caps (Blender render).*
 
 ## Notes
 
 | Note | Covers |
 |---|---|
-| [[01 - overview]] | The project and its goals |
-| [[02 - layout design]] | Key layout and thumb cluster |
-| [[03 - microcontroller selection]] | The nRF52840 controller |
+| [[01 - overview]] | What Keygen is, and its status |
+| [[02 - layout design]] | Key layout, thumb cluster, layers |
+| [[03 - microcontroller selection]] | The nRF52840 SuperMini controller |
 | [[04 - firmware options]] | ZMK |
 | [[05 - pcb design]] | PCB design and fabrication |
-| [[06 - split architecture]] | The two halves and how they connect |
-| [[07 - switch & keycap selection]] | Switches, keycaps, foam |
+| [[06 - split architecture]] | The two halves and their link |
+| [[07 - switch & keycap selection]] | Switches, keycaps, sound |
 | [[08 - electronics & components]] | Parts on the board |
-| [[09 - case design]] | The case |
-| [[10 - assembly & build guide]] | Soldering, bring-up and flashing |
+| [[09 - case design]] | The gasket-mounted case |
+| [[10 - assembly & build guide]] | Soldering, bring-up, flashing |
 | [[11 - learning resources & references]] | Sources and references |
-| [[12 - final design]] | The design as a whole (source of truth) |
+| [[12 - final design]] | The whole design (source of truth) |
 | [[13 - bill of materials]] | Shopping list |
 | [[14 - case & plate requirements]] | What the case and plate must fit |
 | [[15 - datasheet audit]] | The PCB checked against each datasheet |
-| [[16 - hardware reference]] | Electronics, PCB rules, plate, case, foam and silkscreen artwork in detail |
-| [[17 - building from source]] | The scripts that generate the schematic, PCB, plate, case and outputs |
+| [[16 - hardware reference]] | Electronics, PCB rules, plate, case, foam, artwork |
+| [[17 - building from source]] | Scripts that generate the design and outputs |
 
-## Video Notes
+## Video notes
 
-Transcript-distilled notes from the saved build videos live in the [[video notes]] subfolder and are indexed in [[11 - learning resources & references]].
+Notes distilled from saved build videos, in the [[video notes]] subfolder.
+
+| Video | Used for |
+|---|---|
+| [[How To Build A Corne Keyboard - Beginners Guide]] | Soldering, LEDs, flashing |
+| [[Designing Keyboard PCBs with KiCad]] | KiCad workflow, schematic to Gerbers |
+| [[How Im Designing My Dream Keyboard - Dungeon Delver]] | Split design process |
+| [[I Built a Ridiculous Keyboard by Hand - Dactyl-Manuform]] | Hand-wired split build |
+| [[I Built My DREAM Keyboard from Scratch - Modular]] | From-scratch build, PCB mistakes |

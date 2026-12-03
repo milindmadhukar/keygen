@@ -1,207 +1,261 @@
 ---
 created: 2026-03-09
-updated: 2026-10-22T17:53
+updated: 2026-12-03T18:00
 name: 10 - assembly & build guide
 ---
 
-> [!success] Assembly
-> Bare boards from JLCPCB, everything hand-soldered. All parts sit on the **back** of the PCB except the switches and the OLED header; the encoder and the OLED module are held in the top frame and plug into the PCB. The controller is **socketed** on low-profile machined pins. Firmware is **ZMK**, flashed as a UF2 per half by drag-and-drop. The LED chain is soldered and tested **one column at a time**. Per-part references and soldering notes: `fab/BOM.md` in the repo. Build order and checklist: [[12 - final design#Build order]]. The numbered build steps are `INSTRUCTIONS.md` in the repo.
+# Assembly and build guide
 
-## Tools
+How Keygen goes together: the tools, the order of work in phases, and the checks that catch the
+costly mistakes. Every numbered step, measurement and part reference is in the full
+[build guide](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md).
 
-- Temperature-controlled soldering iron (300–350 °C, 320 °C for the LEDs), fine tip
-- Solder, flux, desoldering wick
-- Flush cutters, fine tweezers
-- Multimeter (continuity, polarity, battery voltage)
-- Kapton tape and sheet
-- Isopropyl alcohol (90 %+) for flux residue
-- Magnifier for the LED and SOT-23 joints
-- USB-C cable; a 1-to-2 USB-C cable for charging both halves
-- 1.3 mm hex key for the M2 button-head screws, 1.5 mm for the case screws; iron tip or heat-set tool for the inserts
+![Which side each part goes on, left half from the front and from the back](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-overview.png)
+*Everything except the switches and the OLED header goes on the back of the PCB.*
 
-[GOLEM tools guide](https://golem.hu/guide/tools/)
+> [!info] The full guide
+> Step by step, with every part reference and a troubleshooting table:
+> [INSTRUCTIONS.md](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md). For the
+> bench, print [`keygen-reference.pdf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-reference.pdf)
+> at 100 % ("Actual size") and check its 100 mm ruler. Per-half parts by reference:
+> [`fab/BOM.md`](https://github.com/milindmadhukar/keygen/blob/main/fab/BOM.md).
 
-## Parts per half
+## At a glance
 
-From `fab/BOM.md` (left 1xx, right 2xx):
+- **Bare boards, hand-soldered.** One PCB per half from JLCPCB. Left half references are 1xx,
+  right half 2xx (Q101 on the left is Q201 on the right).
+- **Back-side parts.** The switches and the OLED header are on the front; everything else is on
+  the back.
+- **Socketed controller.** The nRF52840 SuperMini plugs into machined pin sockets, chip and USB-C
+  facing away from the PCB.
+- **Gasket mount.** The plate and PCB float on Poron strips between the bottom shell and the top
+  frame. The encoder and the OLED module are held in the top frame and plug into the PCB on short
+  leads. Design: [[09 - case design]].
+- **Firmware.** ZMK, one UF2 per half, copied onto the controller's USB drive.
+- **Pace.** Several evenings per half. Test after every step.
 
-| Part | Qty | Side | Notes |
-|---|---|---|---|
-| AO3401A P-MOSFET (SOT-23), Q101/Q201 | 1 | back | between the controller and the power switch |
-| 1 MΩ resistor (1206), R101/R201 | 1 | back | below the MOSFET |
-| AO3401A P-MOSFET (SOT-23), Q102/Q202 | 1 | back | LED supply switch, below the reset button beside the battery connector |
-| AO3400A N-MOSFET (SOT-23), Q103/Q203 | 1 | back | drives the LED supply switch from P0.08 |
-| 1 MΩ + 100 kΩ resistors (1206), R1x2/R1x4 | 1 + 1 | back | LED switch gate pull-up and gate drive |
-| 100 kΩ resistor (1206), R103/R203 | 1 | back | LED_EN pull-down |
-| TPS613222A boost (SOT-23-5), U102/U202 | 1 | back | 5 V LED boost, below the LED switch toward the board edge |
-| 1 µH inductor (1210), L101/L201 | 1 | back | beside the boost |
-| 22 µF capacitors (1206), C1x1/C1x4 | 2 | back | boost output |
-| 10 µF capacitors (1206), C1x3/C1x5 | 2 | back | boost input; beside the last LED |
-| SN74LV1T125 buffer (SOT-23-5) + 100 nF (0805), U1x3/C1x2 | 1 + 1 | back | LED data buffer, beside the first LED |
-| 330 Ω resistor (0805), R105/R205 | 1 | back | beside the first LED's DIN |
-| SK12D07VG5 power slide switch (through-hole), SW190/SW290 | 1 | back | top edge, knob out; solder and trim on the front |
-| JST-PH 2-pin side-entry, BT101/BT201 | 1 | back | battery connector; + marked on the silkscreen |
-| 6 mm reset button, SW191/SW291 | 1 | back | labelled GENERATE; above the battery connector, below the power switch |
-| nRF52840 SuperMini, U101/U201 | 1 | back | socketed; check B+, GND and VCC first |
-| SK6812MINI-E LED | 33 | back | reverse-mount through the board cut-out |
-| 1N4148W diode (SOD-123) | 34 | back | band (cathode) toward pad 1; D107/D207 is the encoder's, beside its opening |
-| Kailh MX hotswap socket | 33 | back | |
-| EC11 encoder, ENC101/ENC201 | 1 | top frame | M7 nut on the deck, 17 mm knob on the D shaft, five-wire jumper lead to J102/J202 on the back |
-| MX switch + keycap | 33 | front | tall 1.25u thumb switches turned 90° |
-| 0.96 in. SSD1306 I2C OLED module, J101/J201 | 1 | front | a 1×4 right-angle header; the module goes in the top frame and plugs in |
+## Order of work
 
-## Build sequence (per half)
+The plate waits for the OLED modules; the case waits for the controller sockets, their pins and the
+OLED modules. The boards can be soldered and tested in the meantime.
 
-### 1. Inspect the board
-- Check the LED cut-outs are milled cleanly and nothing is bridged.
-- Continuity: no short between B+, the boost's input (BOOST_IN), the LED rail, the boost's SW node and GND.
+| Phase | Work | Starts when |
+| :--- | :--- | :--- |
+| 1. Order | Fit-test print, PCBs, every part | Day one |
+| 2. Plate | Cut plates and plate foam | OLED modules arrived and checked |
+| 3. Case | Print case, cut case foam | Sockets, pins and OLEDs measured |
+| 4. Solder | Power parts to encoder header | PCBs and electronics arrived |
+| 5. Board finish | OLED lead, standoffs, switch pads | Board passes its tests |
+| 6. Plate and switches | Plate foam, plate, switches | Plates cut |
+| 7. Case assembly | Inserts to top frame | Case printed |
+| 8. Finish | Keycaps, knobs, pairing, final test | Case closed |
 
-### 2. Power parts
-- AO3401A and its 1 MΩ gate resistor. The SK12D07VG5 slide switch at the top edge goes on with the through-hole parts.
-- The LED supply first: the AO3401A and AO3400A switch transistors with their three resistors, then the TPS613222A (SOT-23-5, pin 1 to the footprint's mark), its inductor and capacitors.
-- The SN74LV1T125 buffer, its 100 nF and the 330 Ω beside the first LED, and the 10 µF beside the last LED.
-- JST-PH connector and the reset button.
-- These are the small SMD parts; doing them first keeps the board flat on the mat.
+Files to order, print or cut are in the
+[build release](https://github.com/milindmadhukar/keygen/releases/tag/build). Take them all from the
+same release so the plate, foam and case match.
 
-### 3. Controller
-- Before soldering, check the SuperMini with a multimeter: B+ (pad 13), GND and VCC (pad 16).
-- Leave the BOOST link on the SuperMini's back open, so the charger runs at its stock 100 mA.
-- Solder the low-profile machined socket strips to the PCB, and the matching round pins to the controller.
-- Seat the controller with its **chip and USB-C facing away from the PCB**. The footprint assumes this. Seated the other way, the pinout is mirrored and battery + lands on a GPIO ([[15 - datasheet audit]]).
-- Check the USB-C end lines up with the board's top edge.
+## Tools and supplies
 
-### 4. Bring-up
-- Flash the firmware (see [[#Flashing]]) and check the half enumerates over USB.
-- **Battery polarity:** JST-PH packs come wired both ways round. With a multimeter, confirm the red wire lands on the PCB's **+** pad before plugging in. Swap the crimps if it doesn't.
-- **Protection board:** check the cell has one; the controller has no over-discharge cut-off. A cell without its own gets the separate 1S protection board: its leads to B+ and B−, the JST-PH plug's wires to P+ and P−, taped with Kapton across the lead end.
-- Plug the battery in, then check the slide switch turns the half on and off. Leave the switch **on** while charging.
-- **Charge current:** with the multimeter in series with the battery, confirm about 100 mA on USB. An empty 4000 mAh cell takes about forty hours; a day's use, an hour or two.
-- **LED rail:** about 5.0 V at the boost's output with the lighting on, near 0 V with it off.
+- **Soldering:** temperature-controlled iron (300–350 °C, 320 °C for the LEDs) with a 1–1.6 mm
+  chisel or bevel tip; 0.5–0.6 mm flux-core solder; no-clean flux paste; desoldering wick;
+  heat-shrink tubing.
+- **Handling:** fine straight tweezers, flush cutters, small sharp scissors, Kapton tape, and a
+  magnifier (headband loupe, or a phone camera at 2–3×).
+- **Measuring:** multimeter (continuity, diode mode, voltage, current) and calipers.
+- **Cleaning:** isopropyl alcohol (90 % or more) and an old toothbrush.
+- **Mechanical:** 1.3 mm hex key (button heads), 1.5 mm hex key (case screws), an iron tip or
+  heat-set tool for the inserts, a fine hacksaw or cutting disc with pliers and a small file for
+  the encoder shafts, a craft knife and steel ruler for the foam, a keycap and switch puller.
+- **Glue and tape:** superglue (jumper plugs), hot glue (floor magnets, optionally the OLED pegs),
+  thin double-sided tissue tape of 0.3 mm or less (battery, plate foam), a paint pen.
+- **Flashing:** a USB-C cable and a computer. A USB-A to 2 × USB-C cable charges both halves from
+  one port.
 
-### 5. LEDs, one column at a time
-- SK6812MINI-E, reverse-mount on the back, lit side through the cut-out. **Mind the corner mark**.
-- Solder in chain order, one column, then light that column from the firmware before starting the next. Data passes LED to LED, so one bad joint darkens everything after it; testing per column finds it straight away.
-- Iron at 320 °C, plenty of flux, 2–3 seconds per pad.
+Guides: [GOLEM tools](https://golem.hu/guide/tools/),
+[Mill-Max sockets](https://golem.hu/guide/mill-max/),
+[heat-set inserts](https://www.youtube.com/watch?v=cyof7fYFcuQ).
 
-### 6. Diodes
-- 1N4148W, SOD-123, on the back, **band toward pad 1** (cathode to the row, COL2ROW).
-- Include the encoder's diode (D107 left, D207 right) on the back beside its opening.
-- Nothing comes through to the front: the switch pads lie on flat board.
+## Soldering the board
 
-### 7. Hotswap sockets
-- Kailh sockets on the back. Tack one pad while holding the socket flat, solder the other fully, then finish the first. Both joints should be concave.
+Per half, in this order. The right half is the same with 2xx references.
 
-### 8. Encoder
-- Solder a 1×5 right-angle header into J102/J202 on the back of each half, pins pointing away from the thumb keys. Glue five female–female jumper wires into one plug, as for the OLED, solder their other ends (100 mm) to the EC11's five terminals and plug it in.
+1. **Inspect.** LED cut-outs milled cleanly; no short between B+, the LED rail, the boost's SW node
+   and GND.
+2. **Battery switch.** AO3401A Q101 and its 1 MΩ R101.
+3. **LED supply.** AO3401A Q102 with R102, AO3400A Q103 with R103 and R104, C103, the TPS613222A
+   boost U102 with L101, C101 and C104.
+4. **LED data.** SN74LV1T125 buffer U103 with C102 and the 330 Ω R105 by the first LED; C105 by
+   the last LED. The 100 nF footprints beside each LED stay empty.
+5. **Through-hole parts.** JST-PH BT101, reset button SW191 (GENERATE), slide switch SW190 at the
+   top edge.
+6. **Controller.** U101 on its sockets (see [[#Bring-up checks]] before soldering).
+7. **Bring-up.** Flash, then the battery, LED rail and charge checks.
+8. **LEDs.** LED101–LED133 in number order, a few at a time, each lit by the LED test build before
+   the next.
+9. **Diodes.** D101–D134, band to pad 1; D107 is the encoder's. Test each with the meter.
+10. **Hotswap sockets.** 33, both joints concave.
+11. **Encoder header and matrix test.** 1×5 right-angle header in J102, a five-wire lead to the
+    EC11, then every key and the encoder.
 
-### 9. Matrix test
-- Short each socket's two contacts with tweezers and check the key registers (an online key tester, or ZMK Studio on the left half).
-- Turn and press the encoder: on the left, scroll and middle click; on the right, volume and mute.
+Small parts go on one way: flux, a blob of solder on one pad, place the part with tweezers and
+reflow the blob, check alignment under the magnifier, solder the rest, then go back over the first
+joint. Practise on a spare board first: the PCB order brings five per half.
 
-### 10. Battery
-- Tape the pouch into the battery bay in the bottom shell's floor with double-sided tape, its lead end towards the battery connector. The bay keeps it at least 15 mm from the controller's antenna end and 1.0 mm from assumed 2 mm underside parts at full gasket travel, with a 6.1 mm installed battery stack. Placement: [[14 - case & plate requirements#Inside the case (under the PCB)]].
-- The lead end sits about 40 mm from the connector, so a lead of 60 mm or more reaches it.
-- Never press, fold or puncture the pouch.
+<p>
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-mosfet.png" alt="MOSFET close-up" width="24%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-boost.png" alt="LED boost close-up" width="24%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-led.png" alt="LED close-up" width="24%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-diode.png" alt="Diode close-up" width="24%">
+</p>
 
-### Case assembly
-The case is gasket-mounted: the plate and PCB become one unit that floats on Poron strips. Design: [[09 - case design]].
-- **OLED module (J101/J201):** check its printed pin order matches the footprint's GND, VCC, SCL, SDA (some modules swap GND and VCC). Solder a right-angle header into the board (the last soldering, before any foam goes on), pins pointing away from the thumbs. Remove the module's header if it has one and solder a 45 mm lead of four jumper wires (their plugs glued into one 4-pin plug) into its holes from the back, matching the header's pin order. With the half switched off, plug it in, then switch on and check the boot animation and status screen appear. When closing the case, seat the module on the top frame's four pegs, melt or glue the peg tips, and plug it in.
-- Lay the top frame deck-down and press the 8 M2 heat-set inserts into the holes in its underside (about 230–245 °C), flush and no deeper, and let them cool. 1.7 mm of frame covers each hole. [Heat-set insert guide](https://www.youtube.com/watch?v=cyof7fYFcuQ)
-- With the board soldered and tested, put a 0.5 mm shim on the PCB's front over each mounting hole, stand an M2 × 3 mm standoff on it and screw it on from below with an M2 × 5 button head, snug, at all ten holes. They need no plate.
-- Cut the foam from the files in `case/foam/dxf/` or `case/foam/svg/` (DXF for a laser, SVG printed at 100 % as a template): per half a 2 mm EVA plate foam and a 5 mm EVA case foam, each the right way up as drawn.
-- The switch pads go on the PCB's front, not the plate: peel each 0.5 mm Poron ring off its backing sheet with tweezers and stick it round a switch, its notches towards the switch clips and its open middle round the pins and the LED window. Seven rings per half have a bite snipped out where they meet a standoff's shim.
-- Tape the plate foam to the plate's underside, its cut-outs over the plate's and its notches clear for the switch latches.
-- Plate onto the standoffs, foam side down. It is not screwed: the standoffs bear on it and the switches clip it to the PCB.
+*Part close-ups from the back: the MOSFET, the boost (pin 1 at the mark), the reverse-mount LED
+(cut corner on pad 1, GND) and the diode (band over the bar).*
 
-### 11. Switches, then into the case
-- Check each switch's pins are straight, then press it through the plate into its socket, with a hand under the PCB behind the socket. The tall 1.25u thumb switches are turned 90°.
-- Case foam onto the floor of the bottom shell, round the battery in its bay.
-- Poron strips (12 × 4 × 3 mm, cut from 80 × 4 × 3 mm strips) on the 8 ledges, then the plate-and-PCB unit onto them with the controller's end down into its pocket behind the USB-C port, then a strip on top of each tab.
-- Top frame on. Holding the two parts together, turn the half over onto a soft cloth and drive the 8 M2 × 16 screws up through the floor evenly: snug, not tight, so the gaskets stay soft.
-- Fix each encoder in the top frame with its washer and M7 nut, its body between the boss's cheeks, before closing the case. Plug its lead into J102/J202 with the plate and PCB on edge beside the shell, then lower the unit in and fit the frame.
-- Fit the keycaps (52 × 1u, 14 × 1.25u) and push a knob onto each encoder shaft.
-- Final test: every key on every layer, both encoders, both OLEDs, the LEDs on USB, and Bluetooth between the halves on battery.
+### Assembly maps
+
+Each map shows one side of one half with every reference. The back maps are drawn as the board lies
+when turned over.
+
+<p>
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-left-back.png" alt="Left half, back" width="49%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-right-back.png" alt="Right half, back" width="49%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-left-front.png" alt="Left half, front" width="49%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-right-front.png" alt="Right half, front" width="49%">
+</p>
+
+*Back (top row) and front (bottom row) of each half. The front maps mark the mounting holes
+H101–H105 and H201–H205.*
+
+![The power parts of both halves seen from the back, with their references](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-power.png)
+*The power parts beside each controller, from the back.*
+
+## Bring-up checks
+
+| Check | How | Expect |
+| :--- | :--- | :--- |
+| SuperMini VCC | Pad 16 on USB, before soldering | 3.3 V |
+| Bootloader | `INFO_UF2.TXT` on its drive | nice!nano-compatible |
+| Battery polarity | Red wire against the PCB's + pad | Red on + |
+| Power switch | Battery in, slide the switch | Half turns on and off |
+| LED rail | LED test build, C101 to GND | 4.85–5.15 V |
+| Charge current | Meter in series with the battery, on USB | About 100 mA |
+| Diodes | Diode mode, red on pad 2 | 0.5–0.7 V; OL reversed |
+| Lighting | Normal build, lighting on and off | About 4.95 V; near 0 V |
+| Deep sleep | 60 s idle timeout, meter in series | Tens to low hundreds of µA |
+
+- **Charging.** The SuperMini charges at its stock ~100 mA with its BOOST (BI-PROG) link left
+  open: about forty hours for an empty 4000 mAh cell, an hour or two for a day's use. Leave the
+  slide switch on while charging.
+- **LED supply.** P0.08 (LED_EN) drives the AO3400A, which switches the AO3401A, which feeds the
+  TPS613222A fixed 5 V boost. The rail is off whenever the lighting is. With no battery fitted,
+  keys, OLED and Bluetooth run from USB but the lighting has no supply.
+- **LED rail faults.** Near 0 V: the switch (Q102, Q103, R104). About the battery voltage less half
+  a volt: the boost (U102, L101).
+- **LED chain.** Data runs from P0.06 through the buffer to LED101, then LED to LED in number order,
+  so one bad joint darkens every LED after it.
+
+> [!warning] Hazards
+> - **Reversed battery** kills the controller. JST-PH packs come wired both ways: check every pack.
+>   The slide switch does not protect against it (the battery MOSFET's body diode conducts).
+> - **Battery unplugged** whenever you solder.
+> - **Controller chip-side down** mirrors the pinout and puts the battery on a GPIO.
+> - **BOOST link bridged** on the SuperMini runs the charger near 100 °C. Leave it open.
+> - **SuperMini without a 3.3 V regulator** puts about 4.7 V on VCC and overdrives the OLED lines.
+> - **OLED with GND and VCC swapped** is powered backwards. The label must read GND, VCC, SCL, SDA.
+> - **No soldering after the switch pads** go on: a hot iron melts the Poron rings.
+> - **LiPo pouch:** never press, fold or puncture it.
+> - **Look-alikes:** the AO3400A and AO3401A look the same, and ceramic capacitors are unmarked.
+>   Keep each in its labelled bag.
+
+## Case assembly
+
+The order after the board is soldered and tested. The section drawings and dimensions are in the
+full guide.
+
+1. **OLED header and lead.** A 1×4 right-angle header in J101, the last soldering on the board. A
+   45 mm lead of four jumper wires, their plugs glued into one 4-pin plug, soldered into the
+   module. Check the boot animation and status screen.
+2. **Standoffs.** At each of the five mounting holes: a 0.5 mm shim and an M2 × 3 mm standoff on
+   the front, an M2 × 5 button head up from the back, snug.
+3. **Switch pads.** A 0.5 mm Poron ring round each switch on the PCB's front, notches towards the
+   switch clips. Seven per half are snipped where they meet a shim.
+4. **Plate.** The 2 mm EVA plate foam taped under the plate, notches clear of the switch latches.
+   The plate rests on the standoffs, unscrewed.
+5. **Switches.** Dry-fit one first. Press each through the plate into its socket, a hand under the
+   PCB. The tall 1.25u thumb switches are turned 90°.
+6. **Inserts and magnets.** Eight M2 heat-set inserts in the top frame's underside at 230–245 °C,
+   flush. Four 10 × 3 mm magnets per floor in hot glue: left half marked face out, right half
+   marked face in.
+7. **Battery and case foam.** The pouch taped into its bay, lead end towards BT101; the 5 mm EVA
+   case foam round it.
+8. **Encoder.** Into the top frame's boss, washer and M7 nut from above, tightened only until it
+   stops moving.
+9. **Plate-and-PCB unit.** Poron strips (12 × 4 × 3 mm) on the 8 ledges; battery and encoder leads
+   plugged in; the unit lowered in, controller end into its pocket; a second strip on each tab.
+10. **Top frame.** The OLED module melted or glued onto its four pegs and plugged in; the frame on;
+    8 M2 × 16 screws up through the floor, evenly and snug.
+11. **Finish.** Keycaps (26 × 1u and 7 × 1.25u per half), knobs, an 8 mm bumper in each of the four
+    floor recesses, then pair and test every key, both encoders, both OLEDs, the LEDs and the split
+    link on battery.
+
+![Standoff, shim and plate mounting](attachments/assembly-standoffs.svg)
+*A shim, standoff and screw at each mounting hole, and the fitted section under the plate.*
+
+![Switch pad placement and clearance](attachments/assembly-switch-pads.svg)
+*Peeling a switch pad, placing it round a switch, snipping it beside a standoff.*
+
+**Fits inside the case:**
+
+| Item | Value |
+| :--- | :--- |
+| PCB top to plate underside | 3.5 mm |
+| Gap stack, bottom up | 0.5 Poron, 1.0 air, 2.0 EVA (mm) |
+| Installed battery stack | 6.1 mm |
+| Battery gap at full gasket travel | 2.9 mm |
+| Underside parts, tallest | 2.0 mm |
+| Battery to antenna end | ≥ 15 mm |
+| Battery lead run in the case | About 50 mm |
+
+A lead shorter than about 80 mm is plugged into BT101 before the cell is taped down. Placement:
+[[14 - case & plate requirements#Inside the case (under the PCB)]].
 
 ## Flashing
 
-The firmware lives in `firmware/` in the repo. GitHub Actions (`build.yaml`) or `firmware/build.sh` produce three UF2 files: `keygen_left` (with ZMK Studio), `keygen_right` and `settings_reset`.
+The firmware is built by the
+[Firmware workflow](https://github.com/milindmadhukar/keygen/actions/workflows/firmware.yml)
+(artifact `keygen-firmware`, kept 90 days) or by `firmware/build.sh`.
 
-1. Plug the half into USB.
-2. **Double-tap the reset button** (GENERATE). The controller mounts as a USB drive.
-3. Copy the matching UF2 onto it: `keygen_left` to the left half, `keygen_right` to the right. It reboots by itself.
-4. If the halves won't pair, flash `settings_reset` to both, then the normal UF2s again.
+| File | Use |
+| :--- | :--- |
+| `keygen_left-nice_nano.uf2` | Left half, with ZMK Studio |
+| `keygen_right-nice_nano.uf2` | Right half |
+| `keygen_left-led-test`, `keygen_right-led-test` | Bring-up: rolling rainbow, saves nothing |
+| `settings_reset-nice_nano.uf2` | Clears pairing, both halves |
 
-Key testers: [keyboard-test.space](https://keyboard-test.space), [keyboardchecker.com](https://keyboardchecker.com).
+1. Plug the half into USB-C.
+2. Double-press the reset button (GENERATE; through the floor's pinhole once cased). A drive named
+   `NICENANO` appears.
+3. Copy the half's UF2 onto it. The drive disconnects when done.
 
-## Soldering technique
+With firmware running, SYS + `B` (left) or SYS + `N` (right) also enters the bootloader. If the
+halves do not pair, flash `settings_reset` to both, then the normal firmware. Key testers:
+[keyboard-test.space](https://keyboard-test.space),
+[keyboardchecker.com](https://keyboardchecker.com).
 
-**SMD diodes:** tin pad 1, hold the diode with tweezers, band toward pad 1, and reflow the tinned pad to tack it; solder pad 2, then go back over pad 1.
-
-**Hotswap sockets:** tack, hold flat, solder the other pad fully, reflow the tack. Use plenty of solder; it's a mechanical joint.
-
-**SK6812MINI-E (reverse-mount):** pre-tin one pad, flux, place the LED in its cut-out with tweezers and reflow the tinned pad, then solder the other three. Work quickly; the LEDs are heat-sensitive. If one doesn't light, check its orientation first.
-
-**1206 and SOT-23:** pre-tin one pad, place with tweezers while reflowing it, solder the rest, then touch up the first.
-
-**Controller sockets:** solder the socket strips with the controller seated in them, so the pins line up, then lift it out to check every joint. [Mill-Max socket guide](https://golem.hu/guide/mill-max/)
-
-## Troubleshooting
-
-### Half not detected over USB
-- Try another cable and port.
-- Controller seated the right way round and fully in its sockets.
-- No short between the LED rail and GND.
-- Double-tap reset to check the bootloader still appears.
-
-### Half won't run on battery
-- Red wire on the + pad; battery charged (above 3.0 V).
-- Slide switch on; AO3401A and its 1 MΩ resistor soldered.
-
-### Key not working
-- Switch fully seated, pins straight.
-- Diode present and the right way round.
-- Socket joints; trace continuity from socket to controller pin.
-
-### Several keys register at once
-- A diode missing or reversed, or a short between a row and a column.
-
-### LEDs dark from one point on
-- The first dark LED, or the one before it, has a bad joint or is turned the wrong way.
-- Data from P0.06 through the buffer (U3) and R5 reaching the first LED; the buffer needs the LED rail to run.
-- The LED rail at about 5.0 V while the LEDs are on; if not, check B+ on the boost's input (BOOST_IN) through the LED switch (Q2, Q3, R2, R4), its control from P0.08 (LED_EN, R3), then the boost (U2, L1, its capacitors).
-- LED power comes from the boost, whose supply is switched off whenever the firmware has the LEDs off. On battery the lighting stays off unless the System-layer Z key allows it.
-
-### OLED blank
-- Module pin order against the footprint (GND, VCC, SCL, SDA); a module with GND and VCC swapped gets reverse power.
-- 3.3 V on VCC (pad 16), which the firmware turns on through P0.13.
-- SDA on P0.17 and SCL on P0.20; the module's I2C address is 0x3C.
-- The screen blanks when the keyboard goes idle; press a key.
-
-### Halves don't connect
-- Both halves on and charged; flash `settings_reset` to both, then the normal firmware.
-
-## Common mistakes
-1. Diode backwards: check the band before soldering.
-2. Battery plugged in reversed: check polarity first, every pack.
-3. Controller seated upside down: chip and USB-C away from the PCB.
-4. Bent switch pins: inspect before pressing in.
-5. Cold joints: reheat any dull or grainy joint.
-6. Overtightened screws: they crack the PCB or the bosses.
-
-Budget several evenings per half and test after each step.
+Symptoms and fixes: [troubleshooting](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md#troubleshooting).
 
 ## Related notes
-- [[12 - final design]]: the design and the pre-order checklist
+
+- [[12 - final design]]: the design
 - [[13 - bill of materials]]: parts to buy
 - [[14 - case & plate requirements]]: battery placement and case openings
 - [[15 - datasheet audit]]: orientation and polarity checks
-- [[04 - firmware options]]: ZMK
 - [[09 - case design]]: the case
-
-## Resources
-- [GOLEM keyboard guides](https://golem.hu/guide/)
-- [Mill-Max socket guide](https://golem.hu/guide/mill-max/)
+- [[04 - firmware options]]: ZMK
 
 ### Video notes
-- [[How To Build A Corne Keyboard - Beginners Guide]]: per-side component order, LED-chain technique, key testing with tweezers
-- [[I Built My DREAM Keyboard from Scratch - Modular]]: build order from test plates to case, and mistakes to avoid
+
+- [[How To Build A Corne Keyboard - Beginners Guide]]: per-side component order, LED-chain
+  technique, key testing with tweezers
+- [[I Built My DREAM Keyboard from Scratch - Modular]]: build order from test plates to case, and
+  mistakes to avoid

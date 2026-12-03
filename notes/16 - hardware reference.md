@@ -5,12 +5,14 @@ tags:
   - keyboards
   - pcb
   - case
-updated: 2026-10-22T19:00
+updated: 2026-12-03T18:00
 ---
-# Hardware Reference
+# Hardware reference
 
-> [!info] Reference
-> The electronics, the PCB, the switch plate, the case and the silkscreen artwork, in detail. The design as a whole is [[12 - final design]]; the assembly steps are `INSTRUCTIONS.md` in the repo. Renders of the board, case and plate are in the repo's `assets/`.
+The electronics, PCB, plate, case and silkscreen of both halves. See [[12 - final design]] for the full specification and the [build instructions](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md) for assembly.
+
+![Exploded view of both case halves](https://github.com/milindmadhukar/keygen/releases/download/media/render-case-exploded.png)
+*Top frames, plates, foam, PCBs and bottom shells.*
 
 ## Electronics
 
@@ -33,7 +35,7 @@ updated: 2026-10-22T19:00
   white lighting can still draw more from the cell than the charger replaces. The battery level
   reads full while plugged in. With no battery fitted, the keys, OLED and Bluetooth run from USB
   and the lighting has no supply. Battery life has not been measured (see
-  [`docs/logic-audit.md`](../docs/logic-audit.md)).
+  [logic audit](https://github.com/milindmadhukar/keygen/blob/main/docs/logic-audit.md)).
 - **Battery switch:** the SK12D07VG5 right-angle slide switch drives the gate of an AO3401A
   P-MOSFET, which carries the battery current: source on the battery, drain on B+. A 1 MΩ resistor
   holds the gate at the source when the switch is off; the switch's pin 3 is unconnected. Leave the
@@ -69,40 +71,37 @@ updated: 2026-10-22T19:00
 
 ## Parts per half
 
-References and soldering notes for every part are in `fab/BOM.md`.
+Quantities are the same on each half. See [assembly BOM](https://github.com/milindmadhukar/keygen/blob/main/fab/BOM.md) for references and soldering notes.
 
-| Part | Left | Right |
-|---|---|---|
-| nRF52840 controller (socketed, underside) | 1 | 1 |
-| Akko V3 Lavender Purple Pro switch + Kailh hotswap socket | 33 | 33 |
-| 1N4148W diode (SOD-123) | 34 | 34 |
-| SK6812MINI-E RGB LED | 33 | 33 |
-| AO3401A P-MOSFET + AO3400A N-MOSFET, SOT-23 (LED supply switch) | 1 + 1 | 1 + 1 |
-| 1 MΩ + 2 × 100 kΩ resistors, 1206 (LED switch gate, LED_EN pull-down) | 1 + 2 | 1 + 2 |
-| TPS613222A boost (SOT-23-5), 1 µH inductor (1210) | 1 + 1 | 1 + 1 |
-| 22 µF capacitors, 1206 (boost output) | 2 | 2 |
-| 10 µF capacitors, 1206 (boost input, last LED) | 2 | 2 |
-| SN74LV1T125 buffer (SOT-23-5), 330 Ω resistor (0805) | 1 + 1 | 1 + 1 |
-| 100 nF capacitor, 0805 (buffer; 33 optional beside the LEDs) | 1 | 1 |
-| KP 357090P LiPo battery + JST-PH connector | 1 | 1 |
-| SK12D07VG5 power slide switch | 1 | 1 |
-| AO3401A P-MOSFET + 1 MΩ gate resistor, 1206 (battery switch) | 1 + 1 | 1 + 1 |
-| 6 mm reset button | 1 | 1 |
-| EC11 encoder (20 mm D shaft) + knob | 1 | 1 |
-| 0.96 in. SSD1306 OLED module, I2C | 1 | 1 |
+| Part | Per half |
+|---|---:|
+| nRF52840 controller (socketed, underside) | 1 |
+| Akko V3 Lavender Purple Pro switch + Kailh hotswap socket | 33 |
+| 1N4148W diode (SOD-123) | 34 |
+| SK6812MINI-E RGB LED | 33 |
+| AO3401A P-MOSFET + AO3400A N-MOSFET, SOT-23 (LED supply switch) | 1 + 1 |
+| 1 MΩ + 2 × 100 kΩ resistors, 1206 (LED switch gate, LED_EN pull-down) | 1 + 2 |
+| TPS613222A boost (SOT-23-5), 1 µH inductor (1210) | 1 + 1 |
+| 22 µF capacitors, 1206 (boost output) | 2 |
+| 10 µF capacitors, 1206 (boost input, last LED) | 2 |
+| SN74LV1T125 buffer (SOT-23-5), 330 Ω resistor (0805) | 1 + 1 |
+| 100 nF capacitor, 0805 (buffer; 33 optional beside the LEDs) | 1 |
+| KP 357090P LiPo battery + JST-PH connector | 1 |
+| SK12D07VG5 power slide switch | 1 |
+| AO3401A P-MOSFET + 1 MΩ gate resistor, 1206 (battery switch) | 1 + 1 |
+| 6 mm reset button | 1 |
+| EC11 encoder (20 mm D shaft) + knob | 1 |
+| 0.96 in. SSD1306 OLED module, I2C | 1 |
 
 ## PCB
 
-- **Routed and DRC clean.** DRC with schematic parity shows 0 errors, 0 warnings, 0 unconnected
-  items and 0 parity issues.
+- **Validation:** DRC with schematic parity shows 0 errors, 0 warnings, 0 unconnected items and 0 parity issues.
 - **Rules:** 0.25 mm signal traces; the battery and LED supply traces 0.4–0.6 mm (0.6 mm for most of
   them) wherever clearance allows. 0.2 mm clearance, 0.15 mm minimum track, 0.2 mm
   copper-to-edge; the smallest SMD pitch is 0.95 mm (SOT-23, SOT-23-5). That is within JLCPCB's 2-layer capability.
 - **Mounting holes:** no copper, tracks, vias or ground fill within 3 mm of each M2 hole on either
   face, where the shim, the brass standoff and the screw head bear on the board.
-- **Routing:** Freerouting does most of the signal routing, then a custom grid maze router
-  finishes the rest, paying for every bend so its paths run straight. All tracks are then
-  straightened into 0/45/90° runs.
+- **Routing:** Freerouting and a grid maze router lay signal tracks, straightened to 0/45/90° runs.
 - **Hand soldering:** the LED supply's SMD parts keep 0.5 mm to other parts' pads and 1 mm to
   through-hole and hotswap pads; the data buffer keeps 1 mm all round. No via sits in their pads. Ground is a fill on both
   layers, joined to every pad through thermal spokes so a hand iron heats the pad rather than the
@@ -111,9 +110,12 @@ References and soldering notes for every part are in `fab/BOM.md`.
 - **Datasheet audit:** `tools/check_datasheets.py` checks the routed
   board against each part's datasheet: pinouts, orientations, nRF52840 pin restrictions, the battery
   path, antenna clearance and the current budget. The datasheets are in
-  `docs/datasheets/`.
+  [datasheet index](https://github.com/milindmadhukar/keygen/blob/main/docs/datasheets/README.md).
 
 ## Plate and case
+
+![Both switch plates and their cut-outs](https://github.com/milindmadhukar/keygen/releases/download/media/render-plate.png)
+*Polycarbonate plates with switch, encoder and OLED openings.*
 
 - **Gasket mount:** the plate and PCB are held together by the switches, spaced by M2 × 3 mm standoffs on
   0.5 mm shims, and touch the case only through Poron strips (12 × 4 × 3 mm, cut from 80 × 4 × 3 mm strips), one above and
@@ -166,29 +168,28 @@ References and soldering notes for every part are in `fab/BOM.md`.
 
 ## Silkscreen artwork
 
-Keygen is named after *Keygen* by Martin Garrix, released on his label STMPD RCRDS. The cover
-shows a keygen.exe window: a "MARTIN GARRIX" title bar, an outlined KEYGEN logo in a starfield
-beside a crescent moon, a serial number, and a GENERATE button between two STMPD emblems. The
-silkscreen reuses those pieces:
+The silkscreen uses the window, KEYGEN logo, starfield, moon, serial number, GENERATE button and STMPD emblems from the cover of Martin Garrix's *Keygen*.
 
-| Where | What |
+| Face | Artwork |
 |---|---|
-| Top, left half | The window, upright beside the controller: title bar, the KEYGEN logo as KEY over GEN in a star cloud, moon, the cover's serial `5233-5131-4927-406`, a stacked frame behind |
-| Top, right half | A crescent moon and the STMPD emblem beside the right encoder |
-| Underside, both halves | Under each reset button, beside the encoder opening: an STMPD emblem over a GENERATE button and "press twice to flash". Double-tapping reset enters the bootloader |
-| Underside, left half, bottom edge | The KEYGEN logo over `github.com/milindmadhukar/keygen` |
-| Underside, right half, bottom edge | KEYGEN REV 0.1 over DESIGNED BY MILIND MADHUKAR |
-| Everywhere else, both faces | Stars, on any free board area, with a few denser clouds |
+| Top, left | Window, KEYGEN, moon, serial |
+| Top, right | Moon and STMPD emblem |
+| Underside, both | STMPD, GENERATE and reset label |
+| Underside, left | KEYGEN and repository address |
+| Underside, right | KEYGEN REV 0.1 and designer credit |
+| Both faces | Scattered stars |
 
-![The bare PCB from above](https://github.com/milindmadhukar/keygen/releases/download/media/render-bare-top.png)
+The left window includes a title bar, a stacked frame and serial `5233-5131-4927-406`. Under each reset button, the label reads “press twice to flash”; double-tapping reset enters the bootloader. The left underside prints `github.com/milindmadhukar/keygen`; the right reads “DESIGNED BY MILIND MADHUKAR”.
 
-![The bare PCB from below](https://github.com/milindmadhukar/keygen/releases/download/media/render-bare-bottom.png)
+![Silkscreen on the tops of both PCBs](https://github.com/milindmadhukar/keygen/releases/download/media/render-bare-top.png)
+*The top-side artwork on both halves.*
+
+![Silkscreen on the undersides of both PCBs](https://github.com/milindmadhukar/keygen/releases/download/media/render-bare-bottom.png)
+*The underside artwork and reset labels.*
 
 `tools/silkscreen_art.py` draws all of it, keeping it 0.25 mm clear
 of pads and holes and 0.5 mm inside the board edge, and writes the board stackup (black mask,
-white silkscreen, HASL). The letters use a small stroke font defined in the script. The STMPD
-emblem is the label's own vector artwork, included as a fan's nod on a one-off board; it remains
-the label's mark.
+white silkscreen, HASL). The letters use a stroke font defined in the script. The STMPD emblem remains the label's mark.
 
 ## Related notes
 

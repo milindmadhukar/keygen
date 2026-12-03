@@ -1,106 +1,106 @@
 ---
 created: 2026-03-09
-updated: 2026-10-22T15:00
+updated: 2026-12-03T18:00
 name: 11 - learning resources & references
 ---
 
-> [!success] References
-> The sources Keygen is built on: the Redox layout, ZMK and its RGB module, the nice!nano v2 pinout, KiCad and its libraries, the parts' shops, and the builds and videos that shaped the design. Build plan repo: [milindmadhukar/keygen](https://github.com/milindmadhukar/keygen). See also [[12 - final design#Sources]].
+# Learning resources and references
 
-## Design basis
+The documentation, tools, shops and community builds behind Keygen, grouped by topic. The project itself lives at [milindmadhukar/keygen](https://github.com/milindmadhukar/keygen); [[12 - final design]] describes the finished board.
 
-- [mattdibi/redox-keyboard](https://github.com/mattdibi/redox-keyboard): the base layout (MIT). Key coordinates come from its `img/redox-layout.json`.
-- [Keyboard Layout Editor](http://www.keyboard-layout-editor.com/): views and edits the Redox KLE.
+![[Pasted image 20260426015004.png]]
+*A community split with OLEDs, per-key RGB and an encoder on each half.*
+
+## Layout
+
+| Resource | Use |
+| --- | --- |
+| [mattdibi/redox-keyboard](https://github.com/mattdibi/redox-keyboard) | Base layout (MIT); key coordinates in `img/redox-layout.json` |
+| [Keyboard Layout Editor](http://www.keyboard-layout-editor.com/) | View and edit the Redox KLE file |
+| [Hand anatomy vs. 15 keyboard geometries](https://www.reddit.com/r/ErgoMechKeyboards/comments/1x48qa5/i_modeled_15_keyboard_geometries_and_human_hand/) | Reach and stagger compared across layouts |
 
 ## Firmware: ZMK
 
-- [ZMK documentation](https://zmk.dev/docs)
-- [Split keyboards](https://zmk.dev/docs/features/split-keyboards)
-- [Encoders on the peripheral half](https://zmk.dev/blog/2023/10/05/zmk-sotf-6)
-- [Lighting](https://zmk.dev/docs/features/lighting)
-- [Displays](https://zmk.dev/docs/features/displays): the OLED status screen
-- [Power profiler](https://zmk.dev/power-profiler): battery-life estimates
-- [ZMK Studio](https://zmk.dev/docs/features/studio): live remapping
-- Per-key RGB module: [gudzpoz/zmk-rgb-matrix](https://github.com/gudzpoz/zmk-rgb-matrix) (fork: [dima-m711/zmk-rgb-matrix](https://github.com/dima-m711/zmk-rgb-matrix))
-- [ZMK Discord](https://zmk.dev/community/discord/invite)
+| Resource | Use |
+| --- | --- |
+| [ZMK documentation](https://zmk.dev/docs) | Configuration, behaviours, keymaps |
+| [Split keyboards](https://zmk.dev/docs/features/split-keyboards) | Central and peripheral halves |
+| [Encoders on the peripheral](https://zmk.dev/blog/2023/10/05/zmk-sotf-6) | Encoder on the peripheral half |
+| [Lighting](https://zmk.dev/docs/features/lighting) | ZMK's LED lighting features |
+| [Displays](https://zmk.dev/docs/features/displays) | OLED status screens |
+| [Power profiler](https://zmk.dev/power-profiler) | Battery-life estimates |
+| [ZMK Studio](https://zmk.dev/docs/features/studio) | Live remapping without flashing |
+| [ZMK Discord](https://zmk.dev/community/discord/invite) | Help and debugging |
 
 ## Controller
 
-- [nice!nano v2](https://nicekeyboards.com/nice-nano/): docs and pinout, which the nRF52840 SuperMini shares. One SuperMini per half.
-- [GOLEM: Pro Micro pinout](https://golem.hu/article/pro-micro-pinout/): the footprint format it uses
+- **[nice!nano v2](https://nicekeyboards.com/nice-nano/)**: docs and pinout. The nRF52840 SuperMini on each half shares both.
+- **[GOLEM: Pro Micro pinout](https://golem.hu/article/pro-micro-pinout/)**: the footprint format the controller uses.
 
 ## PCB
 
-- [KiCad](https://www.kicad.org/) 10
-- [marbastlib](https://github.com/ebastler/marbastlib) (CERN-OHL-P v2) and [Keebio-Parts](https://github.com/keebio/Keebio-Parts.pretty) (MIT): footprint libraries, git submodules in the repo
-- [kiswitch](https://github.com/kiswitch/kiswitch): MX switch 3D model
-- [Freerouting](https://github.com/freerouting/freerouting): autorouter for most of the signal routing
-- [JLCPCB](https://jlcpcb.com/): the fab
-- [Keyboard PCB guide by Ruiqi Mao](https://github.com/ruiqimao/keyboard-pcb-guide) and [ai03 PCB designer guide](https://wiki.ai03.me/books/pcb-design/chapter/pcb-designer-guide): KiCad keyboard PCB tutorials
-- [GOLEM: keyboard matrix](https://golem.hu/guide/keyboard-matrix/) and [rotary encoders](https://golem.hu/guide/rotary-encoder-programming/)
+| Resource | Use |
+| --- | --- |
+| [KiCad](https://www.kicad.org/) 10 | Schematic and PCB editor |
+| [marbastlib](https://github.com/ebastler/marbastlib) | Footprint library (CERN-OHL-P v2), git submodule |
+| [Keebio-Parts](https://github.com/keebio/Keebio-Parts.pretty) | Footprint library (MIT), git submodule |
+| [kiswitch](https://github.com/kiswitch/kiswitch) | MX switch 3D model |
+| [Freerouting](https://github.com/freerouting/freerouting) | Autorouter for the signal traces |
+| [JLCPCB](https://jlcpcb.com/) | PCB fab |
+| [Ruiqi Mao's keyboard PCB guide](https://github.com/ruiqimao/keyboard-pcb-guide) | KiCad keyboard PCB tutorial |
+| [ai03 PCB designer guide](https://wiki.ai03.me/books/pcb-design/chapter/pcb-designer-guide) | KiCad keyboard PCB tutorial |
+| [GOLEM: keyboard matrix](https://golem.hu/guide/keyboard-matrix/) | Rows, columns and diodes |
+| [GOLEM: rotary encoders](https://golem.hu/guide/rotary-encoder-programming/) | Encoder signals and decoding |
 
 ## Parts and shops
 
-The full list with prices is in [[13 - bill of materials]].
+Every part, with prices and links, is in [[13 - bill of materials]].
 
-- [nRF52840 SuperMini, A+A+A Store](https://www.aliexpress.com/item/1005007383270623.html) (AliExpress): controllers
-- [Hongyan EC11, Robu.in](https://robu.in/product/hongyan-ec11h-7ce20p1zd20-rotary-encoder-with-push-button-switch-vertical-plug-in-5-pin/): the encoders
-- Robu.in: JST-PH, MOSFETs, passives, slide switches
-- AliExpress: Poron switch pads and gasket strips; Amazon.in: EVA foam
-- [SZElectronic Store](https://www.aliexpress.com/item/1005008827240220.html) (AliExpress): blank DSA keycaps, every size
-
-## Builds that shaped the design
-
-From r/ErgoMechKeyboards and GitHub:
-
-- [Third Redox, First Wireless](https://www.reddit.com/r/ErgoMechKeyboards/comments/1fpv3d7/)
-- [DIY Wireless Redox using nice!nano](https://www.reddit.com/r/ErgoMechKeyboards/comments/wafgyf/): the same layout and controller
-- [The Wolf](https://www.reddit.com/r/ErgoMechKeyboards/comments/1x8d8sb/introducing_the_wolf_keyboard/): wireless ZMK, "really stable". About 4.76 mm of column stagger was essential, and their one regret was too little weight.
-- [Dactyl CC](https://www.reddit.com/r/ErgoMechKeyboards/comments/1tp0r9s/dactyl_cc_heavy_balanced_and_uncompromising_split/): wireless ZMK, and ZMK Studio as a must-have.
-- [Elora Hyper Case](https://www.reddit.com/r/ErgoMechKeyboards/comments/1ls6857/): small hands with an aggressive stagger
-- [Harite](https://github.com/dlip/harite): open-source BLE + USB split
-- [I modeled 15 keyboard geometries and human hand anatomy](https://www.reddit.com/r/ErgoMechKeyboards/comments/1x48qa5/i_modeled_15_keyboard_geometries_and_human_hand/): to read before the paper fit test
-
-## Build videos
-
-Each has a transcript note in [[video notes]].
-
-- [How To Build A Corne Keyboard](https://www.youtube.com/watch?v=vzDTdLaAzXc) → [[How To Build A Corne Keyboard - Beginners Guide]]: soldering, the LED chain, per-side component order, tenting legs
-  > "Really really nice guide on soldering and mainly the LEDs, I would like to fit everything through hole if possible… tenting is something I should look into"
-- [How to Design Mechanical Keyboard PCBs with KiCad](https://www.youtube.com/watch?v=8WXpGTIbxlQ) → [[Designing Keyboard PCBs with KiCad]]: the KiCad workflow from schematic to Gerbers
-  > "Really really useful information"
-- [How I'm Designing My Dream Keyboard](https://www.youtube.com/watch?v=CZaAxaHlsBY) → [[How Im Designing My Dream Keyboard - Dungeon Delver]]: designing each split half to stand on its own
-  > "blue keyboard at 14:11 is very cool"
-- [I Built My DREAM Keyboard from SCRATCH](https://www.youtube.com/watch?v=KwFWBdfZKnI) → [[I Built My DREAM Keyboard from Scratch - Modular]]: build order, tools, and pin functions to check
-  > "Lot of nice information about mistakes to avoid and tools that I can use."
-- [I Built a Ridiculous Keyboard by Hand](https://www.youtube.com/watch?v=VlHgEqLVYqA) → [[I Built a Ridiculous Keyboard by Hand - Dactyl-Manuform]]: a heavy base for split stability
-
-## Inspiration
-
-![[Pasted image 20260426015004.png]]
-![[Pasted image 20260426015030.png]]
-![[Pasted image 20260426015052.png]]
+| Shop | Parts |
+| --- | --- |
+| [A+A+A Store](https://www.aliexpress.com/item/1005007383270623.html) (AliExpress) | nRF52840 SuperMini controllers |
+| [Robu.in](https://robu.in/product/hongyan-ec11h-7ce20p1zd20-rotary-encoder-with-push-button-switch-vertical-plug-in-5-pin/) | Hongyan EC11 encoders |
+| Robu.in | JST-PH, MOSFETs, passives, slide switches |
+| [SZElectronic Store](https://www.aliexpress.com/item/1005008827240220.html) (AliExpress) | Blank DSA keycaps, every size |
+| AliExpress | Poron switch pads, gasket strips |
+| Amazon.in | EVA foam |
 
 ## Building and testing
 
-- [GOLEM keyboard guides](https://golem.hu/guide/), [tools](https://golem.hu/guide/tools/), [Mill-Max sockets](https://golem.hu/guide/mill-max/)
-- [build123d](https://build123d.readthedocs.io/): the Python CAD library the case is written in
-- Key testers: [keyboard-test.space](https://keyboard-test.space), [keyboardchecker.com](https://keyboardchecker.com)
-- Learning the layout: [keybr.com](https://www.keybr.com/), [Monkeytype](https://monkeytype.com/)
+- **[GOLEM guides](https://golem.hu/guide/)**: keyboard building basics, including [tools](https://golem.hu/guide/tools/) and [Mill-Max sockets](https://golem.hu/guide/mill-max/).
+- **[build123d](https://build123d.readthedocs.io/)**: the Python CAD library the case is written in.
+- **Key testers**: [keyboard-test.space](https://keyboard-test.space), [keyboardchecker.com](https://keyboardchecker.com).
+- **Typing practice**: [keybr.com](https://www.keybr.com/), [Monkeytype](https://monkeytype.com/).
 
-## Related notes
+## Community builds
 
-- [[01 - overview]]
-- [[02 - layout design]]
-- [[03 - microcontroller selection]]
-- [[04 - firmware options]]
-- [[05 - pcb design]]
-- [[06 - split architecture]]
-- [[07 - switch & keycap selection]]
-- [[08 - electronics & components]]
-- [[09 - case design]]
-- [[10 - assembly & build guide]]
-- [[12 - final design]]
-- [[13 - bill of materials]]
-- [[14 - case & plate requirements]]
-- [[15 - datasheet audit]]
+From r/ErgoMechKeyboards and GitHub.
+
+| Build | Useful for |
+| --- | --- |
+| [Third Redox, First Wireless](https://www.reddit.com/r/ErgoMechKeyboards/comments/1fpv3d7/) | Wireless Redox build |
+| [DIY Wireless Redox](https://www.reddit.com/r/ErgoMechKeyboards/comments/wafgyf/) | Redox on nice!nano |
+| [The Wolf](https://www.reddit.com/r/ErgoMechKeyboards/comments/1x8d8sb/introducing_the_wolf_keyboard/) | Wireless ZMK; column stagger, weight |
+| [Dactyl CC](https://www.reddit.com/r/ErgoMechKeyboards/comments/1tp0r9s/dactyl_cc_heavy_balanced_and_uncompromising_split/) | Wireless ZMK with ZMK Studio |
+| [Elora Hyper Case](https://www.reddit.com/r/ErgoMechKeyboards/comments/1ls6857/) | Aggressive stagger for small hands |
+| [Harite](https://github.com/dlip/harite) | Open-source BLE and USB split |
+
+- **The Wolf**: about 4.76 mm of column stagger; its builder wished it were heavier.
+
+![[Pasted image 20260426015030.png]]
+*A sculpted split with wooden palm rests.*
+
+![[Pasted image 20260426015052.png]]
+*A sculpted split with separate thumb clusters and blank keycaps.*
+
+## Build videos
+
+Each video has a takeaways note in [[video notes]].
+
+| Video | Covers |
+| --- | --- |
+| [[How To Build A Corne Keyboard - Beginners Guide\|Build a Corne]] | Soldering, LED chain, part order |
+| [[Designing Keyboard PCBs with KiCad\|Keyboard PCBs in KiCad]] | Schematic to Gerbers |
+| [[How Im Designing My Dream Keyboard - Dungeon Delver\|Dungeon Delver]] | Independent split halves, prototyping |
+| [[I Built My DREAM Keyboard from Scratch - Modular\|Project Mode]] | From-scratch workflow, PCB mistakes |
+| [[I Built a Ridiculous Keyboard by Hand - Dactyl-Manuform\|Dactyl-Manuform]] | Hand-wiring, heavy base |
