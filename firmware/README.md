@@ -4,14 +4,17 @@ Keygen runs [ZMK](https://zmk.dev) `main` (Zephyr 4.1), pinned to one commit in
 [`west.yml`](west.yml). Each half is a nice!nano v2 (`nice_nano//zmk`) with its own build; the halves
 talk over Bluetooth, with the left half as the central.
 
+![Keygen OLED and encoder](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-oled.jpg)
+*OLED and encoder on the assembled half.*
+
 ## Layout
 
 ```
 firmware/
-├── build.yaml                      builds: keygen_left (with ZMK Studio), keygen_right, settings_reset
+├── build.yaml                      left, right, settings-reset and LED-test builds
 ├── west.yml                        ZMK version
 ├── keygen.conf                     sleep, battery reporting, LEDs, encoders, OLED, mouse scroll
-├── keygen.keymap                   the four layers below and the knob bindings
+├── keygen.keymap                   four main layers, LIGHT overlay, knob bindings
 ├── build.sh                        local build in ZMK's Docker image
 └── boards/shields/keygen/
     ├── keygen.dtsi                 5 × 7 matrix (COL2ROW), both encoders, NFC pins as GPIO
@@ -49,9 +52,7 @@ python3 tools/gen_zmk_layout.py
 
 ## Keymap
 
-The keycaps are blank. Key positions follow [`keygen.keymap`](keygen.keymap); the pictures are
-drawn from it and from the physical layout, so the thumb keys and the knobs sit where they are on
-the board. A held layer key is shown in red; blank keys fall through to the layer below.
+The keycaps are blank. [`keygen.keymap`](keygen.keymap) defines the positions shown in these generated diagrams. Held layer keys appear red; blank keys fall through.
 
 ```sh
 python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer through uvx
@@ -161,15 +162,7 @@ the left half sends the right its settings and its clock ([`module/src/link.c`](
 
 ## OLED screens
 
-Each half's OLED runs the screens in [`module/src/ui`](module/src/ui) in place of ZMK's status
-screen: [`module/src/display.c`](module/src/display.c) fills their state from ZMK and writes each
-frame to the SSD1306. The right half is a split peripheral: ZMK gives it the link, its battery and
-caps lock, and the left half sends it the layer, the words per minute and the modifiers
-([`module/src/link.c`](module/src/link.c)). The firmware sets the OLED up at power-on, so plug a
-module in with the half switched off.
-[`tools/render_oled.py`](../tools/render_oled.py) compiles the same screens on the PC and plays
-scripted scenes through them; the videos below (MP4, linked from each picture) are its output,
-pixel for pixel, at the panel's 2:1 with square pixels.
+[`module/src/display.c`](module/src/display.c) fills the OLED screen state from ZMK; [`module/src/ui`](module/src/ui) draws it to each SSD1306. The left half sends layer, WPM and modifier state to the right; ZMK supplies the right half's link, battery and caps-lock state. Plug in an OLED only with its half switched off. [`tools/render_oled.py`](../tools/render_oled.py) compiles the same UI on a PC to produce the linked MP4 previews.
 
 ```sh
 python3 tools/gen_oled_assets.py   # module/src/ui/kg_assets.{c,h}: fonts, icons and logo
@@ -215,22 +208,27 @@ with lighting on battery forbidden, the field's name alternates with OFF ON BATT
 
 ## Hardware support
 
-| | |
+| Feature | Configuration |
 |---|---|
 | Matrix | 5 rows × 7 columns per half, COL2ROW; the right half's columns are offset by 7 |
 | Encoders | EC11 on each half, A on P0.10, B on P0.09 (NFC pins as GPIO); each press at row 0 / column 6 |
-| OLED | 0.96 in. 128 × 64 SSD1306 per half on I2C (SDA P0.17, SCL P0.20, address 0x3C), mounted upside down so the image is turned 180°. Keygen's own screens ([`display.c`](module/src/display.c)): a boot animation, then the status (above). Blanks when idle. Powered from the nice!nano's 3.3 V output, which P0.13 keeps on |
+| OLED | 128 × 64 SSD1306; I2C at 0x3C |
 | Mouse | Scroll only, for the left knob (ZMK pointing) |
-| LEDs | 33 SK6812MINI-E per half on P0.06, driven at 30 frames a second by Keygen's own lighting ([`light.c`](module/src/light.c), [Lighting](#lighting)). The output is capped at 40 % PWM, and P0.08 (ext-power) enables the 5 V LED boost. Fresh build: on, Cycle in Spectrum at half brightness. Off when idle; on USB as set; on battery off unless SYS + `Z` allows it, and when allowed capped at half the brightness scale (20 % PWM), halved below 20 % charge and off below 10 %, each with 5 % of hysteresis. Each half follows its own USB and cell, so the halves can differ. Whenever the lighting is off, the module turns the boost off too. Check the rail voltage and current during bring-up ([logic audit](../docs/logic-audit.md)) |
+| LEDs | 33 SK6812MINI-E per half; P0.06 data, P0.08 boost enable |
 | Host | USB-C on the left half or Bluetooth, 5 profiles; USB is used while plugged in |
 | Split | Bluetooth, left half central |
-| Battery | Both halves report their level to the host. On USB the level reads full: ZMK measures the controller's supply (VDDH), which then runs from USB |
-| Sleep | Idle after 30 s without a key on either half (a key on the left keeps the right awake): OLEDs and LEDs off, Bluetooth connected. Deep sleep after 1 hour idle, per half, never on that half's USB power. A key or knob press wakes a half from deep sleep by rebooting it; turning a knob does not |
+| Battery | Both halves report charge level to the host |
+| Sleep | Idle at 30 s; deep sleep at 1 hour |
 | ZMK Studio | Live remapping over USB on the left half |
+
+- **OLED:** 0.96-inch module mounted upside down with a 180°-rotated image; SDA P0.17, SCL P0.20. The boot and status screens blank when idle. P0.13 holds the nice!nano's 3.3 V supply on.
+- **LED policy:** [`light.c`](module/src/light.c) updates at 30 fps, capped at 40 % PWM. Fresh builds start on Cycle/Spectrum at half brightness. Lighting stops on idle. On USB it follows its setting; on battery SYS + `Z` must allow it. Battery lighting is capped at half the brightness scale (20 % PWM), halves below 20 % charge and stops below 10 %, with 5 % hysteresis. Each half follows its own cell and USB state; when lighting stops, the boost switches off. Measure rail voltage and current during bring-up ([logic audit](../docs/logic-audit.md)).
+- **Battery reporting:** ZMK reads VDDH, so the host reports full charge while USB powers the controller.
+- **Sleep:** After 30 s without key activity on either half, the LEDs and OLEDs switch off but Bluetooth stays connected. A key on the left keeps the right awake. Each half deep-sleeps after an hour of idle, except on its own USB power. A key or knob press reboots it to wake; knob rotation does not.
 
 ## Building
 
-GitHub Actions builds every push that touches `firmware/`
+GitHub Actions builds left, right, settings-reset and per-half LED-test UF2s on pushes that touch `firmware/`
 ([`.github/workflows/firmware.yml`](../.github/workflows/firmware.yml)); the UF2 files are in the
 run's `keygen-firmware` artifact.
 
@@ -251,7 +249,7 @@ ZMK's workflow, `build.sh` through `-DZMK_EXTRA_MODULES`.
 2. Copy `keygen_left-nice_nano.uf2` to the left half, or `keygen_right-nice_nano.uf2` to the right.
    The drive disconnects when it is done.
 
-Once the firmware is running, SYS + `B` or `N` also enters the bootloader.
+Once the firmware is running, SYS + `B` or `N` also enters the bootloader. For per-half LED bring-up, flash `keygen_left-led-test-nice_nano.uf2` or `keygen_right-led-test-nice_nano.uf2`, then restore the normal image. The test runs a swirl without saving settings; see [the build guide](../INSTRUCTIONS.md) for electrical checks.
 
 To start pairing from scratch, flash `settings_reset-nice_nano.uf2` to both halves, then flash the
 normal firmware again. Turn both halves on together so they pair with each other, then pair the
