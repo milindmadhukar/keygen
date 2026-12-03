@@ -59,25 +59,22 @@ page = f"""<!doctype html>
 
 # ---- Markdown (vault) -------------------------------------------------------
 def md(s): return s.replace("|", "\\|")
-lines = ["---", "created: 2026-10-19", "name: 13 - bill of materials", "tags:", "  - keyboards", "---",
-         "# Bill of Materials", "",
-         "> [!info] Generated file",
-         "> Generated from `~/Code/keygen/bom/bom.csv` by `tools/render_bom.py`. Edit the CSV, not this note. The rendered page is `plan/bom.html`. Design context: [[12 - final design]].", "",
-         "Quantities cover **the keyboard with spares**. Prices are what the listings showed on 2026-10-20 to 2026-10-22; `~` marks a rough guide.", "",
-         "> [!tip] Buying strategy",
-         "> - **AliExpress** (shipped to Australia, brought to India by hand): SK6812MINI-E LEDs (not stocked in India), controllers, knobs, switch pads, gaskets, keycaps",
-         "> - **StacksKB:** switches and the puller",
-         "> - **Robu.in:** encoders, diodes and small parts",
-         "> - **Makerbazaar:** the LiPo cells, their protection boards and battery plugs",
-         "> - **Amazon.in:** EVA foam",
-         "> - **JLCPCB:** the boards",
-         ">",
-         "> The exact listings are in `bom/CHECKLIST.md` in the repo.", ""]
+lines = ["---", "created: 2026-10-19", "updated: 2026-12-03T18:00",
+         "name: 13 - bill of materials", "tags:", "  - keyboards", "---",
+         "# Bill of materials", "",
+         "Parts and quantities for both halves. The **Buy** column includes spares; source links are a starting point for ordering.",
+         "",
+         "![The populated underside of both boards](https://github.com/milindmadhukar/keygen/releases/download/media/render-bottom.png)",
+         "*Controllers, sockets, LEDs and power components on the two boards (render).*", "",
+         "For current orders, prices and alternatives, see the [shopping checklist](https://github.com/milindmadhukar/keygen/blob/main/bom/CHECKLIST.md). "
+         "The full source table is [bom.csv](https://github.com/milindmadhukar/keygen/blob/main/bom/bom.csv).", ""]
 for name, items in sections:
-    lines += [f"## {name}", "", "| Part | Spec | Per kb | Buy | India | Import | Price | Status |", "|---|---|---|---|---|---|---|---|"]
+    lines += [f"## {name}", "", "| Part | Specification | Need | Buy | Source |", "|---|---|---:|---:|---|"]
     for r in items:
-        spec = md(r["spec"]) + (f"<br>*{md(r['notes'])}*" if r["notes"] else "")
-        lines.append(f"| {md(r['part'])} | {spec} | {md(r['per_kb'])} | {md(r['buy'])} | {md(r['india'])} | {md(r['import'])} | {md(r['price'])} | {md(r['status'])} |")
+        source = r["india"]
+        if not source or source.startswith("Not stocked") or source == "—":
+            source = r["import"]
+        lines.append(f"| {md(r['part'])} | {md(r['spec'])} | {md(r['per_kb'])} | {md(r['buy'])} | {md(source)} |")
     lines.append("")
 # notes/ is the source; tools/sync_notes.sh mirrors it into the vault
 note = ROOT / "notes" / "13 - bill of materials.md"
