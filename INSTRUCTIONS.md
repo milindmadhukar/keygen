@@ -256,9 +256,11 @@ foam files.
 Then print both halves in black PETG, 1.5 mm, solid:
 [`keygen-left-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print.stl)
 and [`keygen-right-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print.stl),
-flat as they lie, with the settings in [`PLATE.md`](case/plate/PLATE.md#printing-the-plates). Their switch
-cut-outs are drawn 14.1 mm so they print at 14.0. Before fitting, check that a switch clicks into a
-cut-out and stays; file a tight one, rather than forcing it.
+flat as they lie, with the settings in [`PLATE.md`](case/plate/PLATE.md#printing-the-plates). Print the
+[test strip](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-test.stl)
+first, on the same printer with the same settings: the cut-out that holds a switch firmly, without
+forcing, sets `CUTOUT_PRINT` in [`tools/case_geometry.py`](tools/case_geometry.py) before the plates
+are printed.
 
 ### Foam
 

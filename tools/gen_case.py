@@ -55,7 +55,7 @@ import math, sys
 from pathlib import Path
 
 from build123d import (Align, Axis, Box, Circle, Color, Compound, Cone, Cylinder, ExportDXF, ExportSVG, Face, Kind, Polygon, Pos,
-                       Plane, Rectangle, RectangleRounded, Rot, Unit, Wire, export_step, export_stl, extrude, fillet, loft,
+                       Plane, Rectangle, RectangleRounded, Rot, Text, Unit, Wire, export_step, export_stl, extrude, fillet, loft,
                        offset)
 
 from shapely import Point, Polygon as SPoly, box, oriented_envelope, unary_union
@@ -597,6 +597,20 @@ def plate(h, tab_list, cutout=C.CUTOUT):
     return p
 
 
+def plate_test():
+    """A strip of the printed plate, C.PLATE_T thick, with one switch cut-out per size in C.PLATE_TEST_SIZES
+    at key pitch, each size engraved under its cut-out: printed first, with the plate's settings, to find
+    the cut-out that holds a switch firmly without bowing the plate."""
+    pitch, n = 19.05, len(C.PLATE_TEST_SIZES)
+    strip = Box(pitch * n, 26.0, C.PLATE_T, align=(Align.MIN, Align.CENTER, Align.MIN))
+    for i, size in enumerate(C.PLATE_TEST_SIZES):
+        x = pitch * (i + 0.5)
+        strip -= Pos(x, 2.0, -1) * Box(size, size, C.PLATE_T + 2, align=Z)
+        label = Pos(x, -9.5, C.PLATE_T - 0.4) * extrude(Text(f"{size:.1f}", font_size=3.2), 1.0)
+        strip -= label
+    return strip
+
+
 def screw_walls(bottom, top, screws):
     """The case screws whose holes break out of the walls: a 0.8 mm skin round each counterbore (above its chamfer),
     clearance hole and insert hole, and over each insert hole up to the deck top, should be solid."""
@@ -720,6 +734,10 @@ def main():
         printed = Pos(0, 0, -C.PLATE_BOT) * plate(h, tab_list, C.CUTOUT_PRINT)
         export_stl(printed, str(out_path("plate", "stl", side, "plate-print")), tolerance=0.02, angular_tolerance=0.2)
         print(f"keygen-{side}-plate-print: {C.CUTOUT_PRINT:g} mm switch cut-outs, flat on the bed, valid {printed.is_valid}")
+        if side == "left":
+            test = plate_test()
+            export_stl(test, str(OUT / "plate" / "stl" / "keygen-plate-test.stl"), tolerance=0.02, angular_tolerance=0.2)
+            print(f"keygen-plate-test: cut-outs {', '.join(f'{s:g}' for s in C.PLATE_TEST_SIZES)} mm, valid {test.is_valid}")
         tent = wedge(h)
         tent.color = CASE_COLOUR
         export_step(tent, str(out_path("wedge", "step", side)))

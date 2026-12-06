@@ -6,8 +6,15 @@ The plate is black PETG, 1.5 mm (the MX clips are made for it), 3D-printed: one 
 
 Print [`keygen-left-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print.stl)
 and [`keygen-right-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print.stl).
-They lie flat as they print, top face up, and draw the switch cut-outs 14.1 mm: an FDM hole
-prints about 0.1 mm small, so they come out at the 14 mm the switches need.
+They lie flat as they print, top face up, with 14 mm switch cut-outs.
+
+**Print the test strip first**, on the same printer with the same settings:
+[`keygen-plate-test.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-test.stl)
+has one switch cut-out of each size, 13.8, 13.9, 14, 14.1, 14.2 mm, its size engraved under it.
+Printers differ: builders of printed plates report 13.8 to 14.2 mm as the size that worked. Pick
+the cut-out that holds a switch firmly, clicking in without force and not falling out, set
+`CUTOUT_PRINT` in `tools/case_geometry.py` to it and regenerate, then print the plates. Too tight
+and the plate bows once all the switches are in; too loose and they fall out.
 
 | Setting | Value |
 |---|---|
@@ -19,8 +26,7 @@ prints about 0.1 mm small, so they come out at the 14 mm the switches need.
 
 - 66 switch cut-outs (33 per half), plus a 18 × 18 mm encoder cut-out and a
   29.5 × 29.8 mm OLED window per half, and five 2.2 mm holes (M2).
-- Check it before it goes in: calipers across a cut-out read 13.95–14.1 mm, and a switch clicks in
-  and stays. A tight cut-out takes a few strokes of a flat file; a loose one is still held by the
+- Check it before it goes in: a switch clicks in and stays. A tight cut-out takes a few strokes of a flat file; a loose one is still held by the
   switch once it is plugged into the PCB.
 - Each half is 169.8 × 130.6 mm, tabs included.
 
