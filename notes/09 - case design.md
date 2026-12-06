@@ -54,7 +54,7 @@ PCB top is 15.5 mm above the desk, plate top 20.5 mm, and keycap tops about 35 m
 - **Plate gap:** 3.5 mm. At each of five mounting holes, an M2 × 3 female-female standoff rests on a 0.5 mm shim and takes an M2 × 5 button-head screw from below, engaging 2.9 mm of thread. The switches hold the plate to the PCB; no top screw enters a standoff.
 - **Switch pads:** 0.5 mm Poron square rings, about 18 mm across, with 14.2 mm open centres and notches beside the switch clips. Seven per half have a corner trimmed around a standoff. Pins and LED windows remain open.
 - **Plate foam:** nominal 2 mm EVA taped underneath the plate, 1 mm above the pads. Its 14.4 mm switch openings have 4.5 × 1.0 mm latch notches, plus openings for the encoder, OLED, pads and standoffs. Up to 3.0 mm foam fits.
-- **Cut files:** [`tools/gen_case.py`](https://github.com/milindmadhukar/keygen/blob/main/tools/gen_case.py) writes per-half 1:1 DXF/SVG plate and case foam to `case/foam/{dxf,svg}/`, with no strip narrower than 1.5 mm. Ready-made switch pads have placement STEP models in `case/foam/step/`.
+- **Cut files:** [`tools/gen_case.py`](https://github.com/milindmadhukar/keygen/blob/main/tools/gen_case.py) writes per-half 1:1 DXF/SVG plate and case foam to `case/foam/{dxf,svg}/`, ready for a laser: every contour one closed polyline (whole holes as circles), holes on layer `CUTOUTS` and the edge on `OUTLINE`. Each row of pin pads is one straight slot, and no web is narrower than 1.5 mm in the plate foam or 3 mm in the case foam. Ready-made switch pads have placement STEP models in `case/foam/step/`.
 
 ## Feet and tenting
 

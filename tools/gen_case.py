@@ -58,7 +58,8 @@ from build123d import (Align, Axis, Box, Circle, Color, Compound, Cone, Cylinder
                        Plane, Rectangle, RectangleRounded, Rot, Unit, Wire, export_step, export_stl, extrude, fillet, loft,
                        offset)
 
-from shapely import Point, Polygon as SPoly, box, unary_union
+from shapely import Point, Polygon as SPoly, box, oriented_envelope, unary_union
+from shapely.geometry.polygon import orient
 from shapely.affinity import rotate
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -416,34 +417,6 @@ def deck(h):
     return to_face(deck_plan(h))
 
 
-def foams(h):
-    """The two foam layers in plan: {'plate' | 'case': face}."""
-    clear = C.FOAM_HOLE_CLEAR
-    grown = lambda r, g: (r[0] - g, r[1] - g, r[2] + g, r[3] + g)
-    pads = [cut_circle((x, y), max(w, hh) + 2 * clear) if rnd else cut_rect((x - w / 2 - clear, y - hh / 2 - clear,
-                                                                            x + w / 2 + clear, y + hh / 2 + clear))
-            for x, y, w, hh, rnd in h["drills"]]
-    standoffs = [cut_circle(p, C.STANDOFF_D + 2 * clear + 1.0) for p in h["holes"].values()]
-    encoders = [cut_square(p, C.ENC_CUTOUT + 2 * clear) for p in h["enc"]]
-    board = (SPoly(h["outline"]), face(h["outline"]))
-
-    # plate foam, taped under the plate: the plate's cut-outs, a little larger and notched for the
-    # switch latches, and the drilled pads
-    plate_foam = board_less(board, [cut_switch(k, C.FOAM_SWITCH_CUT, C.SWITCH_PAD_NOTCH) for k in h["keys"]]
-                            + pads + standoffs + encoders + [cut_rect(grown(h["oled"], C.OLED_CLEAR + clear))])
-
-    # case foam, on the floor: the cavity less the battery bay and everything that hangs below the PCB
-    g = C.WALL_IN - C.FOAM_WALL_CLEAR
-    cavity = (board[0].buffer(g, join_style="mitre", mitre_limit=10), offset(board[1], g, kind=Kind.INTERSECTION))
-    under = [cut_rect(C.battery(h)["bay"]), cut_rect(grown(h["controller"], C.FOAM_PART_CLEAR)),
-             cut_circle(h["reset"], RESET_TUBE_D + 2 * C.FOAM_PART_CLEAR)]
-    under += [cut_circle(p, C.MAGNET_BOSS_D + 2 * C.FOAM_HOLE_CLEAR) for p in C.magnets(h)]
-    under += [cut_rect(grown(t, C.FOAM_PART_CLEAR)) for t in h["tall"]]
-    under += [cut_rect(grown(C.encoder_bay(h), C.FOAM_PART_CLEAR))]
-    case_foam = board_less(cavity, under)
-    return {"plate": plate_foam, "case": case_foam}
-
-
 def switch_pads(h):
     """The Poron ring switch pads, one per switch on the PCB, as solids in place, and the number
     whose corner is clipped round a standoff (by the plate foam's standoff hole)."""
@@ -489,50 +462,75 @@ def gaskets(tab_list):
             "upper": Compound(children=[strip(t, C.PLATE_TOP, C.CEIL_Z) for t in tab_list])}
 
 
-# A cut is (shapely polygon, build123d face) of the same shape: shapely finds the strips to drop, and
-# build123d makes the layer with true circles, which keeps the cut files and STEP small.
-def cut_circle(p, d):
-    x, y = xy(p)
-    return circ(p, d), Pos(x, y) * Circle(d / 2)
+def foam_plans(h):
+    """The two foam layers in plan, as shapely polygons in board mm: {'plate' | 'case': polygon}, and
+    the round holes in them that stayed whole, {'plate' | 'case': [(centre, diameter)]}."""
+    clear = C.FOAM_HOLE_CLEAR
+    grown = lambda r, g: (r[0] - g, r[1] - g, r[2] + g, r[3] + g)
+    board = SPoly(h["outline"])
+    standoffs = [(p, C.STANDOFF_D + 2 * clear + 1.0) for p in h["holes"].values()]
+
+    # plate foam, taped under the plate: the plate's cut-outs, a little larger and notched for the
+    # switch latches, the standoffs, and the drilled pads in straight-sided slots
+    plate_cuts = ([switch_cut(k, C.FOAM_SWITCH_CUT, C.SWITCH_PAD_NOTCH) for k in h["keys"]]
+                  + [sq(p, C.ENC_CUTOUT + 2 * clear) for p in h["enc"]]
+                  + [box(*grown(h["oled"], C.OLED_CLEAR + clear))])
+    plate_cuts += pad_cuts(h, clear, C.FOAM_WEB["plate"], unary_union(plate_cuts + [circ(p, d) for p, d in standoffs]))
+
+    # case foam, on the floor: the cavity less the battery bay and everything that hangs below the PCB
+    cavity = board.buffer(C.WALL_IN - C.FOAM_WALL_CLEAR, join_style="mitre", mitre_limit=10)
+    case_cuts = [box(*C.battery(h)["bay"]), box(*grown(h["controller"], C.FOAM_PART_CLEAR)),
+                 box(*grown(C.encoder_bay(h), C.FOAM_PART_CLEAR))]
+    case_cuts += [box(*grown(t, C.FOAM_PART_CLEAR)) for t in h["tall"]]
+    case_round = [(h["reset"], RESET_TUBE_D + 2 * C.FOAM_PART_CLEAR)]
+    case_round += [(p, C.MAGNET_BOSS_D + 2 * C.FOAM_HOLE_CLEAR) for p in C.magnets(h)]
+
+    plans, rounds = {}, {}
+    for name, base, cuts, round_ in (("plate", board, plate_cuts, standoffs), ("case", cavity, case_cuts, case_round)):
+        plans[name] = foam_plan(base, cuts + [circ(p, d) for p, d in round_], C.FOAM_WEB[name])
+        rounds[name] = [(p, d) for p, d in round_ if any(SPoly(i).symmetric_difference(circ(p, d)).area < 0.01
+                                                          for i in plans[name].interiors)]
+    return plans, rounds
 
 
-def cut_rect(r):
-    return box(*r), rect(r)
+def foams(h):
+    """The two foam layers in plan as build123d faces: {'plate' | 'case': face}."""
+    return {k: to_face(g) for k, g in foam_plans(h)[0].items()}
 
 
-def cut_square(p, size, rot=0.0):
-    x, y = xy(p)
-    return sq(p, size, rot), Pos(x, y) * Rot(0, 0, -rot) * Rectangle(size, size)
-
-
-def cut_switch(k, size, notch):
+def switch_cut(k, size, notch):
     """A key's size x size cut-out, turned like the key, with a notch (width, depth) in the middle
     of each clip side."""
-    (x, y), nw, nd = xy((k["x"], k["y"])), *notch
-    p, d = (k["x"], k["y"]), size / 2
-    g = unary_union([sq(p, size)] + [box(p[0] - nw / 2, p[1] + s * d - nd, p[0] + nw / 2, p[1] + s * d + nd)
-                                     for s in (1, -1)])
-    f = Rectangle(size, size)
-    for s in (1, -1):
-        f += Pos(0, s * d) * Rectangle(nw, 2 * nd)
-    return rotate(g, k["rot"], origin=p), Pos(x, y) * Rot(0, 0, -k["rot"]) * f
+    (x, y), (nw, nd), d = (k["x"], k["y"]), notch, size / 2
+    g = unary_union([sq((x, y), size)] + [box(x - nw / 2, y + s * d - nd, x + nw / 2, y + s * d + nd) for s in (1, -1)])
+    return rotate(g, k["rot"], origin=(x, y))
 
 
-def cut_poly(g):
-    return g, to_face(g.simplify(0.02))
+def pad_cuts(h, clear, web, cut):
+    """The drilled pads' clearance in the foam, for the pads not already inside `cut`: a lone pad gets
+    its own circle or rectangle, and pads closer together than `web` (a header's row, a footprint's
+    pins) share one rectangle round them all, turned to fit them tightly, so the cut is a few
+    straight lines and not a chain of scallops."""
+    shapes = [circ((x, y), max(w, hh) + 2 * clear) if rnd else
+              box(x - w / 2 - clear, y - hh / 2 - clear, x + w / 2 + clear, y + hh / 2 + clear)
+              for x, y, w, hh, rnd in h["drills"]]
+    shapes = [s for s in shapes if s.difference(cut).area > 0.01]
+    groups = unary_union([s.buffer(web / 2) for s in shapes])
+    out = []
+    for g in getattr(groups, "geoms", [groups]):
+        members = [s for s in shapes if s.within(g)]
+        out.append(members[0] if len(members) == 1 else oriented_envelope(unary_union(members)))
+    return out
 
 
-def board_less(base, cuts, strip=1.5):
-    """base less the cuts, less any strip narrower than `strip` mm (it tears) and any island that leaves."""
-    raw = base[0].difference(unary_union([c[0] for c in cuts]))
-    drop = raw.difference(opened(raw, strip / 2))
-    f = base[1]
-    for c in cuts:
-        f -= c[1]
-    for d in getattr(drop, "geoms", [drop]):
-        if d.area > 0.05:
-            f -= to_face(d.buffer(0.02, join_style="mitre").simplify(0.01))
-    return max(f.faces(), key=lambda x: x.area)
+def foam_plan(base, cuts, web):
+    """base less the cuts, ready to cut, as one polygon. Any foam narrower than `web`, which would
+    tear, is cut away (a morphological opening), which leaves the cut-outs' corners sharp and rounds
+    only the foam's outward corners, by web / 2; any island that leaves is dropped."""
+    raw = base.difference(unary_union(cuts))
+    plan = raw.buffer(-web / 2, quad_segs=4).buffer(web / 2, quad_segs=4).intersection(raw)
+    plan = max(getattr(plan, "geoms", [plan]), key=lambda p: p.area)
+    return orient(plan.simplify(0.01), 1.0)
 
 
 FOAM_Z = {"plate": C.PLATE_FOAM_Z, "case": (C.CAVITY_Z, C.CAVITY_Z + C.CASE_FOAM_T)}
@@ -543,15 +541,43 @@ def foam_solids(h):
     return {k: Pos(0, 0, FOAM_Z[k][0]) * extrude(f, FOAM_Z[k][1] - FOAM_Z[k][0], dir=UP) for k, f in foams(h).items()}
 
 
-def write_foam(side, name, f):
-    """The layer as a 1:1 cut file, seen from above, its corner at the origin."""
-    bb = f.bounding_box()
-    f = Pos(-bb.min.X, -bb.min.Y) * f
-    dxf = ExportDXF(unit=Unit.MM); dxf.add_layer("cut"); dxf.add_shape(f.edges(), layer="cut")
-    dxf.write(str(out_path("foam", "dxf", side, f"{name}-foam")))
-    svg = ExportSVG(unit=Unit.MM, margin=5); svg.add_layer("cut", line_color=(0, 0, 0), line_weight=0.1)
-    svg.add_shape(f.edges(), layer="cut"); svg.write(str(out_path("foam", "svg", side, f"{name}-foam")))
-    return bb.size.X, bb.size.Y
+def write_foam(side, name, g, rounds):
+    """The layer as 1:1 cut files in mm, seen from above, its corner at the origin: a DXF with every
+    contour one closed polyline, the holes on layer CUTOUTS and the edge on OUTLINE (cut the holes
+    first), each hole that is a whole circle as a CIRCLE; and an SVG of the same, to print for
+    cutting by hand. Returns the piece's width and length."""
+    import ezdxf
+    x0, y0, x1, y1 = g.bounds
+    w, l = x1 - x0, y1 - y0
+    up = lambda p: (round(p[0] - x0, 4), round(y1 - p[1], 4))       # board y points down, the DXF's up
+    circles = {i: c for i in range(len(g.interiors)) for c in rounds
+               if SPoly(g.interiors[i]).symmetric_difference(circ(*c)).area < 0.01}
+    doc = ezdxf.new("R2010", units=ezdxf.units.MM)
+    doc.layers.add("CUTOUTS", color=1); doc.layers.add("OUTLINE", color=5)
+    msp = doc.modelspace()
+    svg = []
+    for i, ring in enumerate(g.interiors):
+        if i in circles:
+            (p, d) = circles[i]
+            msp.add_circle(up(p), d / 2, dxfattribs={"layer": "CUTOUTS"})
+            svg.append(f'<circle cx="{p[0] - x0 + 5:.3f}" cy="{p[1] - y0 + 5:.3f}" r="{d / 2:.3f}"/>')
+            continue
+        pts = list(ring.coords)[:-1]
+        msp.add_lwpolyline([up(p) for p in pts], close=True, dxfattribs={"layer": "CUTOUTS"})
+        svg.append(svg_path(pts, x0, y0))
+    pts = list(g.exterior.coords)[:-1]
+    msp.add_lwpolyline([up(p) for p in pts], close=True, dxfattribs={"layer": "OUTLINE"})
+    svg.append(svg_path(pts, x0, y0))
+    doc.saveas(out_path("foam", "dxf", side, f"{name}-foam"))
+    out_path("foam", "svg", side, f"{name}-foam").write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + 10:.3f}mm" height="{l + 10:.3f}mm" '
+        f'viewBox="0 0 {w + 10:.3f} {l + 10:.3f}">\n<g fill="none" stroke="#000" stroke-width="0.1">\n'
+        + "\n".join(svg) + "\n</g>\n</svg>\n")
+    return w, l
+
+
+def svg_path(pts, x0, y0):
+    return '<path d="M' + " L".join(f"{x - x0 + 5:.3f},{y - y0 + 5:.3f}" for x, y in pts) + ' Z"/>'
 
 
 def plate(h, tab_list):
@@ -700,8 +726,9 @@ def main():
         print(f"keygen-{side}-wedge: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f} mm, {tent.volume / 1000:.1f} cm3, "
               f"{C.WEDGE_ANGLE:g} degrees, valid {tent.is_valid}")
         foam = foam_solids(h)
-        for name, f in foams(h).items():
-            w, l = write_foam(side, name, f)
+        plans, rounds = foam_plans(h)
+        for name, g in plans.items():
+            w, l = write_foam(side, name, g, rounds[name])
             print(f"keygen-{side}-{name}-foam: {FOAM_NAMES[name]}, {w:.1f} x {l:.1f} mm, z {FOAM_Z[name][0]:.1f}..{FOAM_Z[name][1]:.1f}")
         for name, f in foam.items():
             f.color = FOAM_COLOURS[name]; f.label = f"{side} {name} foam"

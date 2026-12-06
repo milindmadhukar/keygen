@@ -215,6 +215,8 @@ FOAM_SWITCH_CUT = 14.4         # plate foam cut-out per switch, notched like the
 FOAM_HOLE_CLEAR = 0.3          # foam to pins, pads, LED windows and standoffs, each side
 FOAM_PART_CLEAR = 1.0          # case foam to the parts under the PCB and the reset tube, each side
 FOAM_WALL_CLEAR = 0.5          # case foam to the case wall
+FOAM_WEB = {"plate": 1.5, "case": 3.0}   # the narrowest foam left between two cut-outs or a cut-out and the
+                               # edge: anything narrower tears or flaps, so it is cut away
 
 
 # ---------------------------------------------------------------- 2D helpers

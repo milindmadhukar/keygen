@@ -277,6 +277,14 @@ its material and thickness:
 | [`keygen-left-case-foam.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-case-foam.dxf) | 5 mm EVA | Left bottom-shell floor |
 | [`keygen-right-case-foam.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-case-foam.dxf) | 5 mm EVA | Right bottom-shell floor |
 
+- **Sheets:** each piece is about 161 × 127 mm, so one A4 sheet holds a left and a right piece
+  side by side, turned with the 127 mm sides along the 297 mm edge. One 2 mm sheet and one 5 mm
+  sheet make a full set.
+- **For the laser shop:** CO2 laser, EVA foam (no chlorine, safe to laser). Each contour is one
+  closed polyline; the holes are on layer `CUTOUTS` and the edge on `OUTLINE`: cut `CUTOUTS`
+  first, so the piece does not move before its holes are cut. Cut on the line, with no kerf
+  offset: the clearances allow for the 0.2–0.3 mm the beam takes. Several fast, low-power passes
+  with air assist keep the 5 mm foam from melting at the edges.
 - **By hand:** the matching `.svg` files have physical millimetre dimensions. Print one at 100 %,
   tape it to the sheet and cut along the lines with a craft knife and steel ruler. Keep each piece
   the right way up as drawn: they are not symmetrical.
