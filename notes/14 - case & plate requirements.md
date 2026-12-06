@@ -38,8 +38,8 @@ USB-C and power switch emerge from the top edge of each mirrored half. The OLED 
 
 ## Switch plate (faceplate)
 
-- **Black PETG, 1.5 mm**, the thickness the MX clips are made for, 3D-printed flat and solid with `case/plate/stl/keygen-{left,right}-plate-print.stl` ([plate printing notes](https://github.com/milindmadhukar/keygen/blob/main/case/plate/PLATE.md)), at 0.1 or 0.15 mm layers so the thickness is exact. `case/plate/gerber/` has the same plate as a 1.6 mm board with no copper for a PCB fab; the case takes either.
-- **14.0 × 14.0 mm** square cut-out per switch. The print STL draws it at `CUTOUT_PRINT`, set from a test strip of 13.8–14.2 mm cut-outs printed first on the same printer, as printers differ; the Gerbers give it 0.5 mm corner radii, and the DXFs a dogbone at each corner for a 1/8 in. bit.
+- **Black PETG, 1.5 mm**, the thickness the MX clips are made for, 3D-printed flat and solid with `case/plate/stl/keygen-{left,right}-plate-print-{13.9,14.0}.stl` ([plate printing notes](https://github.com/milindmadhukar/keygen/blob/main/case/plate/PLATE.md)), at 0.1 or 0.15 mm layers so the thickness is exact. `case/plate/gerber/` has the same plate as a 1.6 mm board with no copper for a PCB fab; the case takes either.
+- **14.0 × 14.0 mm** square cut-out per switch. The print STLs come in two pairs, 13.9 and 14.0 mm (one and two holes through a tab), printed together and the better fit kept, as printers differ; the Gerbers give it 0.5 mm corner radii, and the DXFs a dogbone at each corner for a 1/8 in. bit.
   - Thumb keys follow the PCB rotation (±15° / ±30°).
   - The two tall 1.25u thumb switches per half are turned 90°, but the cut-out is square so that doesn't matter.
 - **No stabilizer cut-outs.** Nothing is wider than 1.25u.

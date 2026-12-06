@@ -71,8 +71,8 @@ For current orders, prices and alternatives, see the [shopping checklist](https:
 
 | Part | Specification | Need | Buy | Source |
 |---|---|---:|---:|---|
-| Case | 3D-printed PETG, gasket-mounted: a bottom shell and a top frame per half (case/bottom/stl/, case/top/stl/) | 2 + 2 | 2 + 2 | [Robu.in 3D printing service](https://robu.in/product/3d-printing-service1/), PETG black, 0.2 mm, 90 % infill |
-| Switch plate | 3D-printed PETG, black, 1.5 mm, solid: one per half (case/plate/stl/keygen-{left,right}-plate-print.stl) | 2 | 2 | [Robu.in 3D printing service](https://robu.in/product/3d-printing-service1/), PETG black, 0.1 or 0.15 mm layers, 100 % infill |
+| Case | 3D-printed PETG, gasket-mounted: a bottom shell and a top frame per half (case/bottom/stl/, case/top/stl/) | 2 + 2 | 2 + 2 | Local print shop, PETG black, 0.2 mm, 90 % infill |
+| Switch plate | 3D-printed PETG, black, 1.5 mm, solid: two pairs, 13.9 and 14.0 mm switch cut-outs (case/plate/stl/keygen-{left,right}-plate-print-*.stl) | 2 | 4 (2 + 2) | Local print shop, PETG black, 0.1 or 0.15 mm layers, 100 % infill |
 | Heat-set inserts | M2 × 3 mm brass heat-set inserts, for a 3.2 mm hole | 16 | 25 | Robu.in / StacksKB |
 | Case screws | M2 × 16 mm socket head (ISO 4762) | 16 | 1 pack of 50 | [AliExpress, HZYUEGOU](https://www.aliexpress.com/item/32966941844.html), option 304 stainless steel / M2 / 16mm |
 | Plate standoffs | M2 × 3 mm brass hex female-female standoffs, on a 0.5 mm shim (together the MX plate-to-PCB height) | 10 | 15 | [AliExpress](https://www.aliexpress.com/item/1005008798318304.html) |

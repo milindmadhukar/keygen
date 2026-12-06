@@ -253,14 +253,10 @@ glass together are no thicker than 2.8 mm. For a different module, update the `O
 [Building from source](notes/17%20-%20building%20from%20source.md)) before using the plate, case or
 foam files.
 
-Then print both halves in black PETG, 1.5 mm, solid:
-[`keygen-left-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print.stl)
-and [`keygen-right-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print.stl),
-flat as they lie, with the settings in [`PLATE.md`](case/plate/PLATE.md#printing-the-plates). Print the
-[test strip](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-test.stl)
-first, on the same printer with the same settings: the cut-out that holds a switch firmly, without
-forcing, sets `CUTOUT_PRINT` in [`tools/case_geometry.py`](tools/case_geometry.py) before the plates
-are printed.
+Then print the plates in black PETG, 1.5 mm, solid, flat as they lie: two pairs, one with 13.9 mm
+switch cut-outs (one hole through a tab) and one with 14.0 mm (two holes), with the files and
+settings in [`PLATE.md`](case/plate/PLATE.md#printing-the-plates). Keep the pair a switch clicks into
+without force and stays in.
 
 ### Foam
 

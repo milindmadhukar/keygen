@@ -4,17 +4,18 @@ The plate is black PETG, 1.5 mm (the MX clips are made for it), 3D-printed: one 
 
 ## Printing the plates
 
-Print [`keygen-left-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print.stl)
-and [`keygen-right-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print.stl).
-They lie flat as they print, top face up, with 14 mm switch cut-outs.
+Print two pairs of plates in one go, one pair at each switch cut-out size, and keep the pair
+that fits better: builders of printed plates report 13.8 to 14.2 mm as the size that worked,
+depending on the printer.
 
-**Print the test strip first**, on the same printer with the same settings:
-[`keygen-plate-test.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-test.stl)
-has one switch cut-out of each size, 13.8, 13.9, 14, 14.1, 14.2 mm, its size engraved under it.
-Printers differ: builders of printed plates report 13.8 to 14.2 mm as the size that worked. Pick
-the cut-out that holds a switch firmly, clicking in without force and not falling out, set
-`CUTOUT_PRINT` in `tools/case_geometry.py` to it and regenerate, then print the plates. Too tight
-and the plate bows once all the switches are in; too loose and they fall out.
+| Cut-out | Files | Marked by |
+|---|---|---|
+| 13.9 mm | [`keygen-left-plate-print-13.9.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print-13.9.stl), [`keygen-right-plate-print-13.9.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print-13.9.stl) | 1 hole through one tab |
+| 14.0 mm | [`keygen-left-plate-print-14.0.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print-14.0.stl), [`keygen-right-plate-print-14.0.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print-14.0.stl) | 2 holes through one tab |
+
+They lie flat as they print, top face up. The right pair holds a switch firmly: it clicks in
+without force and does not fall out. Too tight and the plate bows once all the switches are in (a
+few strokes of a flat file ease a tight cut-out); too loose and the switches drop out.
 
 | Setting | Value |
 |---|---|
@@ -26,8 +27,6 @@ and the plate bows once all the switches are in; too loose and they fall out.
 
 - 66 switch cut-outs (33 per half), plus a 18 × 18 mm encoder cut-out and a
   29.5 × 29.8 mm OLED window per half, and five 2.2 mm holes (M2).
-- Check it before it goes in: a switch clicks in and stays. A tight cut-out takes a few strokes of a flat file; a loose one is still held by the
-  switch once it is plugged into the PCB.
 - Each half is 169.8 × 130.6 mm, tabs included.
 
 ## Cut files

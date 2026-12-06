@@ -69,9 +69,9 @@ BOTTOM_Z = CAVITY_Z - FLOOR_T
 
 # ---------------------------------------------------------------- plan view (mm)
 CUTOUT = 14.0                  # MX switch cut-out
-CUTOUT_PRINT = 14.0            # the same, drawn in the printed plate's STL: set it from the test strip, printed first
-PLATE_TEST_SIZES = (13.8, 13.9, 14.0, 14.1, 14.2)   # the test strip's cut-outs: printers differ, and builders
-                               # report 13.8 to 14.2 mm as the size that held a switch in a printed plate
+PLATE_PRINT_SIZES = (13.9, 14.0)   # the printed plate's switch cut-outs: one pair of plates at each, printed
+                               # together, as builders of printed plates report 13.8 to 14.2 mm working,
+                               # by printer; one hole through a tab marks the first size, two the second
 CUTOUT_R = 0.5                 # its corner radius (the fab's router bit)
 SWITCH_FLANGE = 15.6           # MX top housing, resting on the plate
 CAP_GAP = 0.95                 # keycap = n * 19.05 - this

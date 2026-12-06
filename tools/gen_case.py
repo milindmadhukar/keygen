@@ -55,7 +55,7 @@ import math, sys
 from pathlib import Path
 
 from build123d import (Align, Axis, Box, Circle, Color, Compound, Cone, Cylinder, ExportDXF, ExportSVG, Face, Kind, Polygon, Pos,
-                       Plane, Rectangle, RectangleRounded, Rot, Text, Unit, Wire, export_step, export_stl, extrude, fillet, loft,
+                       Plane, Rectangle, RectangleRounded, Rot, Unit, Wire, export_step, export_stl, extrude, fillet, loft,
                        offset)
 
 from shapely import Point, Polygon as SPoly, box, oriented_envelope, unary_union
@@ -580,9 +580,13 @@ def svg_path(pts, x0, y0):
     return '<path d="M' + " L".join(f"{x - x0 + 5:.3f},{y - y0 + 5:.3f}" for x, y in pts) + ' Z"/>'
 
 
-def plate(h, tab_list, cutout=C.CUTOUT):
-    """The switch plate in place; with cutout=C.CUTOUT_PRINT, the switch cut-outs as drawn for printing."""
+def plate(h, tab_list, cutout=C.CUTOUT, mark=0):
+    """The switch plate in place, its switch cut-outs `cutout` mm; with mark=n, n 1.6 mm holes through
+    the first gasket tab, 3 mm apart along it, to tell the printed sizes apart (the gaskets cover them)."""
     p = Pos(0, 0, C.PLATE_BOT) * extrude(face(outline_with_tabs(h, tab_list)), C.PLATE_T, dir=UP)
+    t = tab_list[0]
+    for i in range(mark):
+        p -= cylinder(t["edge"].at(t["s"] + 3.0 * (i - (mark - 1) / 2), C.TAB_D / 2), 1.6, C.PLATE_BOT - 1, C.PLATE_TOP + 1)
     for k in h["keys"]:
         x, y = xy((k["x"], k["y"]))
         p -= Pos(x, y, C.PLATE_BOT - 1) * Rot(0, 0, -k["rot"]) * Box(cutout, cutout, C.PLATE_T + 2, align=Z)
@@ -595,20 +599,6 @@ def plate(h, tab_list, cutout=C.CUTOUT):
     (cx, cy) = xy(((x0 + x1) / 2, (y0 + y1) / 2))
     p -= Pos(cx, cy, C.PLATE_BOT - 1) * Box(x1 - x0 + 2 * C.OLED_CLEAR, y1 - y0 + 2 * C.OLED_CLEAR, C.PLATE_T + 2, align=Z)
     return p
-
-
-def plate_test():
-    """A strip of the printed plate, C.PLATE_T thick, with one switch cut-out per size in C.PLATE_TEST_SIZES
-    at key pitch, each size engraved under its cut-out: printed first, with the plate's settings, to find
-    the cut-out that holds a switch firmly without bowing the plate."""
-    pitch, n = 19.05, len(C.PLATE_TEST_SIZES)
-    strip = Box(pitch * n, 26.0, C.PLATE_T, align=(Align.MIN, Align.CENTER, Align.MIN))
-    for i, size in enumerate(C.PLATE_TEST_SIZES):
-        x = pitch * (i + 0.5)
-        strip -= Pos(x, 2.0, -1) * Box(size, size, C.PLATE_T + 2, align=Z)
-        label = Pos(x, -9.5, C.PLATE_T - 0.4) * extrude(Text(f"{size:.1f}", font_size=3.2), 1.0)
-        strip -= label
-    return strip
 
 
 def screw_walls(bottom, top, screws):
@@ -731,13 +721,10 @@ def main():
                   f"{part.volume / 1000:.1f} cm3, valid {part.is_valid}")
             part.label = f"{side} {name}"
             parts.append(part)
-        printed = Pos(0, 0, -C.PLATE_BOT) * plate(h, tab_list, C.CUTOUT_PRINT)
-        export_stl(printed, str(out_path("plate", "stl", side, "plate-print")), tolerance=0.02, angular_tolerance=0.2)
-        print(f"keygen-{side}-plate-print: {C.CUTOUT_PRINT:g} mm switch cut-outs, flat on the bed, valid {printed.is_valid}")
-        if side == "left":
-            test = plate_test()
-            export_stl(test, str(OUT / "plate" / "stl" / "keygen-plate-test.stl"), tolerance=0.02, angular_tolerance=0.2)
-            print(f"keygen-plate-test: cut-outs {', '.join(f'{s:g}' for s in C.PLATE_TEST_SIZES)} mm, valid {test.is_valid}")
+        for n, size in enumerate(C.PLATE_PRINT_SIZES, 1):
+            printed = Pos(0, 0, -C.PLATE_BOT) * plate(h, tab_list, size, mark=n)
+            export_stl(printed, str(out_path("plate", "stl", side, f"plate-print-{size:.1f}")), tolerance=0.02, angular_tolerance=0.2)
+            print(f"keygen-{side}-plate-print-{size:.1f}: {size:g} mm switch cut-outs, flat on the bed, valid {printed.is_valid}")
         tent = wedge(h)
         tent.color = CASE_COLOUR
         export_step(tent, str(out_path("wedge", "step", side)))
