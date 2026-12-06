@@ -128,7 +128,7 @@ python3 tools/render_blender.py  # assets/render-studio-*: the Blender stills an
 
 ## Blender scene
 
-`blender/` holds the DSA caps, lavender switches, PETG case, polycarbonate plate and PCB as a lit studio model.
+`blender/` holds the DSA caps, lavender switches, PETG case and plate and PCB as a lit studio model.
 
 - `blender/keygen-parts.blend` holds every part with its material in one collection, `Keygen`.
   `tools/gen_blend.py` builds it:

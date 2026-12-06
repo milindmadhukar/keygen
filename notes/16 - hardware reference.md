@@ -115,12 +115,12 @@ Quantities are the same on each half. See [assembly BOM](https://github.com/mili
 ## Plate and case
 
 ![Both switch plates and their cut-outs](https://github.com/milindmadhukar/keygen/releases/download/media/render-plate.png)
-*Polycarbonate plates with switch, encoder and OLED openings.*
+*Printed plates with switch, encoder and OLED openings.*
 
 - **Gasket mount:** the plate and PCB are held together by the switches, spaced by M2 × 3 mm standoffs on
   0.5 mm shims, and touch the case only through Poron strips (12 × 4 × 3 mm, cut from 80 × 4 × 3 mm strips), one above and
   one below each of the plate's 8 tabs per half. Closing the case squeezes each strip by 1.0 mm, a third of it.
-- **Plate:** clear polycarbonate, 1.5 mm, CNC-routed from sheet. 14 × 14 mm cut-outs following each key's
+- **Plate:** black PETG, 1.5 mm, 3D-printed flat and solid. 14 × 14 mm cut-outs following each key's
   rotation, an 18 × 18 mm encoder cut-out and a 29.5 × 29.8 mm OLED window per half, and the PCB's M2
   holes. Each standoff is screwed to the PCB from below with an M2 × 5 button head; nothing
   screws into it from above, and its top bears on the plate.

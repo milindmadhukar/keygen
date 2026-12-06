@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the case-relevant positions from pcb/keygen.kicad_pcb into the note
+"""Write the case-relevant positions from the board the case is made for (rev1/pcb/) into the note
 notes/14 - case & plate requirements.md (between the case-refs markers), so the case and plate
 design always uses the current PCB. Positions are mm from the top-left corner of each half's
 bounding box, looking at the top (switch side) of the board."""
@@ -23,7 +23,7 @@ def describe(ref):
     return None
 
 def table():
-    b = pcbnew.LoadBoard(str(ROOT / "pcb/keygen.kicad_pcb"))
+    b = pcbnew.LoadBoard(str(ROOT / "rev1/pcb/keygen.kicad_pcb"))   # the board the case is made for (case_geometry.PCB)
     mm = pcbnew.ToMM
     polys = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(polys, False)
     out = []

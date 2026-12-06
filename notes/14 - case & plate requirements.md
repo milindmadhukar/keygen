@@ -8,7 +8,7 @@ updated: 2026-12-03T18:00
 ---
 # Case and plate requirements
 
-Dimensions and clearances for the **case**, **switch plate** and their PCB-mounted parts. See [[09 - case design]] for the assembled case. The positions table is generated from the PCB by [`tools/case_refs.py`](https://github.com/milindmadhukar/keygen/blob/main/tools/case_refs.py).
+Dimensions and clearances for the **case**, **switch plate** and their PCB-mounted parts. See [[09 - case design]] for the assembled case. The case, plate and foam files are made from the rev 1 board in `rev1/pcb/`, the one built; rev 2 differs only in where its reset button sits. The positions table is generated from the PCB by [`tools/case_refs.py`](https://github.com/milindmadhukar/keygen/blob/main/tools/case_refs.py).
 
 ## Openings in the case
 
@@ -38,8 +38,8 @@ USB-C and power switch emerge from the top edge of each mirrored half. The OLED 
 
 ## Switch plate (faceplate)
 
-- **Clear polycarbonate, 1.5 mm**, the thickness the MX clips are made for, CNC-routed from solid sheet with `case/plate/dxf/` ([plate ordering notes](https://github.com/milindmadhukar/keygen/blob/main/case/plate/PLATE.md)): each half needs a 178 × 139 mm piece, so a 6 × 24 in. (152 × 610 mm) strip holds three. Routed, not laser-cut: a laser browns and chars polycarbonate edges. `case/plate/gerber/` has the same plate as a 1.6 mm board with no copper for a PCB fab; the case takes either.
-- **14.0 × 14.0 mm** square cut-out per switch, with 0.5 mm corner radii (in the DXFs, a dogbone at each corner for a 1/8 in. bit).
+- **Black PETG, 1.5 mm**, the thickness the MX clips are made for, 3D-printed flat and solid with `case/plate/stl/keygen-{left,right}-plate-print.stl` ([plate printing notes](https://github.com/milindmadhukar/keygen/blob/main/case/plate/PLATE.md)), at 0.1 or 0.15 mm layers so the thickness is exact. `case/plate/gerber/` has the same plate as a 1.6 mm board with no copper for a PCB fab; the case takes either.
+- **14.0 × 14.0 mm** square cut-out per switch. The print STL draws it 14.1 mm, as an FDM hole prints about 0.1 mm small; the Gerbers give it 0.5 mm corner radii, and the DXFs a dogbone at each corner for a 1/8 in. bit.
   - Thumb keys follow the PCB rotation (±15° / ±30°).
   - The two tall 1.25u thumb switches per half are turned 90°, but the cut-out is square so that doesn't matter.
 - **No stabilizer cut-outs.** Nothing is wider than 1.25u.
@@ -79,7 +79,7 @@ Measured from the top-left corner of each half's bounding box, looking at the sw
 | J101 | OLED wiring pin 1 (top); the module is above it, in the top frame | 141.2 | 39.1 |
 | J102 | Encoder lead header pin 1 (underside) | 155.9 | 79.4 |
 | SW190 | Power slide switch (underside), knob through the top wall | 149.6 | 7.0 |
-| SW191 | Reset button (underside) -> floor pinhole | 153.4 | 18.2 |
+| SW191 | Reset button (underside) -> floor pinhole | 152.6 | 41.2 |
 | U101 | Controller (underside), USB-C at the top edge | 129.1 | 20.8 |
 
 **Right half**: board outline 160.2 × 126.0 mm (bounding box)
@@ -96,7 +96,7 @@ Measured from the top-left corner of each half's bounding box, looking at the sw
 | J201 | OLED wiring pin 1 (top); the module is above it, in the top frame | 26.6 | 39.1 |
 | J202 | Encoder lead header pin 1 (underside) | 14.5 | 79.4 |
 | SW290 | Power slide switch (underside), knob through the top wall | 10.7 | 7.0 |
-| SW291 | Reset button (underside) -> floor pinhole | 11.4 | 18.2 |
+| SW291 | Reset button (underside) -> floor pinhole | 14.2 | 41.2 |
 | U201 | Controller (underside), USB-C at the top edge | 31.2 | 20.8 |
 
 <!-- case-refs:end -->

@@ -59,7 +59,6 @@ For current orders, prices and alternatives, see the [shopping checklist](https:
 | Part | Specification | Need | Buy | Source |
 |---|---|---:|---:|---|
 | Main PCBs | 2-layer FR4, 1.6 mm, lead-free HASL, 1 oz, black mask, left and right designs (each half ~16 × 13 cm) | 2 | 5 + 5 | [Lion Circuits](https://lioncircuits.com/) as a fallback (Bengaluru, ₹3,400 per design) |
-| Switch plate | Clear polycarbonate solid sheet, 1.5 mm, 6 × 24 in. (152 × 610 mm), CNC-routed into both halves with case/plate/dxf/ | 2 | 1 pack of 2 sheets | [Amazon.in, V-LITE 1.5 mm](https://www.amazon.in/dp/B0GXG2SW48), size 6x24IN, then a CNC router service |
 
 ## Switches & keycaps
 
@@ -73,6 +72,7 @@ For current orders, prices and alternatives, see the [shopping checklist](https:
 | Part | Specification | Need | Buy | Source |
 |---|---|---:|---:|---|
 | Case | 3D-printed PETG, gasket-mounted: a bottom shell and a top frame per half (case/bottom/stl/, case/top/stl/) | 2 + 2 | 2 + 2 | [Robu.in 3D printing service](https://robu.in/product/3d-printing-service1/), PETG black, 0.2 mm, 90 % infill |
+| Switch plate | 3D-printed PETG, black, 1.5 mm, solid: one per half (case/plate/stl/keygen-{left,right}-plate-print.stl) | 2 | 2 | [Robu.in 3D printing service](https://robu.in/product/3d-printing-service1/), PETG black, 0.1 or 0.15 mm layers, 100 % infill |
 | Heat-set inserts | M2 × 3 mm brass heat-set inserts, for a 3.2 mm hole | 16 | 25 | Robu.in / StacksKB |
 | Case screws | M2 × 16 mm socket head (ISO 4762) | 16 | 1 pack of 50 | [AliExpress, HZYUEGOU](https://www.aliexpress.com/item/32966941844.html), option 304 stainless steel / M2 / 16mm |
 | Plate standoffs | M2 × 3 mm brass hex female-female standoffs, on a 0.5 mm shim (together the MX plate-to-PCB height) | 10 | 15 | [AliExpress](https://www.aliexpress.com/item/1005008798318304.html) |
@@ -82,7 +82,7 @@ For current orders, prices and alternatives, see the [shopping checklist](https:
 | Switch pads | Poron ring switch pads, 0.5 mm, open middle | 66 | 1 pack of 120 | [AliExpress, Apc Accessories Store](https://www.aliexpress.com/item/1005009936259305.html), option PORON |
 | Plate foam | EVA foam sheet, 2 mm, A4, black | 2 sheets | 2 (pack of 10) | [Amazon.in, pack of 10](https://www.amazon.in/dp/B0H4D6P874) |
 | Case foam | EVA foam sheet, 5 mm, A4, black | 2 sheets | 2 (pack of 5) | [Amazon.in, pack of 5](https://www.amazon.in/dp/B0D2NJD4DK) |
-| Steel plates | Self-adhesive round steel plates, 40 mm, about 0.6 mm thick, black (the plates sold for magnetic phone mounts) | 2 | 5 (pack of 5) | [Amazon.in, LIRAMARK 5 Round Plates](https://www.amazon.in/dp/B0D6N3WY1T) |
+| Steel plates | Self-adhesive round steel plates, 40 mm, about 0.6 mm thick, black (the plates sold for magnetic phone mounts) | 2, 4 with stands | 5 (pack of 5) | [Amazon.in, LIRAMARK 5 Round Plates](https://www.amazon.in/dp/B0D6N3WY1T) |
 | Tenting wedges | 3D-printed PETG, optional, 13°: one per half (case/wedge/stl/) | 2 | 2 | [Robu.in 3D printing service](https://robu.in/product/3d-printing-service1/), PETG black, 0.2 mm, 20 % infill |
 | Floor magnets | Neodymium disc magnets, 10 × 3 mm, N35 | 8 | 10 | [AliExpress, N35 10 × 3 mm](https://www.aliexpress.com/item/1005010134212551.html), option 10x3-10piece |
 | Rubber feet | Self-adhesive silicone bumpers, clear, domed, 8 mm across, 3 mm tall | 16 | 100 (pack of 100) | [Amazon.in, HASTHIP 3x8mm](https://www.amazon.in/dp/B083DTH5HL) |

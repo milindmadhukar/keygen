@@ -102,12 +102,6 @@ def petg_black():
     return m
 
 
-def polycarbonate_clear():
-    """The switch plate: clear polycarbonate sheet, glossy faces with a faint blue-grey tint."""
-    return principled("Plate clear polycarbonate", **{
-        "Base Color": (0.93, 0.96, 0.97), "Roughness": 0.03, "IOR": 1.585, "Transmission Weight": 1.0})
-
-
 def principled(name, **inputs):
     return material(name, **inputs)[0]
 
@@ -174,7 +168,7 @@ def materials():
     return {
         "keycap": smoke_pbt(),
         "case": petg_black(),
-        "plate": polycarbonate_clear(),
+        "plate": petg_black(),
         "mask": principled("PCB black soldermask", **{"Base Color": (0.008, 0.008, 0.01), "Roughness": 0.3,
                                                       "Coat Weight": 0.6, "Coat Roughness": 0.1}),
         "silk": principled("PCB white silkscreen", **{"Base Color": (0.85, 0.85, 0.83), "Roughness": 0.65}),

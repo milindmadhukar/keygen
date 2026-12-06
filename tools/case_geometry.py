@@ -37,12 +37,13 @@ import gen_pcb as G
 import gen_schematic as g
 
 ROOT = Path(__file__).resolve().parent.parent
-PCB = ROOT / "pcb/keygen.kicad_pcb"
+PCB = ROOT / "rev1/pcb/keygen.kicad_pcb"   # the board built, rev 1: the case, plate and foam fit it. Rev 2
+                                           # moves only the reset button; point this back at pcb/ when it replaces rev 1
 MM = pcbnew.ToMM
 
 # ---------------------------------------------------------------- stack (mm)
 PCB_T = 1.6
-PLATE_T = 1.5                  # clear polycarbonate sheet, CNC-routed; the MX clips are made for 1.5 mm
+PLATE_T = 1.5                  # 3D-printed PETG; the MX clips are made for 1.5 mm
 PLATE_TOP = 5.0
 PLATE_BOT = PLATE_TOP - PLATE_T
 CAP_SKIRT = 6.7                # keycap skirt bottom above the plate at rest: the MX slider's shoulder, where
@@ -68,6 +69,7 @@ BOTTOM_Z = CAVITY_Z - FLOOR_T
 
 # ---------------------------------------------------------------- plan view (mm)
 CUTOUT = 14.0                  # MX switch cut-out
+CUTOUT_PRINT = 14.1            # the same, drawn in the printed plate's STL: an FDM hole prints about 0.1 mm small
 CUTOUT_R = 0.5                 # its corner radius (the fab's router bit)
 SWITCH_FLANGE = 15.6           # MX top housing, resting on the plate
 CAP_GAP = 0.95                 # keycap = n * 19.05 - this

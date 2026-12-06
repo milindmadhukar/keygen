@@ -21,7 +21,7 @@ Keygen has 66 keys across two column-staggered halves, with an OLED, a rotary en
 | Lighting | 33 reverse-mount SK6812MINI-E RGB LEDs per half; switched 5 V TPS613222A boost and SN74LV1T125 data buffer; [18 effects and 12 colours](firmware/README.md#lighting) |
 | Power | Protected KP 357090P LiPo per half (3.5 × 70 × 90 mm, listed 4000 mAh); JST-PH and slide switch; each USB-C port charges its half at about 100 mA |
 | PCB | Two layers, 1.6 mm FR-4, 1 oz copper, HASL, black mask and white silkscreen; 160.2 × 126.0 mm per half |
-| Plate and case | 1.5 mm clear polycarbonate plate with eight gasket tabs per half; 3D-printed PETG shell and frame, 175.4 × 143.7 × 24.5 mm per half; four stacking magnets per floor |
+| Plate and case | 3D-printed 1.5 mm black PETG plate with eight gasket tabs per half; 3D-printed PETG shell and frame, 175.4 × 143.7 × 24.5 mm per half; four stacking magnets per floor |
 | Foam | 0.5 mm Poron switch pads, 2 mm EVA plate foam and 5 mm EVA case foam |
 | Firmware | [ZMK](firmware/README.md) `main` (Zephyr 4.1), QWERTY with Nav, Fn and System layers, ZMK Studio |
 

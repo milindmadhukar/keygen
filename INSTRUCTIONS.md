@@ -58,7 +58,7 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 
 | Part | Count | Remarks |
 | :--- | ---: | :--- |
-| Switch plate, 1.5 mm clear polycarbonate | 1 + 1 | CNC-routed ([Switch plates](#switch-plates)) |
+| Switch plate, 1.5 mm black PETG | 1 + 1 | 3D-printed ([Switch plates](#switch-plates)) |
 | Case, PETG: bottom shell and top frame | 2 + 2 | 3D-printed |
 | Poron ring switch pad, 0.5 mm | 66 | Pre-cut pack of 120; on the PCB round each switch |
 | EVA foam: 2 mm plate foam, 5 mm case foam | 2 + 2 pieces | Cut from A4 sheets |
@@ -110,7 +110,7 @@ Two halves, built the same way. Each is a stack, from the bottom:
 1. A 3D-printed **bottom shell**, with the battery and the 5 mm case foam in it.
 2. The **PCB**, most parts on its underside, a foam ring round each switch and five brass standoffs
    on its front.
-3. A clear polycarbonate **switch plate** resting on the standoffs and holding the switches, with
+3. A 3D-printed **switch plate** resting on the standoffs and holding the switches, with
    2 mm foam taped under it.
 4. A 3D-printed **top frame**, screwed to the bottom shell.
 
@@ -253,14 +253,12 @@ glass together are no thicker than 2.8 mm. For a different module, update the `O
 [Building from source](notes/17%20-%20building%20from%20source.md)) before using the plate, case or
 foam files.
 
-Then have both halves **CNC-routed** (not laser-cut) from 1.5 mm clear polycarbonate with
-[`keygen-plate-left.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-left.dxf)
-and [`keygen-plate-right.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-right.dxf),
-as [`PLATE.md`](case/plate/PLATE.md#routing-the-plates-from-polycarbonate-sheet) describes. The same
-plate can be ordered in FR-4 from a PCB fab:
-[`keygen-plate-left-gerbers.zip`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-left-gerbers.zip)
-and [`keygen-plate-right-gerbers.zip`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-right-gerbers.zip),
-with the settings in [`PLATE.md`](case/plate/PLATE.md).
+Then print both halves in black PETG, 1.5 mm, solid:
+[`keygen-left-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print.stl)
+and [`keygen-right-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print.stl),
+flat as they lie, with the settings in [`PLATE.md`](case/plate/PLATE.md#printing-the-plates). Their switch
+cut-outs are drawn 14.1 mm so they print at 14.0. Before fitting, check that a switch clicks into a
+cut-out and stays; file a tight one, rather than forcing it.
 
 ### Foam
 
@@ -292,7 +290,6 @@ its material and thickness:
   ([Switch pads](#switch-pads)).
 - **Gasket strips:** cut the Poron strips across into 12 mm pieces, 16 per half: one below and one
   above each of the plate's eight edge tabs.
-- **Do not laser-cut the polycarbonate plate.** Its DXF is a separate CNC router job.
 
 ### Case
 
@@ -327,8 +324,7 @@ PETG, 0.2 mm layers, 20 % infill, top face down as the STLs lie, no supports.
 > [!NOTE]
 > The fits are close: 1.0 mm from the plate edge to the wall, 0.5 mm round each gasket tab.
 > Calibrate the printer's flow and dimensions first, and try the plate in each bottom shell before
-> setting the inserts: sand a tight wall or pocket rather than forcing the plate. The floor's disc
-> pocket has a 40 mm bridged roof; scrape any sag flat so the disc does not stand proud.
+> setting the inserts: sand a tight wall or pocket rather than forcing the plate. 
 
 ---
 
@@ -885,6 +881,9 @@ Details are in [the encoder mount](docs/encoder-mount.md).
    flat underside, near its corners.
 4. **Tenting.** Set the half on its wedge, thick side towards the middle of the desk. Lift it off to
    lay the half flat on its feet or to reach the reset pinhole.
+5. **Phone stand (optional).** For tenting on a magnetic phone stand instead, stick a spare 40 mm
+   steel plate on the stand's magnetic pad. The floor magnets hold the half to it as they hold the
+   wedge; the pad sits flat, nothing being within 31 mm of the magnets' centre.
 
 ![Keygen turned over, showing the underside of both bottom shells](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-bottom.jpg)
 

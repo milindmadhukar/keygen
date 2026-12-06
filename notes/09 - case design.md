@@ -5,7 +5,7 @@ name: 09 - case design
 ---
 # Case design
 
-Each half has a **closed, flat PETG case** with a bottom shell, top frame and gasket-mounted clear polycarbonate plate. The floor carries foam, feet and magnets; the top edge carries USB-C and the power switch. Dimensions and PCB positions are in [[14 - case & plate requirements]].
+Each half has a **closed, flat PETG case** with a bottom shell, top frame and gasket-mounted plate, all printed in black PETG. The floor carries foam, feet and magnets; the top edge carries USB-C and the power switch. Dimensions and PCB positions are in [[14 - case & plate requirements]].
 
 ![Exploded view of the case, plate, foam and PCB](https://github.com/milindmadhukar/keygen/releases/download/media/render-case-exploded.png)
 *Both halves with top frames, switch plates, plate foam, PCBs and bottom shells separated.*
@@ -29,7 +29,7 @@ Heights are relative to the PCB top. Negative values lie below it.
 | PCB | −1.6 | 0 |
 | Bottom shell wall | — | 3.5 |
 | Lower gasket on ledge | 1.5 | 3.5 |
-| Polycarbonate plate tab | 3.5 | 5.0 |
+| Plate tab | 3.5 | 5.0 |
 | Upper gasket | 5.0 | 7.0 |
 | Top frame rim | 3.5 | 9.0 |
 | Top frame deck | 7.0 | 9.0 |
@@ -61,6 +61,7 @@ PCB top is 15.5 mm above the desk, plate top 20.5 mm, and keycap tops about 35 m
 - **Feet:** four self-adhesive clear domed silicone bumpers per half, Ø 8 × 3 mm. They sit in Ø 9 mm, 0.4 mm deep floor recesses and stand 2.6 mm proud. Outer-bottom and thumb-tip feet lie 7 mm from the edges; outer-top and inner-top feet lie 7 mm from the side and 23 mm below the top. The mirrored right-half feet shift 14 mm inward for floor-to-floor stacking.
 - **Magnets:** four 10 × 3 mm N35 discs per floor, hot-glued in Ø 10.6 mm pockets 0.2 mm below the outside surface, on a 13 mm radius circle. Interior Ø 14 mm bosses rise 0.8 mm and leave 0.6 mm plastic above each magnet. The right half has opposite outward poles. Stacked floor to floor, keys out, the halves are 3.0 mm apart: about 430 g attraction per pair, 1.7 kg total, versus about 620 g per half. The circles sit at least 15 mm from the antenna end, 2 mm from bay, screws and reset pinhole, and 12 mm from the floor edge.
 - **Optional wedge:** printed PETG, 13°, 4.0 mm thick at the outer edge and 44.5 mm at the inner. Its top sits 0.3 mm below the floor, with four Ø 12 mm, 2.3 mm deep recesses for the case feet. A self-adhesive Ø 40 mm steel disc sits flush in a 1.0 mm pocket, about 0.75 mm from the floor magnets. Four feet go under each wedge. Print its STL top-face down, 20% infill, without supports. See [feet and tenting installation](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md#feet-and-tenting).
+- **Phone stand:** a magnetic phone stand tents a half instead of the wedge, with a 40 mm steel disc stuck on its pad; the floor magnets hold to it. Nothing on the floor stands within 31 mm of the magnets' centre, so a MagSafe-size pad sits flat.
 
 ## Files and assembly
 

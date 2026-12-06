@@ -15,8 +15,8 @@ render-case-wedge-parts.png   the wedges alone: the foot recesses and the steel 
 render-plate.png          the switch plates, top view
 
 The case views attach the parts from case/*/step/ (run gen_case.py first) to a copy of the board as 3D
-models, with the same opaque black mask as render_board.py; the plate view gives the plate board a pale
-tinted mask for its clear polycarbonate. KiCad only renders a board, so the
+models, with the same opaque black mask as render_board.py; the plate view gives the plate board an opaque
+black mask and body, for its black printed PETG. KiCad only renders a board, so the
 case-only views use a scratch board made of 1 mm squares hidden inside the case walls. KiCad cannot
 tilt the board either, so the tented view renders it level and turns each half's image.
 
@@ -41,9 +41,8 @@ EXPLODE = {"bottom": -50.0, "foam/case": -25.0, "hardware/screws": -10.0, "pads"
 PARTS_LIFT = 30.0                                         # top frame above its shell, parts view
 SWITCHES_AND_CAPS = re.compile(r'\t\t\(model "[^"]*(?:SW_Cherry_MX_PCB|Keycap_)[^"]*"\n(?:\t\t\t[^\n]*\n)*\t\t\)\n')
 OPAQUE_MASK = (r'(\(type "(?:Top|Bottom) Solder Mask"\)\s*\(color )"Black"', r'\1"#0E0E10F5"')
-# the plate is clear polycarbonate: KiCad renders a board body opaque, so a pale tinted sheet stands in
-CLEAR_PLATE = [(r'(\(type "(?:Top|Bottom) Solder Mask"\)\s*\(color )"Black"', r'\1"#A9BCC6B0"'),
-               (r'\(color "FR4 natural"\)', '(color "#D5E0E4")')]
+# the plate is black printed PETG: an opaque black mask on a black body stands in
+BLACK_PLATE = [OPAQUE_MASK, (r'\(color "FR4 natural"\)', '(color "#1A1A1A")')]
 BOARD_VIEWS = {
     "case": ["-w", "5600", "-h", "2800", "--quality", "basic", "--floor", "--perspective",
              "--rotate", "-38,0,0", "--zoom", "1.75"],
@@ -165,7 +164,7 @@ def main():
             render(TMP, name, args)
         plate = PLATE.with_name("_render.kicad_pcb")
         text = PLATE.read_text()
-        for pat, rep in CLEAR_PLATE:
+        for pat, rep in BLACK_PLATE:
             text = re.sub(pat, rep, text)
         plate.write_text(text)
         try:

@@ -42,6 +42,7 @@ LOCAL_LOCK = TOOLS / "regen.local.lock"
 PY = "python3"
 CAD = str(Path.home() / ".venvs/keygen-cad/bin/python")     # build123d + shapely, see notes/17
 PCB = "pcb/keygen.kicad_pcb"
+CASE_PCB = "rev1/pcb/keygen.kicad_pcb"   # the board the case, plate and foam are made for (case_geometry.PCB)
 SUBMODULES = ("lib/marbastlib", "lib/Keebio-Parts.pretty", "lib/KeyV2")  # hashed by their checked-out commit
 
 # name, command, data inputs (globs), outputs (globs; each must match something)
@@ -63,27 +64,27 @@ STEPS = [
      ["assets/oled-*.svg", "assets/oled-*.mp4", "assets/oled-*-poster.png"]),
     ("models", [CAD, "tools/gen_models.py"], [],
      ["pcb/lib/keygen.3dshapes/Knob_17mm.step", "pcb/lib/keygen.3dshapes/OLED_096_I2C.step"]),
-    ("plate", [PY, "tools/gen_plate.py"], [PCB],
+    ("plate", [PY, "tools/gen_plate.py"], [PCB, CASE_PCB],
      ["pcb/plate/keygen-plate.kicad_pcb", "case/plate/gerber/*.zip", "case/plate/dxf/*.dxf", "case/plate/PLATE.md"]),
-    ("plate-print", [PY, "tools/plate_print.py"], [PCB], ["case/plate/pdf/keygen-plate-print.pdf"]),
-    ("plate-print-portrait", [PY, "tools/plate_print.py", "--portrait"], [PCB],
+    ("plate-print", [PY, "tools/plate_print.py"], [PCB, CASE_PCB], ["case/plate/pdf/keygen-plate-print.pdf"]),
+    ("plate-print-portrait", [PY, "tools/plate_print.py", "--portrait"], [PCB, CASE_PCB],
      ["case/plate/pdf/keygen-plate-print-portrait.pdf"]),
-    ("case-footprint-print", [CAD, "tools/case_footprint_print.py"], [PCB],
+    ("case-footprint-print", [CAD, "tools/case_footprint_print.py"], [PCB, CASE_PCB],
      ["case/plate/pdf/keygen-case-footprint-portrait.pdf"]),
-    ("case", [CAD, "tools/gen_case.py"], [PCB],
+    ("case", [CAD, "tools/gen_case.py"], [PCB, CASE_PCB],
      ["case/keygen-case.step", "case/bottom/stl/*.stl", "case/top/stl/*.stl", "case/plate/stl/*.stl", "case/plate/step/*.step",
       "case/wedge/stl/*.stl", "case/wedge/step/*.step",
       "case/foam/dxf/*.dxf", "case/foam/svg/*.svg", "case/foam/step/*.step",
       "case/hardware/step/*.step"]),
     ("print-3mf", [PY, "tools/gen_print3mf.py"], ["case/bottom/stl/*.stl", "case/top/stl/*.stl", "case/3mf/keygen-print.json"],
      ["case/3mf/keygen-case.3mf"]),
-    ("assembly-figures", [PY, "tools/draw_assembly.py"], [PCB],
+    ("assembly-figures", [PY, "tools/draw_assembly.py"], [PCB, CASE_PCB],
      ["assets/assembly-standoffs.svg", "assets/assembly-switch-pads.svg"]),
     ("encoder-mockup", [CAD, "tools/mock_encoder_mount.py"], [],
      ["case/mockup/encoder-mount-assembled.step", "case/mockup/encoder-panel-test.stl",
       "assets/encoder-mount-mockup.svg"]),
     ("case-renders", [PY, "tools/render_case.py"],
-     [PCB, "pcb/keygen.kicad_pro", "pcb/plate/keygen-plate.kicad_pcb", "case/*.step", "case/wedge/step/*.step", "case/foam/step/*.step",
+     [PCB, CASE_PCB, "pcb/keygen.kicad_pro", "pcb/plate/keygen-plate.kicad_pcb", "case/*.step", "case/wedge/step/*.step", "case/foam/step/*.step",
       "case/hardware/step/*.step", "pcb/lib/**", *SUBMODULES],
      ["assets/render-case*.png", "assets/render-plate.png"]),
     ("board-renders", [PY, "tools/render_board.py"], [PCB, "pcb/keygen.kicad_pro", "pcb/lib/**", *SUBMODULES],

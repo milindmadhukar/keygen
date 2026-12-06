@@ -89,7 +89,7 @@ EPS = 0.01
 RECESS_ROOF = 1.0                      # the port recess's roof over the USB-C port and the lever slot
 NOTCH_FILL = 8.0                       # deck notches between keycap windows narrower than this are cut away
 CASE_COLOUR = Color(0x2E2E33)
-PLATE_COLOUR = Color(0xC8D6DC, alpha=0x60)   # clear polycarbonate, see-through
+PLATE_COLOUR = Color(0x1A1A1A)                # black PETG, printed
 FOAM_COLOURS = {"plate": Color(0x3A3B40), "case": Color(0x4A4C52)}   # both black EVA, two greys to tell them apart
 PAD_COLOUR = Color(0x6A6C73)                                          # black Poron rings, lighter to show on the PCB
 BRASS_COLOUR = Color(0xC9A24A)                                        # the shims and brass standoffs
@@ -580,11 +580,12 @@ def svg_path(pts, x0, y0):
     return '<path d="M' + " L".join(f"{x - x0 + 5:.3f},{y - y0 + 5:.3f}" for x, y in pts) + ' Z"/>'
 
 
-def plate(h, tab_list):
+def plate(h, tab_list, cutout=C.CUTOUT):
+    """The switch plate in place; with cutout=C.CUTOUT_PRINT, the switch cut-outs as drawn for printing."""
     p = Pos(0, 0, C.PLATE_BOT) * extrude(face(outline_with_tabs(h, tab_list)), C.PLATE_T, dir=UP)
     for k in h["keys"]:
         x, y = xy((k["x"], k["y"]))
-        p -= Pos(x, y, C.PLATE_BOT - 1) * Rot(0, 0, -k["rot"]) * Box(C.CUTOUT, C.CUTOUT, C.PLATE_T + 2, align=Z)
+        p -= Pos(x, y, C.PLATE_BOT - 1) * Rot(0, 0, -k["rot"]) * Box(cutout, cutout, C.PLATE_T + 2, align=Z)
     for x, y in h["enc"]:
         x, y = xy((x, y))
         p -= Pos(x, y, C.PLATE_BOT - 1) * Box(C.ENC_CUTOUT, C.ENC_CUTOUT, C.PLATE_T + 2, align=Z)
@@ -716,6 +717,9 @@ def main():
                   f"{part.volume / 1000:.1f} cm3, valid {part.is_valid}")
             part.label = f"{side} {name}"
             parts.append(part)
+        printed = Pos(0, 0, -C.PLATE_BOT) * plate(h, tab_list, C.CUTOUT_PRINT)
+        export_stl(printed, str(out_path("plate", "stl", side, "plate-print")), tolerance=0.02, angular_tolerance=0.2)
+        print(f"keygen-{side}-plate-print: {C.CUTOUT_PRINT:g} mm switch cut-outs, flat on the bed, valid {printed.is_valid}")
         tent = wedge(h)
         tent.color = CASE_COLOUR
         export_step(tent, str(out_path("wedge", "step", side)))

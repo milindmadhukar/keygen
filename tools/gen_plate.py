@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The switch plate: clear polycarbonate, CNC-routed from 1.5 mm sheet with the DXFs, or the same
-plate in FR-4, made by a PCB fab as a 1.6 mm board with no copper from the Gerbers.
+"""The switch plate's cut files and fab files: 1:1 DXFs, and the same plate in FR-4, made by a PCB fab
+as a 1.6 mm board with no copper from the Gerbers. The plate itself is printed in PETG from the STLs
+tools/gen_case.py writes; PLATE.md says how.
 
 pcb/plate/keygen-plate.kicad_pcb     both halves (KiCad 10), black mask
 case/plate/gerber/keygen-plate-left-gerbers.zip    } one order per half, like the PCB
 case/plate/gerber/keygen-plate-right-gerbers.zip   }
-case/plate/PLATE.md                                how to cut the sheet, and the fab's order form
+case/plate/PLATE.md                                how to print the plate, the cut files, and the fab's order form
 
 Each half follows its PCB outline, plus the gasket tabs that sit between Poron strips in the case.
 It has a 14 x 14 mm cut-out per switch (rotated with the key), a cut-out for each encoder, a window
@@ -209,13 +210,34 @@ def main():
     w, hh = sizes["left"]
     (PLATE_DIR / "PLATE.md").write_text(f"""# Making the Keygen switch plates
 
-The plate is clear polycarbonate, {C.PLATE_T:g} mm (the MX clips are made for it), CNC-routed from
-solid sheet.
+The plate is black PETG, {C.PLATE_T:g} mm (the MX clips are made for it), 3D-printed: one piece per half.
 
-## Routing the plates from polycarbonate sheet
+## Printing the plates
+
+Print [`keygen-left-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-left-plate-print.stl)
+and [`keygen-right-plate-print.stl`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-right-plate-print.stl).
+They lie flat as they print, top face up, and draw the switch cut-outs {C.CUTOUT_PRINT:g} mm: an FDM hole
+prints about 0.1 mm small, so they come out at the {C.CUTOUT:g} mm the switches need.
+
+| Setting | Value |
+|---|---|
+| Material | PETG, black |
+| Thickness | {C.PLATE_T:g} mm: 0.1 or 0.15 mm layers (or a 0.3 mm first layer and six of 0.2 mm), so the height is exact |
+| Infill | 100 % (solid) |
+| Orientation | flat, as the STL lies; no supports |
+| First layer | elephant's-foot compensation on, or a first layer that is not over-squashed: a lip round the bottom of each cut-out stops the switch clips |
+
+- {cut} switch cut-outs ({cut // 2} per half), plus a {C.ENC_CUTOUT:g} × {C.ENC_CUTOUT:g} mm encoder cut-out and a
+  {C.OLED_W + 2 * C.OLED_CLEAR:g} × {C.OLED_H + 2 * C.OLED_CLEAR:g} mm OLED window per half, and five {HOLE_D:g} mm holes (M2).
+- Check it before it goes in: calipers across a cut-out read 13.95–14.1 mm, and a switch clicks in
+  and stays. A tight cut-out takes a few strokes of a flat file; a loose one is still held by the
+  switch once it is plugged into the PCB.
+- Each half is {w:.1f} × {hh:.1f} mm, tabs included.
+
+## Cut files
 
 [`keygen-plate-left.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-left.dxf) and [`keygen-plate-right.dxf`](https://github.com/milindmadhukar/keygen/releases/download/build/keygen-plate-right.dxf) are the plates as 1:1 DXFs in mm,
-seen from above, one closed outline per contour, on three layers:
+seen from above, with {C.CUTOUT:g} mm switch cut-outs, one closed outline per contour, on three layers:
 
 | Layer | Cut |
 |---|---|
@@ -223,16 +245,8 @@ seen from above, one closed outline per contour, on three layers:
 | `OUTLINE` | outside the line: the plate edge with its gasket tabs |
 | `DRILL` | {HOLE_D:g} mm holes, drilled (smaller than a router bit) |
 
-- Sheet: solid clear polycarbonate, {C.PLATE_T:g} mm, at least {w + 8:.0f} × {hh + 8:.0f} mm per half. A
-  6 × 24 in. (152 × 610 mm) strip holds three halves, the {hh + 8:.0f} mm side across the strip.
-- Route it, don't laser it: a laser browns and chars polycarbonate edges. A sharp single-flute
-  (O-flute) bit for plastics, at a feed fast enough that the chips come off cold and the cut doesn't melt
-  shut; hold the sheet down with tape or vacuum so the thin strips between cut-outs don't chatter.
-- Each cut-out corner has a dogbone (a half circle through the corner) for a router bit of
-  {BIT_D:g} mm (1/8 in.) or smaller, so the switches sit square.
-- {cut} square switch cut-outs ({cut // 2} per half), 14.0 × 14.0 mm, plus a {C.ENC_CUTOUT:g} × {C.ENC_CUTOUT:g} mm encoder cut-out
-  and a {C.OLED_W + 2 * C.OLED_CLEAR:g} × {C.OLED_H + 2 * C.OLED_CLEAR:g} mm OLED window per half. Five {HOLE_D:g} mm holes per half (M2).
-- Leave the protective film on while cutting; peel it after deburring the edges.
+Each cut-out corner has a dogbone (a half circle through the corner) for a router bit of
+{BIT_D:g} mm (1/8 in.) or smaller, so the switches sit square.
 
 ## The same plate in FR-4 from a PCB fab
 
@@ -260,7 +274,7 @@ Place **two orders**, like the PCB:
 
 Files in each zip: {", ".join(files)}
 
-Generated by `tools/gen_plate.py` from `pcb/keygen.kicad_pcb`.
+Generated by `tools/gen_plate.py` from the board the case is made for (`case_geometry.PCB`).
 """)
     print("wrote case/plate/PLATE.md")
 
