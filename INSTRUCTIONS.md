@@ -590,7 +590,7 @@ A 1×5 right-angle header in **J102 / J202** on the **back**, beside the encoder
 4. Plug the lead in. Short each socket's two contacts with tweezers and check the key registers
    (ZMK Studio on the left half, or a key tester such as
    [keyboard-test.space](https://keyboard-test.space)).
-5. Turn and press the encoder. Left: scroll and middle click. Right: volume and mute.
+5. Turn and press the encoder. Left: scroll, and play/pause (double tap: middle click). Right: volume and mute.
 6. Unplug the lead.
 
 The OLED header, standoffs and switch pads come next; none needs the plate.

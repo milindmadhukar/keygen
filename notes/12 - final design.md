@@ -73,7 +73,7 @@ Each half has an EC11 encoder (push switch, 20 mm D shaft) with a 17 × 13 mm kn
 
 | Layer | Left knob | Right knob |
 |---|---|---|
-| Base | scroll wheel; press: middle click | volume; press: mute |
+| Base | scroll wheel; press: play/pause, double tap: middle click | volume; press: mute |
 | Nav | scroll wheel | Page Down / Page Up |
 | Fn | scroll wheel | screen brightness; press: play/pause |
 

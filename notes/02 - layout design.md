@@ -49,7 +49,7 @@ The keycaps are blank; only the letters are fixed.
 - **Nav** (hold left 1.25u): arrows on HJKL, Home/End/PgUp/PgDn, one-hand modifiers.
 - **Fn** (hold right 1.25u): F-keys, numpad, media, Caps Lock.
 - **System** (hold both): Bluetooth profiles, output selection, LED controls, bootloader.
-- **Left knob:** scrolls on every layer; with Super held it walks Hyprland's workspaces. Press: middle click.
+- **Left knob:** scrolls on every layer; with Super held it walks Hyprland's workspaces. Press: play/pause; double tap: middle click.
 - **Right knob:** volume on Base (press: mute), Page Down/Up on Nav, screen brightness on Fn (press: play/pause).
 
 Details: [[12 - final design#Nav, Fn and System layers]] and [[12 - final design#Knobs]].

@@ -27,7 +27,7 @@ LABELS = {
     "&kp CAPS": "Caps Lock", "&caps_word": "Caps Word", "&kp LC(LA(SPACE))": "Dictate",
     "&kp LEFT": "←", "&kp DOWN": "↓", "&kp UP": "↑", "&kp RIGHT": "→",
     "&kp HOME": "Home", "&kp END": "End", "&kp PG_UP": "PgUp", "&kp PG_DN": "PgDn",
-    "&kp C_MUTE": "Mute", "&mkp MCLK": "Middle click", "&kp C_PP": "Play", "&kp C_PREV": "Prev", "&kp C_NEXT": "Next",
+    "&kp C_MUTE": "Mute", "&knob_press": {"t": "Play", "h": "2×: M-click"}, "&kp C_PP": "Play", "&kp C_PREV": "Prev", "&kp C_NEXT": "Next",
     "&studio_unlock": "Studio unlock", "&bootloader": "Boot loader", "&sys_reset": "Reset",
     "&out OUT_USB": "USB", "&out OUT_BLE": "BLE", "&out OUT_TOG": "USB/BLE",
     "&bt BT_CLR": "BT clear", **{f"&bt BT_SEL {i}": f"BT {i + 1}" for i in range(5)},

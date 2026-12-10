@@ -28,7 +28,7 @@ Details: [[02 - layout design]].
 - **Power:** a LiPo battery per half.
 - **OLED screen** (0.96 in., 128×64) per half. After a boot animation the left shows output, Bluetooth profiles, both batteries, layer, modifiers and words per minute; the right shows its own battery, the link, the layer, typing speed and the lighting menu.
 - **Per-key RGB** (SK6812MINI-E) with Keygen's own lighting effects.
-- **Rotary encoder** on each half's inner edge: the left scrolls (press: middle click), the right sets the volume (press: mute).
+- **Rotary encoder** on each half's inner edge: the left scrolls (press: play/pause, double tap: middle click), the right sets the volume (press: mute).
 
 ### Sound
 

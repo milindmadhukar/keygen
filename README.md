@@ -16,7 +16,7 @@ Keygen has 66 keys across two column-staggered halves, with an OLED, a rotary en
 | Keys | 66 (33 per half): 52 × 1u, 14 × 1.25u; Akko V3 Lavender Purple Pro 5-pin switches in Kailh CPG151101S11 hotswap sockets; blank smoke translucent DSA PBT keycaps |
 | Controller | Socketed underside nRF52840 SuperMini (nice!nano v2 clone), one per half |
 | Connectivity | USB-C (left half) or Bluetooth to host (five profiles); Bluetooth between halves |
-| Encoders | Two HongYan EC11H, 20 mm D shaft, with 17 mm aluminium knobs; left scroll/middle click, right volume/mute |
+| Encoders | Two HongYan EC11H, 20 mm D shaft, with 17 mm aluminium knobs; left scroll and play/pause (double tap: middle click), right volume/mute |
 | Displays | Two 0.96 in. 128 × 64 SSD1306 I2C OLEDs; boot and status screens, plus a lighting menu on the right |
 | Lighting | 33 reverse-mount SK6812MINI-E RGB LEDs per half; switched 5 V TPS613222A boost and SN74LV1T125 data buffer; [18 effects and 12 colours](firmware/README.md#lighting) |
 | Power | Protected KP 357090P LiPo per half (3.5 × 70 × 90 mm, listed 4000 mAh); JST-PH and slide switch; each USB-C port charges its half at about 100 mA |

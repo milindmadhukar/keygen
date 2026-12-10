@@ -69,8 +69,9 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
   `_`.
 - The right extra row is `[` `]` `-` `+`, so `-` and `+` sit side by side; `{` `}` are Shift + `[` `]`.
 - The two 1.25u thumb keys hold the NAV and FN layers. Holding both gives SYS.
-- Left knob (the left key marked ↻): a scroll wheel on every layer; press for a middle click. With
-  Super held, turning it walks Hyprland's workspaces (Super + mouse wheel).
+- Left knob (the left key marked ↻): a scroll wheel on every layer; tap its press to play/pause,
+  double-tap it for a middle click. With Super held, turning it walks Hyprland's workspaces
+  (Super + mouse wheel).
 - Right knob: volume; press to mute. SYS + its press opens the lighting menu (LIGHT, below).
 
 ### NAV (hold the left 1.25u)
