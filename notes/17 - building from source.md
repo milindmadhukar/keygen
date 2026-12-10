@@ -118,6 +118,7 @@ python3 tools/render_routing.py  # assets/pcb-routing.png
 python3 tools/render_assembly.py # assets/assembly-*.png: maps, the which-side overview and part close-ups
 python3 tools/draw_assembly.py   # assets/assembly-{standoffs,switch-pads}.svg: fitting the standoffs and switch pads
 python3 tools/render_keymap.py   # assets/keymap-*.svg: one picture per keymap layer
+python3 tools/gen_trainer.py     # tools/trainer/keygen-trainer.html: the keymap trainer (local)
 ~/.venvs/keygen-cad/bin/python tools/print_reference.py # docs/keygen-reference.pdf: the printed A4 reference
 python3 tools/gen_oled_assets.py # firmware/module/src/ui/kg_assets.{c,h}: the OLED fonts, icons and logo
 python3 tools/render_oled.py     # assets/oled-*.mp4, oled-{left,right}.svg: the OLED screens (gcc, Pillow, ffmpeg)
@@ -183,6 +184,7 @@ The part datasheets are a third release, [`datasheets`](https://github.com/milin
 | `assets/assembly-*.png` | Assembly maps and part orientation close-ups | `render_assembly.py` |
 | `assets/assembly-{standoffs,switch-pads}.svg` | Standoff and switch pad diagrams | `draw_assembly.py` |
 | `assets/keymap-*.svg` | One picture per keymap layer | `render_keymap.py` |
+| `tools/trainer/keygen-trainer.html` | The keymap trainer (gitignored) | `gen_trainer.py` |
 | `assets/oled-*` | Screen clips, posters and status SVGs | `render_oled.py` |
 | `firmware/module/src/ui/kg_assets.{c,h}` | The OLED fonts, icons and logo | `gen_oled_assets.py` |
 | `firmware/boards/shields/keygen/keygen-layouts.dtsi` | ZMK matrix transform and physical layout | `gen_zmk_layout.py` |

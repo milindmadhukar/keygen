@@ -1,0 +1,269 @@
+<!doctype html>
+<!-- Keygen keymap trainer. tools/gen_trainer.py fills in the data and writes keygen-trainer.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keygen trainer</title>
+<style>
+:root { --bg: #f6f7f9; --fg: #1d2127; --dim: #6b7280; --card: #fff; --line: #d8dce1;
+        --hit: #1f9d55; --miss: #d33b3b; --key: #f2b134; --mod: #4f8ff7; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15181c; --fg: #e4e7eb; --dim: #8a929c; --card: #1e2227; --line: #343a41; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+main { max-width: 1180px; margin: 0 auto; padding: 18px 24px 40px; }
+header { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+h1 { font-size: 18px; margin: 0 12px 0 0; }
+.tabs button, .chip { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--fg);
+  border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.tabs button.on { background: var(--fg); color: var(--bg); }
+.stats { display: flex; gap: 18px; color: var(--dim); margin-left: auto; }
+.stats b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.groups { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--dim); }
+.groups label { cursor: pointer; }
+#stage { margin: 22px 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 26px 20px 20px; text-align: center; min-height: 190px; }
+#target { font: 600 72px/1.1 ui-monospace, monospace; min-height: 80px; }
+#target.hit { color: var(--hit); } #target.miss { color: var(--miss); }
+#line { font: 30px/1.4 ui-monospace, monospace; white-space: pre; overflow-x: auto; }
+#line .done { color: var(--hit); } #line .cur { background: var(--key); color: #000; border-radius: 3px; }
+#line .bad { background: var(--miss); color: #fff; border-radius: 3px; }
+#line .todo { color: var(--dim); }
+#msg { margin-top: 10px; min-height: 24px; color: var(--dim); }
+#msg .miss { color: var(--miss); font-weight: 600; }
+#hint { min-height: 24px; font-size: 17px; }
+#hint b { color: var(--key); }
+#board { margin-top: 8px; }
+#board > div { display: none; } #board > div.show { display: block; }
+#board svg { width: 100%; height: auto; }
+#board .k rect.key { fill: var(--key) !important; }
+#board .m rect.key { fill: var(--mod) !important; }
+details { margin-top: 18px; }
+summary { cursor: pointer; color: var(--dim); }
+table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+td, th { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--dim); font-weight: 500; }
+td.k { font-family: ui-monospace, monospace; }
+footer { margin-top: 26px; color: var(--dim); font-size: 13px; }
+a { color: var(--mod); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Keygen trainer</h1>
+    <div class="tabs"><button data-mode="drill">Keys</button> <button data-mode="lines">Lines</button></div>
+    <label><input type="checkbox" id="learn"> Learn (show where first)</label>
+    <div class="stats">
+      <span>accuracy <b id="acc">–</b></span><span>streak <b id="streak">0</b></span>
+      <span>median <b id="med">–</b></span>
+    </div>
+  </header>
+  <div class="groups" id="groups"></div>
+  <section id="stage">
+    <div id="target"></div>
+    <div id="line"></div>
+    <div id="msg"></div>
+    <div id="hint"></div>
+    <div id="board"></div>
+  </section>
+  <details id="table"><summary>Every key: tries, misses, time; untick to leave one out</summary>
+    <table><thead><tr><th></th><th>Key</th><th>Group</th><th>Tries</th><th>Miss</th><th>Median</th><th>How</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+    <p><button class="chip" id="reset">Forget the scores</button></p>
+  </details>
+  <footer>
+    Built from <code>firmware/keygen.keymap</code> by <code>tools/gen_trainer.py</code>. Keys the desktop
+    takes first (Hyprland binds, F11) never reach the page: untick them. Plain letters:
+    <a href="https://www.keybr.com/" target="_blank" rel="noopener">keybr.com</a>.
+  </footer>
+</main>
+<script>
+const DATA = /*KEYGEN_DATA*/null;
+const LINES = [
+  'if (a[i] != b) { return -1; }', 'for i in range(10): print(f"{i}")', ':%s/foo/bar/gc',
+  'git commit -m "fix: knob"', "ls -la ~/Code | grep -v '^d'", 'const x = arr.map((v) => v * 2);',
+  'echo $((1 + 2)) >> ~/out.txt', 'fn main() -> Result<(), Box<dyn Error>> {', 'x := map[string]int{"a": 1}',
+  '#include <stdio.h>', 'printf("%d\\n", n);', 'ok = a && b || !c;', "name = obj?.field ?? 'none'",
+  'def f(*args, **kw): pass', '[[ -z "$VAR" ]] && exit 1', "ssh user@host 'uptime'",
+  'let v: Vec<u8> = vec![0; 16];', ':wq!', 'y = x ^ (x >> 3) | 0xFF;', 'SELECT * FROM t WHERE id = 42;',
+  '<div class="row">{item}</div>', 'docker run --rm -it -v "$PWD:/w" img', 'email = "a+b@c.io"',
+  '~/.config/hypr/hyprland.conf', 'bind = SUPER, H, movefocus, l', 'a[i-1] += b[j] * 2 % 7;',
+  'cd ../.. && make -j8', 'assert x == y, f"{x!r}"', '/* TODO: {a, b} */', "s/\\s\\+$//e", 'cost = (n - 1) * 3 / 4;',
+  'm = {"k": [1, 2, 3]}', 'kill -9 $(pgrep -f "zmk")', 'return `${a}-${b}`;', 'x = ~mask & 0x3f;',
+];
+const STORE = 'keygen-trainer-v1';
+const ITEMS = DATA.items;
+const BYKEY = Object.fromEntries(ITEMS.map(it => [it.key, it]));
+const GROUPS = [...new Set(ITEMS.map(it => it.group))];
+const $ = id => document.getElementById(id);
+
+let st = JSON.parse(localStorage.getItem(STORE) || 'null') || {};
+st = { mode: 'drill', learn: true, groups: {}, off: {}, stats: {}, ...st };
+for (const it of ITEMS) if (!(it.key in st.off)) st.off[it.key] = !it.on;
+for (const g of GROUPS) if (!(g in st.groups)) st.groups[g] = true;
+const save = () => localStorage.setItem(STORE, JSON.stringify(st));
+let session = { tries: 0, hits: 0, streak: 0, times: [] };
+
+// the layer pictures, once each; a hint marks keys on the one shown
+const board = $('board'), pics = {};
+for (const [name, svg] of Object.entries(DATA.svgs)) {
+  const d = document.createElement('div'); d.innerHTML = svg; board.appendChild(d); pics[name] = d;
+}
+function showHint(it) {
+  for (const d of Object.values(pics)) {
+    d.classList.remove('show');
+    d.querySelectorAll('.k, .m').forEach(e => e.classList.remove('k', 'm'));
+  }
+  if (!it) { $('hint').innerHTML = ''; return; }
+  const way = it.ways[0];
+  const pic = pics[way.layer]; pic.classList.add('show');
+  for (const i of way.keys) pic.querySelector('.keypos-' + i)?.classList.add('k');
+  for (const i of way.mods) pic.querySelector('.keypos-' + i)?.classList.add('m');
+  const ways = it.ways.filter((w, n) => it.ways.findIndex(v => v.hint === w.hint && v.layer === w.layer) === n);
+  $('hint').innerHTML = ways.map((w, n) => (n ? 'or ' : '') + `<b>${esc(w.hint)}</b>` +
+    (w.layer !== 'Base' ? ` <span style="color:var(--dim)">(${w.layer})</span>` : '')).join(' &nbsp; ');
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const show = it => it.label === ' ' ? 'Space' : it.label;
+
+function stat(key) { return st.stats[key] ||= { n: 0, miss: 0, t: [] }; }
+function median(a) { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; }
+function record(key, ok, ms) {
+  const s = stat(key); s.n++; if (!ok) s.miss++;
+  if (ok && ms != null) { s.t.push(Math.round(ms)); if (s.t.length > 20) s.t.shift(); }
+  session.tries++; if (ok) { session.hits++; session.streak++; } else session.streak = 0;
+  if (ok && ms != null) session.times.push(ms);
+  save(); updateStats();
+}
+function updateStats() {
+  $('acc').textContent = session.tries ? Math.round(100 * session.hits / session.tries) + '%' : '–';
+  $('streak').textContent = session.streak;
+  const m = median(session.times); $('med').textContent = m ? (m / 1000).toFixed(2) + ' s' : '–';
+}
+
+// the next target: weighted toward misses, slow keys and keys not yet tried; never the same twice
+function score(it) {
+  const s = st.stats[it.key];
+  if (!s || !s.n) return 3;
+  const missRate = (s.miss + 1) / (s.n + 2), t = (median(s.t) || 2500) / 1000;
+  return 0.3 + 4 * missRate + Math.min(t, 4) / 1.5;
+}
+function pool() { return ITEMS.filter(it => st.groups[it.group] && !st.off[it.key]); }
+let last = null;
+function pick() {
+  const p = pool().filter(it => it !== last);
+  if (!p.length) return null;
+  let r = Math.random() * p.reduce((a, it) => a + score(it), 0);
+  for (const it of p) { r -= score(it); if (r <= 0) return it; }
+  return p[p.length - 1];
+}
+
+// keys mode
+let cur = null, started = 0, missed = false;
+function nextDrill() {
+  cur = pick(); last = cur; missed = false; started = performance.now();
+  const t = $('target'); t.className = '';
+  if (!cur) { t.textContent = ''; $('msg').textContent = 'Nothing to drill: tick a group above.'; showHint(null); return; }
+  t.textContent = show(cur);
+  $('msg').textContent = st.learn ? '' : 'Type it.';
+  showHint(st.learn ? cur : null);
+}
+function drillKey(key) {
+  if (!cur) return;
+  if (key === cur.key) {
+    if (!missed) record(cur.key, true, performance.now() - started);   // a miss is already counted
+    $('target').className = 'hit';
+    setTimeout(nextDrill, missed ? 350 : 120);
+    cur = null;
+  } else {
+    if (!missed) record(cur.key, false);
+    missed = true;
+    $('target').className = 'miss';
+    $('msg').innerHTML = `<span class="miss">${esc(keyName(key))}</span>: not it. Here it is:`;
+    showHint(cur);
+  }
+}
+const keyName = k => k === ' ' ? 'Space' : k;
+
+// lines mode: one character at a time
+let line = '', pos = 0, bad = false, lineStart = 0, charStart = 0;
+function nextLine() {
+  line = LINES[Math.floor(Math.random() * LINES.length)]; pos = 0; bad = false;
+  lineStart = null; charStart = performance.now(); drawLine(); showHint(null); $('msg').textContent = '';
+}
+function drawLine() {
+  const c = i => esc(line[i] === ' ' ? '·' : line[i]);
+  let h = '';
+  for (let i = 0; i < line.length; i++)
+    h += `<span class="${i < pos ? 'done' : i === pos ? (bad ? 'bad' : 'cur') : 'todo'}">${c(i)}</span>`;
+  $('line').innerHTML = h;
+}
+function lineKey(key) {
+  const want = line[pos], it = BYKEY[want];
+  lineStart ??= performance.now();   // the line's clock starts at its first key
+  if (key === want) {
+    if (it && !bad) record(want, true, performance.now() - charStart);
+    pos++; bad = false; charStart = performance.now(); showHint(null); $('msg').textContent = '';
+    if (pos >= line.length) {
+      const s = (performance.now() - lineStart) / 1000;
+      $('msg').textContent = `${Math.round(line.length / 5 / (s / 60))} wpm`;
+      setTimeout(nextLine, 500);
+    }
+  } else {
+    if (!bad) { if (it) record(want, false); else { session.tries++; session.streak = 0; updateStats(); } }
+    bad = true;
+    $('msg').innerHTML = `<span class="miss">${esc(keyName(key))}</span>, wanted ` +
+      `<b>${esc(want === ' ' ? 'Space' : want)}</b>`;
+    showHint(it || null);
+  }
+  drawLine();
+}
+
+const SKIP = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Super', 'Hyper', 'OS', 'CapsLock', 'AltGraph',
+  'Dead', 'Unidentified', 'Process', 'AudioVolumeUp', 'AudioVolumeDown', 'AudioVolumeMute',
+  'MediaPlayPause', 'MediaTrackNext', 'MediaTrackPrevious']);
+document.addEventListener('keydown', e => {
+  if (SKIP.has(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  e.preventDefault();
+  if (st.mode === 'drill') drillKey(e.key); else lineKey(e.key);
+});
+
+function setMode(m) {
+  st.mode = m; save();
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('target').style.display = m === 'drill' ? '' : 'none';
+  $('line').style.display = m === 'lines' ? '' : 'none';
+  if (m === 'drill') nextDrill(); else nextLine();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { b.blur(); setMode(b.dataset.mode); });
+$('learn').checked = st.learn;
+$('learn').onchange = e => { st.learn = e.target.checked; save(); e.target.blur(); if (st.mode === 'drill' && cur) showHint(st.learn ? cur : null); };
+
+function drawGroups() {
+  $('groups').innerHTML = GROUPS.map(g =>
+    `<label><input type="checkbox" data-g="${esc(g)}" ${st.groups[g] ? 'checked' : ''}> ${esc(g)} ` +
+    `(${ITEMS.filter(it => it.group === g).length})</label>`).join('');
+  $('groups').querySelectorAll('input').forEach(i => i.onchange = () => {
+    st.groups[i.dataset.g] = i.checked; save(); i.blur(); drawRows(); if (st.mode === 'drill') nextDrill();
+  });
+}
+function drawRows() {
+  const rows = [...ITEMS].sort((a, b) => score(b) - score(a));
+  $('rows').innerHTML = rows.map(it => {
+    const s = st.stats[it.key] || { n: 0, miss: 0, t: [] }, m = median(s.t);
+    return `<tr><td><input type="checkbox" data-k="${esc(it.key)}" ${st.off[it.key] ? '' : 'checked'}></td>` +
+      `<td class="k">${esc(show(it))}</td><td>${esc(it.group)}</td><td>${s.n}</td>` +
+      `<td>${s.n ? Math.round(100 * s.miss / s.n) + '%' : ''}</td><td>${m ? (m / 1000).toFixed(2) + ' s' : ''}</td>` +
+      `<td>${esc([...new Set(it.ways.map(w => w.hint))].join(' / '))}</td></tr>`;
+  }).join('');
+  $('rows').querySelectorAll('input').forEach(i => i.onchange = () => { st.off[i.dataset.k] = !i.checked; save(); i.blur(); });
+}
+$('table').addEventListener('toggle', drawRows);
+$('reset').onclick = e => { e.target.blur(); if (confirm('Forget every score?')) { st.stats = {}; save(); drawRows(); } };
+
+drawGroups(); updateStats(); setMode(st.mode);
+</script>
+</body>
+</html>

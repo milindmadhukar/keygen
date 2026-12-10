@@ -130,6 +130,18 @@ Open while the lighting menu is on the right OLED; every other key types as on t
 | Right knob press | The next field |
 | `Esc` | Close the menu; it also closes after 20 s without input |
 
+### Trainer
+
+[`tools/gen_trainer.py`](../tools/gen_trainer.py) builds a page that drills the keys away from the
+letters: symbols, their Shift forms, NAV, FN and the thumbs. It asks for a key, checks what is typed,
+and after a miss shows the layer's diagram with the key and the layer or Shift key lit; Lines mode
+types short code and shell lines. It favours the keys missed or slow, and keeps its scores in the
+browser. `tools/regen.py` keeps it current with the keymap.
+
+```sh
+xdg-open tools/trainer/keygen-trainer.html
+```
+
 ## Lighting
 
 Keygen drives its 66 per-key LEDs itself ([`module/src/light.c`](module/src/light.c)), with the
