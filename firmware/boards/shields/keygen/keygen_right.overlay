@@ -5,5 +5,8 @@
 };
 
 &right_encoder {
+    /* the right knob's leads are soldered with A and B the other way round */
+    a-gpios = <&gpio0 9  (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;   /* ENC_B pad, wired to the knob's A */
+    b-gpios = <&gpio0 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;   /* ENC_A pad, wired to the knob's B */
     status = "okay";
 };

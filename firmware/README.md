@@ -211,7 +211,7 @@ with lighting on battery forbidden, the field's name alternates with OFF ON BATT
 | Feature | Configuration |
 |---|---|
 | Matrix | 5 rows × 7 columns per half, COL2ROW; the right half's columns are offset by 7 |
-| Encoders | EC11 on each half, A on P0.10, B on P0.09 (NFC pins as GPIO); each press at row 0 / column 6 |
+| Encoders | EC11 on each half, A on P0.10, B on P0.09 (NFC pins as GPIO), the right half's A and B swapped in [`keygen_right.overlay`](boards/shields/keygen/keygen_right.overlay) to match its wiring; each press at row 0 / column 6 |
 | OLED | 128 × 64 SSD1306; I2C at 0x3C |
 | Mouse | Scroll only, for the left knob (ZMK pointing) |
 | LEDs | 33 SK6812MINI-E per half; P0.06 data, P0.08 boost enable |
