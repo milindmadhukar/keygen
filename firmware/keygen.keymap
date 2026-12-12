@@ -6,8 +6,8 @@
  * Layers: BASE, NAV (hold left 1.25u), FN (hold right 1.25u), LIGHT (the lighting menu, opened with
  * SYS + the right knob's press), SYS (hold both).
  *
- * The right half has no Ctrl or Alt: those come from the left half. Its two 1u thumb keys are
- * dictation (Ctrl+Alt+Space, OpenWhispr's toggle) and Shift, and its outer bottom key is '_'. Its
+ * The left half's two 1u thumb keys are Ctrl and Shift; the right half's are dictation
+ * (Ctrl+Alt+Space, OpenWhispr's toggle) and Alt, and its outer bottom key is '_'. Its
  * extra row is [ ] - +, so - and + sit side by side; { } are Shift + [ ].
  *
  * Knobs: the left one is a scroll wheel on every layer (with Super held it walks Hyprland's
@@ -119,7 +119,7 @@
 // |Esc/Ct|  A  |  S  |  D  |  F  |  G  |                          |  H  |  J  |  K  |  L  |  ;  |   '  |
 // | Shft |  Z  |  X  |  C  |  V  |  B  |                          |  N  |  M  |  ,  |  .  |  /  |   _  |
 // |  `   |CapsW|  (  |  )  |                                                  |  [  |  ]  |  -  |  +  |
-//                        | Ctrl | Alt |                    |Dictat|Shift |
+//                        | Ctrl |Shift|                    |Dictat| Alt  |
 //                 | NAV  |Space |Super|                    |Enter | Bksp |  FN  |
             bindings = <
     &kp EQUAL  &kp N1 &kp N2 &kp N3 &kp N4 &kp N5    &knob_press &kp C_MUTE    &kp N6 &kp N7 &kp N8    &kp N9  &kp N0   &kp MINUS
@@ -127,7 +127,7 @@
     &esc_ctrl LCTRL ESC &kp A &kp S &kp D &kp F &kp G              &kp H  &kp J  &kp K     &kp L   &kp SEMI &kp SQT
     &kp LSHFT  &kp Z  &kp X  &kp C  &kp V  &kp B                   &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp UNDER
     &kp GRAVE  &caps_word &kp LPAR &kp RPAR                                      &kp LBKT  &kp RBKT &kp MINUS &kp PLUS
-                             &kp LCTRL &kp LALT                    &kp LC(LA(SPACE)) &kp RSHFT
+                             &kp LCTRL &kp LSHFT                   &kp LC(LA(SPACE)) &kp LALT
                    &mo NAV   &kp SPACE &kp LGUI                    &kp RET  &kp BSPC  &mo FN
             >;
 

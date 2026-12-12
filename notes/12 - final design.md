@@ -54,8 +54,8 @@ The outer columns are 1.25u. The number row has 14 positions including the knob 
 |---|---|---|
 | 1.25u, hand side (rest) | `Space` | `Backspace` |
 | 1.25u, centre side | `Super` | `Enter` |
-| 1u, over the rest key | `Ctrl` | `Shift` |
-| 1u, over the centre key | `Alt` | Dictate (`Ctrl`+`Alt`+`Space`) |
+| 1u, over the rest key | `Ctrl` | `Alt` |
+| 1u, over the centre key | `Shift` | Dictate (`Ctrl`+`Alt`+`Space`) |
 | 1.25u, toward the palm | hold `Nav` | hold `Fn` |
 
 Super + number row selects Hyprland workspaces; Super + HJKL changes focus. Dictate sends `Ctrl`+`Alt`+`Space` for OpenWhispr. Del is Fn + left Space. Holding Nav and Fn together activates System.
@@ -130,7 +130,7 @@ The three inner pads (P1.01, P1.02, P1.07) are unused.
 
 The matrix is COL2ROW: each switch connects to its column, and the diode cathode connects to its row. There are 5 rows and 7 columns (column 0 is the outer edge on both halves).
 
-- **Column 6** holds Alt (row 2), Ctrl (row 3) and the 1.25u centre-side thumb key (row 4).
+- **Column 6** holds Shift (row 2), Ctrl (row 3) and the 1.25u centre-side thumb key (row 4).
 - **Row 4** holds the extra bottom row and the thumbs.
 - **Both halves:** each encoder's push switch sits at row 0 / column 6, with its own 1N4148W (D107 left, D207 right, on the back beside the encoder's opening).
 - **Left references:** the left keys are SW101–SW106 and SW108–SW134, with diodes D101–D106 and D108–D134.
