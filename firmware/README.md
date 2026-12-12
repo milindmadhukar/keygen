@@ -202,7 +202,9 @@ each half, then dissolves into the status screen; a key press skips it.
 - Left: the output (USB, or the Bluetooth profile with ✓ when connected), the link to the right
   half and caps lock along the top; the five profiles (lit when active, outlined when paired,
   dotted when open) and the connection state; both batteries, with a bolt on USB power; the layers,
-  the active one lit; Shift, Ctrl, Alt and Super, lit while held; and the words per minute.
+  the active one lit; Shift, Ctrl, Alt and Super, lit while held; and the words per minute over
+  the last 5 s, from typing keys only (letters, digits, symbols, Space, Enter, Backspace, Tab, Esc),
+  so the knobs don't count.
 - Right: the link and its own battery along the top, caps lock between them; the active layer in
   large type with a line on what it holds (on Base, what the LEDs show), sliding when it changes;
   and a graph of the last minute's words per minute, which turns to drifting stars after a few

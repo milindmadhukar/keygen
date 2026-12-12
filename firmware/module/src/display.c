@@ -12,6 +12,7 @@
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
+#include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/random/random.h>
 
@@ -39,11 +40,6 @@
 #else
 #include <zmk/events/split_peripheral_status_changed.h>
 #include <zmk/split/bluetooth/peripheral.h>
-#endif
-
-#if IS_ENABLED(CONFIG_ZMK_WPM)
-#include <zmk/events/wpm_state_changed.h>
-#include <zmk/wpm.h>
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
@@ -166,6 +162,45 @@ static void send_screen(struct k_work *work) {
     awake = false;
 }
 static K_WORK_DELAYABLE_DEFINE(screen_work, send_screen);
+
+/* Words per minute, from typing keys only: ZMK's own count takes every key release, so the knobs'
+ * volume, page and brightness keys ran it up. A key counts when released if it is on the keyboard
+ * page between A and / (letters, digits, Enter, Esc, Backspace, Tab, Space and the symbols, shifted
+ * or not). The rate is over the last WPM_WINDOW seconds, five keys to a word. */
+#define WPM_WINDOW 5
+static uint8_t wpm_keys[WPM_WINDOW]; /* keys typed in each of the last seconds, a ring */
+static uint8_t wpm_slot;
+
+static bool typing_key(const struct zmk_keycode_state_changed *ev) {
+    return ev->usage_page == HID_USAGE_KEY && ev->keycode >= HID_USAGE_KEY_KEYBOARD_A &&
+           ev->keycode <= HID_USAGE_KEY_KEYBOARD_SLASH_AND_QUESTION_MARK;
+}
+
+static void wpm_tick(struct k_work *work) {
+    unsigned keys = 0;
+    for (int i = 0; i < WPM_WINDOW; i++) {
+        keys += wpm_keys[i];
+    }
+    unsigned now = keys * 60 / 5 / WPM_WINDOW;
+    wpm_slot = (wpm_slot + 1) % WPM_WINDOW;
+    wpm_keys[wpm_slot] = 0;
+    if (now > 255) {
+        now = 255;
+    }
+    if (now != wpm) {
+        wpm = now;
+        k_work_schedule(&screen_work, K_MSEC(20));
+        kg_display_refresh();
+    }
+    k_work_schedule((struct k_work_delayable *)work, K_SECONDS(1));
+}
+static K_WORK_DELAYABLE_DEFINE(wpm_work, wpm_tick);
+
+static int wpm_init(void) {
+    k_work_schedule(&wpm_work, K_SECONDS(1));
+    return 0;
+}
+SYS_INIT(wpm_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 #endif
 
 static void render(struct k_work *work) {
@@ -213,10 +248,11 @@ static int display_listener(const zmk_event_t *eh) {
 #if CENTRAL
     /* the layer, modifiers or typing speed may have changed: tell the right half; and on a key
      * press now and then, that the keyboard is in use, so it doesn't go idle while the left is typed on */
-    bool send = as_zmk_layer_state_changed(eh) || as_zmk_keycode_state_changed(eh);
-#if IS_ENABLED(CONFIG_ZMK_WPM)
-    send = send || as_zmk_wpm_state_changed(eh);
-#endif
+    const struct zmk_keycode_state_changed *kc = as_zmk_keycode_state_changed(eh);
+    if (kc && !kc->state && typing_key(kc) && wpm_keys[wpm_slot] < UINT8_MAX) {
+        wpm_keys[wpm_slot]++;
+    }
+    bool send = as_zmk_layer_state_changed(eh) || kc;
     if (pos && pos->state && k_uptime_get_32() - awake_at > AWAKE_MS) {
         awake = true;
         awake_at = k_uptime_get_32();
@@ -248,13 +284,6 @@ static int display_listener(const zmk_event_t *eh) {
     }
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_WPM)
-    const struct zmk_wpm_state_changed *w = as_zmk_wpm_state_changed(eh);
-    if (w) {
-        wpm = w->state > 255 ? 255 : w->state;
-    }
-#endif
-
     if (active) {
         schedule(0);
     }
@@ -274,9 +303,6 @@ ZMK_SUBSCRIPTION(keygen_display, zmk_layer_state_changed);
 ZMK_SUBSCRIPTION(keygen_display, zmk_keycode_state_changed);
 #else
 ZMK_SUBSCRIPTION(keygen_display, zmk_split_peripheral_status_changed);
-#endif
-#if IS_ENABLED(CONFIG_ZMK_WPM)
-ZMK_SUBSCRIPTION(keygen_display, zmk_wpm_state_changed);
 #endif
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 ZMK_SUBSCRIPTION(keygen_display, zmk_hid_indicators_changed);
