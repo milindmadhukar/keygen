@@ -6,6 +6,15 @@ config KEYGEN_OLED_SCREENS
       The boot animations, status screens and lighting menu in src/ui, drawn by src/display.c in
       place of ZMK's status screen. Needs ZMK_DISPLAY_STATUS_SCREEN_CUSTOM.
 
+config KEYGEN_ONE_HOST
+    bool "One Bluetooth host at a time"
+    default y
+    depends on ZMK_BLE
+    help
+      Selecting a Bluetooth profile disconnects the hosts on the other profiles (src/profiles.c),
+      so a phone on another profile sees the keyboard go and brings back its on-screen keyboard.
+      ZMK on its own keeps every paired host connected.
+
 DT_CHOSEN_KEYGEN_LEDS := zmk,underglow
 
 config KEYGEN_LIGHTING

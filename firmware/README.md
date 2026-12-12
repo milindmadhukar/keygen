@@ -30,6 +30,7 @@ module/                             a ZMK module, loaded through ../zephyr/modul
 ├── include/dt-bindings/keygen/     lighting.h: the &light commands
 ├── src/light.c                     the per-key lighting: settings, battery rules, &light, the menu
 ├── src/link.c                      the left half to the right: lighting, a shared clock, screen state
+├── src/profiles.c                  one Bluetooth host at a time: a profile change drops the others
 ├── src/fx/                         the lighting effects: plain C, from each key's place on the board
 │   ├── kg_fx.c, kg_fx.h            the effects, colours and settings
 │   └── kg_fx_leds.c                every LED's key and position, from tools/gen_zmk_layout.py
@@ -106,7 +107,7 @@ python3 tools/render_keymap.py   # assets/keymap-*.svg, with keymap-drawer throu
 
 | Keys | Do |
 |---|---|
-| `1` … `5`, held half a second | Bluetooth profile 1 … 5 |
+| `1` … `5`, held half a second | Bluetooth profile 1 … 5; hosts on the other profiles are disconnected |
 | `=`, held a second and a half | Forget the current Bluetooth profile's pairing |
 | `Q` `W` `E` | Output to USB, to Bluetooth, toggle |
 | Right knob press | The lighting menu on the right OLED (LIGHT, below) |
@@ -229,7 +230,7 @@ with lighting on battery forbidden, the field's name alternates with OFF ON BATT
 | OLED | 128 × 64 SSD1306; I2C at 0x3C |
 | Mouse | Scroll only, for the left knob (ZMK pointing) |
 | LEDs | 33 SK6812MINI-E per half; P0.06 data, P0.08 boost enable |
-| Host | USB-C on the left half or Bluetooth, 5 profiles; USB is used while plugged in |
+| Host | USB-C on the left half or Bluetooth, 5 profiles, one host connected at a time ([`profiles.c`](module/src/profiles.c)); USB is used while plugged in |
 | Split | Bluetooth, left half central |
 | Battery | Both halves report charge level to the host |
 | Sleep | Idle at 30 s; deep sleep at 1 hour |
