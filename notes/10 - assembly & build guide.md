@@ -170,8 +170,7 @@ H101–H105 and H201–H205.*
 The order after the board is soldered and tested. The section drawings and dimensions are in the
 full guide.
 
-1. **OLED lead.** Four female-ended Dupont wires soldered into J101 from the back, four
-   male-ended ones on the module, each set glued into a 4-pin plug and GND marked: the last
+1. **OLED lead.** Four wires soldered from the module straight into J101, GND to GND: the last
    soldering on the board. Check the boot animation and status screen.
 2. **Standoffs.** At each of the five mounting holes: a 0.5 mm shim and an M2 × 3 mm standoff on
    the front, an M2 × 5 button head up from the back, snug.
@@ -189,9 +188,8 @@ full guide.
 8. **Encoder and OLED.** The encoder into the top frame's boss, washer and M7 nut from above,
    tightened only until it stops moving; the OLED module melted or glued onto its four pegs.
 9. **Plate-and-PCB unit.** Poron strips (12 × 4 × 3 mm) on the 8 ledges; the battery lead plugged
-   in; the encoder lead and the OLED's plug fed down through the encoder opening and plugged in under
-   the PCB; the unit lowered in, controller end into its pocket; a second strip on each tab.
-10. **Top frame.** The frame on, the OLED wires flat under the plate's web; 8 M2 × 16 screws up
+   in; the encoder lead fed down through the encoder opening and plugged in under the PCB; the unit lowered in, controller end into its pocket; a second strip on each tab.
+10. **Top frame.** The frame on, the OLED wires folded flat beside the module; 8 M2 × 16 screws up
     through the floor, evenly and snug.
 11. **Finish.** Keycaps (26 × 1u and 7 × 1.25u per half), knobs, an 8 mm bumper in each of the four
     floor recesses, then pair and test every key, both encoders, both OLEDs, the LEDs and the split

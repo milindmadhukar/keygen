@@ -36,7 +36,7 @@ For current orders, prices and alternatives, see the [shopping checklist](https:
 | Encoder lead | Female–female jumper wires, 2.54 mm | 10 | 10 | Already owned |
 | Knob | Aluminium amplifier knob, 17 mm across, 13 mm tall, for a 6 mm D shaft (AliExpress option "D halfshaft 17x13") | 2 | 2 | Robu.in / Amazon.in "potentiometer knob aluminium 6mm" |
 | OLED | 0.96 in. 128×64 OLED module, SSD1306, I2C, 4-pin (GND VCC SCL SDA) | 2 | 2 | Robu.in: search "0.96 inch OLED I2C SSD1306" |
-| OLED lead | Jumper wires with Dupont ends, 2.54 mm: female ends at the board, male at the module | 8 | 8 | Already owned |
+| OLED lead | Thin stranded hookup wire, four colours | 8 lengths | — | Already owned |
 
 ## Power
 

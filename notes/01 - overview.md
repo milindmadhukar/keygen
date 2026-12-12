@@ -48,5 +48,5 @@ and typing, with every key, both knobs, both OLEDs and the per-key lighting work
 | Closed up and in daily use | 10 December 2026 |
 
 As built, the LEDs run straight from each half's battery rail: the board's 5 V boost was removed
-after it would not start, and the OLEDs connect through a Dupont lead under the PCB. Both stories,
+after it would not start, and the OLEDs are wired straight to the board. Both stories,
 and the rest of what went wrong, are in [[18 - build log]].

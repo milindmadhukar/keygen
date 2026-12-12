@@ -23,8 +23,8 @@ The electronics, PCB, plate, case and silkscreen of both halves. See [[12 - fina
   full-speed pins. The encoder is on P0.10 and P0.09, the NFC pins, set up as GPIOs in firmware.
   The full pin table is in the build plan (`plan/index.html`).
 - **OLED:** a generic 0.96 in. SSD1306 module per half, held in the top frame on four pegs and
-  wired to the board's 1×4 footprint (pin order GND, VCC, SCL, SDA) by a four-wire Dupont lead
-  that mates under the PCB, over a window in the plate. It sits over the controller's
+  wired straight to the board's 1×4 footprint (pin order GND, VCC, SCL, SDA) by four soldered
+  wires, over a window in the plate. It sits over the controller's
   lower end with its pins along its bottom edge, and the firmware turns the image 180°. It runs
   from the controller's switched 3.3 V output (VCC), which the firmware keeps on through P0.13.
 - **Power and charging:** each half has its own LiPo and charges through its own controller's
@@ -54,7 +54,7 @@ The electronics, PCB, plate, case and silkscreen of both halves. See [[12 - fina
   datasheet's example, and an SN74LV1T125 buffer driving the LED data at that rail. On the built
   boards the boost is removed and a wire joins C103 pad 1 (B+) to C101 pad 1 (LED_VDD), so the LEDs
   run from the battery rail, 3.0–4.2 V, inside the SK6812MINI-E's 3.7–5.5 V for most of the
-  charge; the left half's buffer is bridged, pad 2 to pad 4. The rail stays live while the half is
+  charge; both buffers are bypassed, pad 2 to pad 4. The rail stays live while the half is
   on, and the dark LEDs draw about 33 mA ([[18 - build log]]).
 - **LED data:** P0.06 drives an SN74LV1T125 single buffer beside the first LED, powered from the
   LED rail; its input threshold is 2.03 V at 5 V, so the controller's 3.3 V data drives the chain

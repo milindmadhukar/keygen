@@ -140,7 +140,7 @@ The matrix is COL2ROW: each switch connects to its column, and the diode cathode
 - **Module:** a generic 0.96 in. 128×64 **SSD1306 I2C** module per half (address 0x3C), J101 / J201. Its own pull-ups and regulator are used, with the controller's internal pull-ups on as well. The firmware gives the I2C (TWIM) driver a 1025-byte buffer so a whole 1024-byte frame goes out in one transfer, as the SSD1306 needs.
 - **Footprint:** a 1×4 2.54 mm header footprint, pin order **GND, VCC, SCL, SDA**, wired to the module by a four-wire lead. Check the module's printed order before soldering; some swap GND and VCC.
 - **Wiring:** SDA on P0.17 (pad 5), SCL on P0.20 (pad 6), both full-speed pins. Power comes from the controller's VCC (pad 16), its switched 3.3 V output, which P0.13 turns on. The firmware holds P0.13 high with a gpio-hog, so the OLED stays powered on battery.
-- **Mounting:** the module (27.5 × 27.8 mm) sits in the top frame on four pegs through its Ø 2 mm corner holes, their tips melted over (or glued) on its back. Its glass sits in a pocket under a 1.0 mm lip, 1.0 mm below the top surface, and its board on a boss that thickens the deck down to it, relieved over its solder joints and the glass's flex cable. Four wires with male Dupont ends, soldered at its pin edge, run under the plate's web and down through the encoder opening; four with female ends, soldered into J101/J201 from the back, meet them there, the two glued 4-pin plugs mating under the PCB in the case foam's encoder bay. The plate's 29.5 × 29.8 mm OLED window clears the module by 0.5 mm all round with the plate floated sideways. The module stays with the case while the plate and PCB float, and the top frame comes off by unplugging the lead.
+- **Mounting:** the module (27.5 × 27.8 mm) sits in the top frame on four pegs through its Ø 2 mm corner holes, their tips melted over (or glued) on its back. Its glass sits in a pocket under a 1.0 mm lip, 1.0 mm below the top surface, and its board on a boss that thickens the deck down to it, relieved over its solder joints and the glass's flex cable. Four wires from its pin edge are soldered straight into J101/J201, with no plug. The plate's 29.5 × 29.8 mm OLED window clears the module by 0.5 mm all round with the plate floated sideways. The module stays with the case while the plate and PCB float, and the top frame lifts off together with the plate-and-PCB unit.
 - **Position:** over the lower (antenna) end of each controller, in the free area above the knob. Right module x 242–269.5, y 88–116; left x 154–181.5, y 88–116 (board coordinates). The module is 4.6 mm from the nearest keycaps on either half; the nearby M2 holes sit below the reset switches. The header runs along the module's bottom edge, so the firmware draws the text turned 180°. Sitting over the antenna end costs some Bluetooth range, as with a display over a nice!nano on a Corne.
 
 ### Schematic
@@ -155,7 +155,7 @@ Everything lives in **one KiCad project**, `pcb/keygen.kicad_pro`:
 - **Datasheet audit:** `tools/check_datasheets.py` checks the routed PCB against each part's datasheet (`docs/datasheets/`). Component checks: [[15 - datasheet audit]].
 
 > [!note] LED supply
-> The board is drawn with a **TI TPS61023** boost (U2, SOT-563) making a 4.95 V LED rail from the battery, enabled from P0.08 (LED_EN, held low by 100 kΩ), with a 1 µH inductor, a 732 kΩ / 100 kΩ feedback divider, 10 µF at its input and 2 × 22 µF at its output, and an **SN74LV1T125** buffer (U3) driving the LED data at that rail. On the built keyboard the boost is removed and a wire joins B+ (C3) to LED_VDD (C1), so the 33 LEDs run straight from the battery rail, 3.0–4.2 V, or the charger's output on USB, inside the SK6812MINI-E's **VDD 3.7–5.5 V** for most of the charge. On the left the buffer is lifted and its input wired to its output, so P0.06 drives the first LED through the 330 Ω resistor (R5); at battery voltage the controller's 3.3 V data clears the LEDs' 0.7 × VDD input threshold. A 10 µF capacitor (C5) sits beside the last LED, and every LED has an optional 0805 100 nF footprint beside it, left empty. The controller's switched 3.3 V VCC output powers only the OLED. The resistors and capacitors are 1206 and 0805, for hand soldering. How it came to this: [[18 - build log]].
+> The board is drawn with a **TI TPS61023** boost (U2, SOT-563) making a 4.95 V LED rail from the battery, enabled from P0.08 (LED_EN, held low by 100 kΩ), with a 1 µH inductor, a 732 kΩ / 100 kΩ feedback divider, 10 µF at its input and 2 × 22 µF at its output, and an **SN74LV1T125** buffer (U3) driving the LED data at that rail. On the built keyboard the boost is removed and a wire joins B+ (C3) to LED_VDD (C1), so the 33 LEDs run straight from the battery rail, 3.0–4.2 V, or the charger's output on USB, inside the SK6812MINI-E's **VDD 3.7–5.5 V** for most of the charge. On both halves the buffer is bypassed, its input wired to its output, so P0.06 drives the first LED through the 330 Ω resistor (R5); at battery voltage the controller's 3.3 V data clears the LEDs' 0.7 × VDD input threshold. A 10 µF capacitor (C5) sits beside the last LED, and every LED has an optional 0805 100 nF footprint beside it, left empty. The controller's switched 3.3 V VCC output powers only the OLED. The resistors and capacitors are 1206 and 0805, for hand soldering. How it came to this: [[18 - build log]].
 
 ### Connectivity
 
@@ -191,13 +191,13 @@ The quantities below are per half, on both sides.
 | SK12D07VG5 slide switch | 1 | TH |
 | AO3401A P-MOSFET + 1 MΩ resistor, 1206 (battery switch) | 1 + 1 | SMD |
 | 1 µH inductor (1210), 732 kΩ + 2 × 100 kΩ, 2 × 22 µF + 10 µF, 1206 (LED rail; boost removed) | 1 + 3 + 3 | SMD |
-| SN74LV1T125 buffer (SOT-23-5; bridged on the left), 100 nF + 330 Ω, 0805 (LED data) | 1 + 2 | SMD |
-| Bypass wire, B+ to LED_VDD (and the left buffer's input to output) | 1–2 | Wire |
+| SN74LV1T125 buffer (SOT-23-5, bypassed), 100 nF + 330 Ω, 0805 (LED data) | 2 | SMD |
+| Bypass wires, B+ to LED_VDD and the buffer's input to output | 2 | Wire |
 | 10 µF, 1206 (last LED); 100 nF, 0805, optional beside every LED | 1 | SMD |
 | 6 mm reset button (pinhole in case) | 1 | TH |
 | EC11 encoder (D shaft) + 17 mm knob | 1 | Top frame |
 | 1×5 right-angle pin header + jumper lead | 1 | TH |
-| 0.96 in. SSD1306 I2C OLED module, 128×64 (J101 / J201) | 1 | Four-wire Dupont lead, mated under the PCB |
+| 0.96 in. SSD1306 I2C OLED module, 128×64 (J101 / J201) | 1 | Wired straight to the board |
 
 Each half has 34 diodes: 33 for the keys and one for its encoder's push switch, which sits in the key matrix. 3D models of the knob and the OLED module (`pcb/lib/keygen.3dshapes/Knob_17mm.step`, `OLED_096_I2C.step`) are made by `tools/gen_models.py`. Keygen is a single build. JLCPCB's minimum is 5 per design, so order **5 left + 5 right** boards and keep the rest as spares. Full shopping list: [[13 - bill of materials]].
 

@@ -37,7 +37,7 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 | M7 × 0.75 nut and washer | 2 | Encoder to top frame; from a WH148 potentiometer |
 | 1×5 right-angle male header, 2.54 mm | 2 | Encoder header, cut from a 1×40 strip |
 | Female–female jumper wire, 2.54 mm | 10 | Five per encoder lead |
-| Male–female jumper wire, 2.54 mm | 8 | Four per OLED lead, each cut in two: female ends to the board, male ends to the OLED |
+| Thin stranded hookup wire, four colours | 2 × 4 leads | OLED leads, module to J101 / J201 |
 | 0.96 in. I2C OLED, pins GND VCC SCL SDA | 2 | Not a module with GND and VCC swapped |
 | LiPo KP 357090P (3.5 × 70 × 90 mm) | 2 | With protection board, bare leads |
 | 1S 3.7 V protection board, 3 A | 2 | Only for a cell without its own |
@@ -121,7 +121,7 @@ plate and top frame.*
 
 ### What goes where
 
-Everything sits on the back of the PCB except the switches and the OLED lead's joints. The encoder and
+Everything sits on the back of the PCB except the switches and the OLED lead. The encoder and
 the OLED module are held in the top frame and plug into the PCB. The right half is the left half
 mirrored.
 
@@ -433,7 +433,8 @@ Switch the half off when it is not in use, or use it on USB.
 > did not help, and whether the cause was a ground joint under the 0.5 mm-pitch chip or heat damage
 > was never settled. The boosts came off and the supply wire went in on both halves. The left
 > buffer then passed no data even with the rail live, so it was lifted off and its pads 2 and 4
-> wired together. After that every LED on both halves lit. The data straight from the controller works because the rail is now at battery
+> wired together; the right half's buffer was bypassed the same way. After that every LED on both
+> halves lit. The data straight from the controller works because the rail is now at battery
 > voltage, not 5 V, so the controller's 3.3 V data clears the LEDs' 0.7 × VDD input threshold.
 
 > [!WARNING]
@@ -488,8 +489,7 @@ Keep the pins' plastic carrier on, between the socket and the controller.
 > **What happened.** An early draft of this guide said to bridge the charge-boost pads for faster
 > charging. Bridged, they measured about 1.65 kΩ on PROG, which sets about 600 mA, and both
 > chargers ran near 100 °C within a day. The bridges came off; both halves charge at the stock
-> 100 mA. A full controller seat matters too: the left half's row 0 ghosting cleared, for a while,
-> when its controller was pushed fully home in its sockets ([Troubleshooting](#troubleshooting)).
+> 100 mA.
 
 ---
 
@@ -632,30 +632,20 @@ last soldering on the board: do it before the switch pads, which a hot iron melt
 
 ![OLED connection close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-oled.png)
 
-The OLED connects to **J101 / J201** by a four-wire lead in two halves that plug together **under
-the PCB**, in the case foam's encoder bay. Nothing stands on the front of the board under the
-module.
+Each OLED is wired straight to the board: four wires from the module soldered into **J101 / J201**,
+with no plug. Nothing stands on the front of the board under the module.
 
 1. Check the pin order printed on the module is GND, VCC, SCL, SDA, the same as the footprint. If
    the module came with a header soldered on, remove it: clip the plastic bar off with flush
    cutters, heat each pin and pull it out with tweezers, and clear the holes with wick.
-2. **Board side.** Cut four jumper wires with **female** Dupont ends, ideally four colours, long
-   enough to reach from J101 / J201 to the encoder opening with some slack. Push the bare ends into **J101 / J201 from the back** and solder them on the front,
-   the joints trimmed and kept low: the plate foam sits 1.5 mm above them.
-3. **Module side.** Cut four wires with **male** Dupont ends, the same colours, long enough to
-   reach from the module in the top frame, through the encoder opening, to the board-side plug,
-   with the frame laid beside the half. Solder
-   them into the module's holes at its pin edge, from its back (the side without the glass), the
-   joints trimmed to 1 mm or less.
-4. **Route.** The module's wires run under the plate's web to the encoder cut-out, then down beside
-   the encoder body on the side away from the thumb keys. Cut a notch in the plate foam's web where
-   they cross it.
-5. **Glue and mark.** Glue each set of four Dupont housings side by side into one plug with a thin
-   smear of superglue, colours in the same order on both. The plugs are not keyed: mark GND on both
-   with the paint pen. Reversed, the plug puts VCC and GND on the data pins.
-6. With the half switched off, mate the plugs, then switch on: the boot animation and then the
-   status screen should appear. The firmware sets the screen up only at boot, so a module plugged in
-   while the half runs stays dark until a reset.
+2. Cut four lengths of thin stranded wire, ideally four colours, long enough to lay the top frame
+   beside the half with the module in it. Strip 2 mm at each end.
+3. Solder them into the module's holes from its back (the side without the glass), the joints
+   trimmed to 1 mm or less: the top frame has a 1.5 mm relief over them.
+4. Solder the other ends into **J101 / J201**, GND to GND, the joints trimmed and kept low.
+5. Switch the half on: the boot animation and then the status screen should appear. The firmware
+   sets the screen up only at boot, so check it after a reset. Until the case is closed the module
+   hangs on its lead; don't let it rest on the board while powered.
 
 The module is mounted in [Encoder and OLED in the top frame](#encoder-and-oled-in-the-top-frame). Its glass sits in a pocket **1.0 mm below the top
 surface**, under a 1.0 mm lip. The lip window is 23.7 × 12.9 mm, chamfered at 45° to 25.7 × 14.6 mm
@@ -668,8 +658,9 @@ at the top.
 > [!NOTE]
 > **What happened.** The board was designed for a right-angle header in J101 / J201 with a plug
 > under the module. In the closed case that plug left about 0.2 mm under the module, pressed into
-> the display's ribbon fold and cracked it: both OLEDs died soon after the case was closed. The headers
-> came out and the lead above replaced them.
+> the display's ribbon fold and cracked it: both OLEDs died soon after the case was closed. The
+> headers came out. A Dupont lead plugged together under the PCB was planned next, but the
+> replacement modules did not suit it, so they are soldered straight to the board.
 
 > [!WARNING]
 > A module with GND and VCC swapped is powered backwards. Check the printed order before soldering.
@@ -857,11 +848,10 @@ Details are in [the encoder mount](docs/encoder-mount.md).
    floating unit down on one side.
 3. With the unit on its edge beside the shell and the top frame beside the unit, feed the encoder's
    plug through the plate's encoder cut-out and the PCB's opening and plug it into **J102 / J202**
-   on the back. Feed the OLED module's plug the same way and mate it with the board-side plug,
-   GND to GND. The frame and the unit are now joined by the two leads.
+   on the back. The frame and the unit are now joined by the encoder lead and the OLED's wires.
 4. Lower the unit onto the strips: the controller end into its pocket behind the USB-C port, the
    power switch's knob into its slot in the top wall (open at the top; the top frame closes it),
-   the encoder lead and the OLED plugs folded into the encoder bay in the foam.
+   the encoder lead folded into its bay in the foam.
 5. Press the plate down near each tab: it should sink evenly on the strips and spring back, with
    nothing (a lead, a strip off its ledge) pressing on it or holding it.
 6. Put a second strip on top of each plate tab.
@@ -870,12 +860,12 @@ Details are in [the encoder mount](docs/encoder-mount.md).
 
 ## Top frame
 
-1. **Fit the frame.** Lower the top frame onto the half, the OLED's wires lying flat under the
-   plate's web, the encoder body dropping through the plate and PCB with both leads tucked below
-   the PCB, and the frame's tongue in the power switch's slot above the knob. Slide the switch both
+1. **Fit the frame.** Lower the top frame onto the half, the OLED's wires folded flat beside the
+   module, the encoder body dropping through the plate and PCB with its lead tucked below the PCB,
+   and the frame's tongue in the power switch's slot above the knob. Slide the switch both
    ways: the knob must move freely. Check through the window that the module has not shifted.
 2. Press the plate down near the encoder: it should move freely, the encoder touching neither plate
-   nor PCB and neither lead pulling on it.
+   nor PCB and no lead pulling on it.
 3. **Screw it shut.** Holding the parts together, turn the half over onto a folded cloth with the
    encoder shaft off its edge, so the half does not rest on the shaft. Drive the 8 M2 × 16 screws up
    through the floor's counterbores evenly, a little at a time: snug, not tight. The closed half
@@ -951,9 +941,9 @@ halves do not pair, flash `settings_reset-nice_nano.uf2` to both, then the norma
   round; socket joints; continuity from the socket to the controller pin.
 - **Several keys register at once.** A diode missing or reversed, or a row shorted to a column.
 - **One row types on its own, or a whole row fires from one key.** On this build the left half's
-  number row (row 0) did both: one press typed `=123=123…`, and phantom presses switched Bluetooth
-  profiles. Pushing the controller fully home in its sockets cleared it for a while. Suspect a
-  partly seated controller pin, or a leak through flux between the socket tails on the front, where
+  number row (row 0) did both, until it was fixed: one press typed `=123=123…`, and phantom presses
+  switched Bluetooth profiles. Suspect a partly seated controller pin, or a leak through flux
+  between the socket tails on the front, where
   ROW0 (U101 pad 7) runs beside the OLED's SCL (pad 6). Clean the tails with isopropyl alcohol and
   measure ROW0 against its neighbours on the 200 kΩ range with the OLED unplugged: a beep test
   cannot see a leak of tens of kΩ.
@@ -993,15 +983,15 @@ above. The full story is in the [build log note](notes/18%20-%20build%20log.md).
 | 25 Nov | The charge-boost bridge took both chargers to about 100 °C | Bridges removed; 100 mA charging |
 | 25 Nov | Testing keys with tweezers across controller pins left Super held | Unplugged; test at the socket pads instead |
 | 25–26 Nov | The LED boost never switched, on either half, after all three spares | Boost left out; battery rail wired to the LED rail |
-| 26 Nov | The left LED buffer passed no data | Buffer lifted; its input wired to its output |
+| 26 Nov | The left LED buffer passed no data | Both buffers bypassed: input wired to output |
 | 26 Nov | The test build lit only red: a saved lighting state overrode it | Test build sets its own effect |
 | 26 Nov | Female jumpers would not grip the encoders' flat pins | Leads soldered to the encoders |
 | 26 Nov | Pairing the computer with the right half broke the split link | `settings_reset` on both; pair only the left |
 | 26 Nov | The right half's lighting lagged the left by about 200 ms | Faster split link updates in firmware |
-| 26–29 Nov | Left number row ghosting | Controller reseated; see [Troubleshooting](#troubleshooting) |
-| 6 Dec | No polycarbonate plate; the plate went to a print shop with no test strip possible | Two pairs printed in PETG, 13.9 and 14.0 mm cut-outs |
+| 26 Nov | Left number row ghosting: one press typed `=123=123…` | Fixed; see [Troubleshooting](#troubleshooting) |
+| 6 Dec | No 1.5 mm polycarbonate sheet could be found for the plate | Plates 3D-printed in PETG: two pairs, 13.9 and 14.0 mm cut-outs |
 | 6 Dec | The foam cut files had wavy edges and slivers too thin to laser | Cut files redrawn |
-| 10 Dec | Both OLEDs died: the header plug pressed into the display's ribbon | Headers out; a Dupont lead mated under the PCB |
+| 10 Dec | Both OLEDs died: the header plug pressed into the display's ribbon | Headers out; the replacement OLEDs did not suit a plugged lead and are soldered straight to the board |
 | 10 Dec | The rewired right knob turned the wrong way | A and B swapped in the right half's overlay |
 | 12 Dec | Pairing hung on the computer's Bluetooth adapter | Adapter powered off and on |
 

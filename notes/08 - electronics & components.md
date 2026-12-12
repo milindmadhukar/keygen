@@ -24,9 +24,9 @@ Both halves use the same quantities; references are shown left / right.
 | 10 µF, 1206 | 2 | C103, C105 / C203, C205 | Battery rail, last LED |
 | 100 nF, 0805 | 1 | C102 / C202 | LED data |
 | 1 µH, 1210; 732 kΩ + 2 × 100 kΩ, 1206 | 1 + 3 | L101, R102–104 / L201, R202–204 | Boost parts, idle |
-| SN74LV1T125 | 1 | U103 / U203 | LED data buffer; removed on the left |
+| SN74LV1T125 | — | U103 / U203 | LED data buffer: bypassed by a wire, the left one lifted off |
 | TPS61023 boost | — | U102 / U202 | Removed |
-| Bypass wires | 1–2 | C103.1–C101.1, U103.2–U103.4 / C203.1–C201.1 | Battery rail to LED rail; left data past the buffer |
+| Bypass wires | 2 | C103.1–C101.1, U103.2–U103.4 / C203.1–C201.1, U203.2–U203.4 | Battery rail to LED rail; data past the buffer |
 | 330 Ω, 0805 | 1 | R105 / R205 | First LED DIN |
 | Optional 100 nF, 0805 | 33 footprints | C111–143 / C211–243 | Leave empty |
 | KP 357090P + JST-PH S2B-PH-K-S | 1 each | BT101 / BT201 | Back connector |
@@ -34,7 +34,7 @@ Both halves use the same quantities; references are shown left / right.
 | AO3401A + 1 MΩ, 1206 | 1 each | Q101, R101 / Q201, R201 | Battery switch |
 | 6 mm reset button | 1 | SW191 / SW291 | Back through-hole |
 | EC11 + 17 mm knob | 1 each | ENC101, J102 / ENC201, J202 | Top frame; 1×5 header |
-| SSD1306 I2C OLED, 0.96 in. | 1 | J101 / J201 | Top frame; four-wire Dupont lead |
+| SSD1306 I2C OLED, 0.96 in. | 1 | J101 / J201 | Top frame; wired straight to the board |
 
 Each half's 34 diodes serve 33 switches and the encoder push switch (D107 / D207 at row 0, column 6). See the [assembly BOM](https://github.com/milindmadhukar/keygen/blob/main/fab/BOM.md) for every reference and solder note.
 
@@ -49,7 +49,7 @@ Each half's 34 diodes serve 33 switches and the encoder push switch (D107 / D207
 ## Per-key RGB
 
 - **LEDs:** 33 reverse-mounted SK6812MINI-E per half shine through PCB cut-outs under the switches. Data starts at P0.06 via ZMK's SPI WS2812 driver at 4 MHz, through a 330 Ω series resistor at the first LED.
-- **Rail:** the LEDs (VDD 3.7–5.5 V) run on the battery rail, VBAT, 3.0–4.2 V, or the charger's output on USB, through a wire from C103 to C101. The TPS61023 boosts are removed and the left half's buffer is bridged ([[18 - build log]]). The rail is live whenever the half is on, and dark LEDs draw about 1 mA each, about 33 mA per half.
+- **Rail:** the LEDs (VDD 3.7–5.5 V) run on the battery rail, VBAT, 3.0–4.2 V, or the charger's output on USB, through a wire from C103 to C101. The TPS61023 boosts are removed and both buffers are bypassed ([[18 - build log]]). The rail is live whenever the half is on, and dark LEDs draw about 1 mA each, about 33 mA per half.
 - **Current:** 12 mA per colour, about 36 mA per LED; 33 at full white draw about 1.2 A. Firmware caps PWM at 40 %.
 - **Battery lighting:** off by default until enabled from the System layer; capped at half the brightness scale, halved below 20 % charge and off below 10 %.
 - **Decoupling:** 10 µF at the last LED; one unpopulated 0805 100 nF footprint at every LED. Check each LED's corner mark and test the chain a column at a time: a failed joint interrupts downstream LEDs.
@@ -58,7 +58,7 @@ Each half's 34 diodes serve 33 switches and the encoder push switch (D107 / D207
 
 - **Module:** 0.96 in., 128×64 SSD1306 I2C at 0x3C, approximately 27.5 × 28 mm, with its own regulator and pull-ups. The controller's internal pull-ups are also enabled.
 - **Header:** GND, VCC, SCL, SDA, in that order. Verify the delivered module's labels before soldering; some swap GND and VCC. SDA = P0.17 (pad 5), SCL = P0.20 (pad 6). Controller VCC (pad 16) supplies switched 3.3 V; firmware holds P0.13 high.
-- **Mount:** four corner pegs in the top frame, melted or glued over; glass in a pocket under a 1 mm lip, 1 mm below the top surface. Four wires with male Dupont ends on the module and four with female ends in J101 / J201 meet in a pair of glued 4-pin plugs under the PCB, in the case foam's encoder bay, the module's wires passing under the plate web and through the encoder opening. The OLED stays on the top frame, not the floating plate. See [[12 - final design#OLED]].
+- **Mount:** four corner pegs in the top frame, melted or glued over; glass in a pocket under a 1 mm lip, 1 mm below the top surface. Four wires from the module are soldered straight into J101 / J201, with no plug. The OLED stays on the top frame, not the floating plate. See [[12 - final design#OLED]].
 
 ## Battery and switches
 

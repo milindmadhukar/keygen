@@ -82,8 +82,8 @@ is in the [shopping checklist](https://github.com/milindmadhukar/keygen/blob/mai
 - **The buffer that passed nothing.** With the rail live, the left half's LED data buffer still sent
   no data to the first LED. It was lifted too, and a wire across its footprint (pad 2 to pad 4)
   takes the data straight from the controller; at battery voltage the controller's 3.3 V data is
-  high enough for the LEDs. Minutes later, every LED on the left half lit, and the right half
-  followed within the hour.
+  high enough for the LEDs. Minutes later, every LED on the left half lit; the right half got the
+  same two wires and followed within the hour.
 - **The cost of the bypass.** The controller can no longer cut the LED supply, so 33 dark LEDs draw
   about 33 mA per half whenever it is on, and the slide switch turns a half off only on battery. A
   half is switched off when not in use, or used on USB.
@@ -91,10 +91,10 @@ is in the [shopping checklist](https://github.com/milindmadhukar/keygen/blob/mai
   pins at once and lost a key release. Lesson: test at the socket pads.
 - **The ghosting number row.** On the left half, holding one key of the number row reported the
   rest of the row, then one press typed `=123=123…`, switched Bluetooth profiles and wiped a
-  pairing. Pulling a switch did not help; pushing the controller fully home in its sockets cleared
-  it, for a while. Suspects: a partly seated socket pin, or a leak through flux between the socket
-  tails where ROW0 runs beside the OLED's clock line. The Bluetooth profile keys now need a hold, so
-  a phantom press cannot switch hosts.
+  pairing. Pulling a switch did not help; reseating the controller cleared it only for a while.
+  The suspects were a partly seated socket pin, or a leak through flux between the socket tails
+  where ROW0 runs beside the OLED's clock line. It is fixed now. Along the way the Bluetooth
+  profile keys were changed to need a hold, so a phantom press cannot switch hosts.
 
 ### Firmware and pairing
 
@@ -114,9 +114,9 @@ is in the [shopping checklist](https://github.com/milindmadhukar/keygen/blob/mai
 
 ### The case
 
-- **No polycarbonate plate.** The plates were planned in 1.5 mm polycarbonate, cut by a router.
-  They were printed in black PETG instead, at a local shop, with no printer at hand for a test
-  strip, so two pairs were printed with 13.9 mm and 14.0 mm switch cut-outs, to keep the pair that
+- **No polycarbonate plate.** The plates were planned in 1.5 mm polycarbonate, cut by a router,
+  but no 1.5 mm sheet could be found. They were 3D-printed in black PETG instead, at a local shop,
+  with no printer at hand for a test strip, so two pairs were printed with 13.9 mm and 14.0 mm switch cut-outs, to keep the pair that
   holds the switches best.
 - **Foam files not fit for a laser.** The first cut files had wavy outlines and slivers too thin to
   cut; they were redrawn before the foam went to the laser.
@@ -125,9 +125,9 @@ is in the [shopping checklist](https://github.com/milindmadhukar/keygen/blob/mai
 - **Both OLEDs dead.** The board was drawn for a right-angle header under each OLED, with a jumper
   plug on it. In the closed case the plug had about 0.2 mm under the module, pressed into the
   display's ribbon fold and cracked it: both screens died soon after the case was closed. The
-  headers came out. Now four wires with female Dupont ends come out of the back of the board, four
-  with male ends come off the module, under the plate and down through the encoder opening, and the
-  two glued plugs mate under the PCB in the case foam's encoder bay.
+  headers came out. The next plan was a Dupont lead plugged together under the PCB, but the
+  replacement modules did not suit it, so they are soldered straight to the board with four wires
+  each.
 
 ## Lessons
 
