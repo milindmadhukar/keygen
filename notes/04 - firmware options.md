@@ -23,7 +23,7 @@ Keygen runs **ZMK** with a Keygen module for the per-key lighting and the OLED s
 - **Split:** the left half is the Bluetooth central, the right half the peripheral. One build per half. See [[06 - split architecture]].
 - **Host:** USB-C on the left half, or Bluetooth with up to 5 paired hosts. USB is the output while plugged in.
 - **Power:** idle after 30 s, deep sleep after an hour without USB power.
-- **LED supply:** ZMK's external power control drives P0.08, the MOSFET switch ahead of the 5 V boost. The module turns it off whenever the lighting is off.
+- **LED supply:** ZMK's external power control drives P0.08, the LED boost's enable, and the module turns it off whenever the lighting is off. On the built boards the LEDs run from the battery rail, so the lighting is turned off by sending them black.
 - **Encoders:** both are defined in the shared `.dtsi`; the right one runs on the peripheral. The left knob scrolls through ZMK's mouse emulation (`CONFIG_ZMK_POINTING`); the right sends volume, page and brightness keys. Mapping: [[12 - final design#Knobs]].
 - **Displays:** Keygen's own screens on each half's SSD1306 OLED (`firmware/module/src/display.c`): a 5 s boot animation, then the status. They blank when the keyboard goes idle. A gpio-hog holds P0.13 high so the OLED keeps its 3.3 V supply.
 - **ZMK Studio:** live keymap changes over USB on the left half, no reflash needed.

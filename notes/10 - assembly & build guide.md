@@ -1,6 +1,6 @@
 ---
 created: 2026-03-09
-updated: 2026-12-03T18:00
+updated: 2026-12-12T20:00
 name: 10 - assembly & build guide
 ---
 
@@ -11,7 +11,7 @@ costly mistakes. Every numbered step, measurement and part reference is in the f
 [build guide](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md).
 
 ![Which side each part goes on, left half from the front and from the back](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-overview.png)
-*Everything except the switches and the OLED header goes on the back of the PCB.*
+*Everything except the switches goes on the back of the PCB.*
 
 > [!info] The full guide
 > Step by step, with every part reference and a troubleshooting table:
@@ -24,8 +24,7 @@ costly mistakes. Every numbered step, measurement and part reference is in the f
 
 - **Bare boards, hand-soldered.** One PCB per half from JLCPCB. Left half references are 1xx,
   right half 2xx (Q101 on the left is Q201 on the right).
-- **Back-side parts.** The switches and the OLED header are on the front; everything else is on
-  the back.
+- **Back-side parts.** The switches are on the front; everything else is on the back.
 - **Socketed controller.** The nRF52840 SuperMini plugs into machined pin sockets, chip and USB-C
   facing away from the PCB.
 - **Gasket mount.** The plate and PCB float on Poron strips between the bottom shell and the top
@@ -79,13 +78,13 @@ Guides: [GOLEM tools](https://golem.hu/guide/tools/),
 
 Per half, in this order. The right half is the same with 2xx references.
 
-1. **Inspect.** LED cut-outs milled cleanly; no short between B+, the LED rail, the boost's SW node
-   and GND.
+1. **Inspect.** LED cut-outs milled cleanly; no short between B+, the LED rail and GND.
 2. **Battery switch.** AO3401A Q101 and its 1 MΩ R101.
-3. **LED supply.** AO3401A Q102 with R102, AO3400A Q103 with R103 and R104, C103, the TPS613222A
-   boost U102 with L101, C101 and C104.
-4. **LED data.** SN74LV1T125 buffer U103 with C102 and the 330 Ω R105 by the first LED; C105 by
-   the last LED. The 100 nF footprints beside each LED stay empty.
+3. **LED supply.** C101, C103 and C104, and a wire from C103 pad 1 (B+) to C101 pad 1 (LED_VDD):
+   the LEDs run from the battery rail. The TPS61023 boost U102 stays off the board.
+4. **LED data.** C102 and the 330 Ω R105 by the first LED, and a wire across the buffer's footprint
+   U103 from pad 2 to pad 4; C105 by the last LED. The 100 nF footprints beside each LED stay
+   empty.
 5. **Through-hole parts.** JST-PH BT101, reset button SW191 (GENERATE), slide switch SW190 at the
    top edge.
 6. **Controller.** U101 on its sockets (see [[#Bring-up checks]] before soldering).
@@ -103,13 +102,13 @@ joint. Practise on a spare board first: the PCB order brings five per half.
 
 <p>
 <img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-mosfet.png" alt="MOSFET close-up" width="24%">
-<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-boost.png" alt="LED boost close-up" width="24%">
+<img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-socket.png" alt="Hotswap socket close-up" width="24%">
 <img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-led.png" alt="LED close-up" width="24%">
 <img src="https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-diode.png" alt="Diode close-up" width="24%">
 </p>
 
-*Part close-ups from the back: the MOSFET, the boost (pin 1 at the mark), the reverse-mount LED
-(cut corner on pad 1, GND) and the diode (band over the bar).*
+*Part close-ups from the back: the MOSFET, a hotswap socket, the reverse-mount LED (cut corner on
+pad 1, GND) and the diode (band over the bar).*
 
 ### Assembly maps
 
@@ -137,22 +136,20 @@ H101–H105 and H201–H205.*
 | Bootloader | `INFO_UF2.TXT` on its drive | nice!nano-compatible |
 | Battery polarity | Red wire against the PCB's + pad | Red on + |
 | Power switch | Battery in, slide the switch | Half turns on and off |
-| LED rail | LED test build, C101 to GND | 4.85–5.15 V |
+| LED rail | Battery in, C101 to GND | The battery voltage |
 | Charge current | Meter in series with the battery, on USB | About 100 mA |
 | Diodes | Diode mode, red on pad 2 | 0.5–0.7 V; OL reversed |
-| Lighting | Normal build, lighting on and off | About 4.95 V; near 0 V |
-| Deep sleep | 60 s idle timeout, meter in series | Tens to low hundreds of µA |
+| Lighting | Normal build, SYS + `A` | Lighting on and off |
+| Deep sleep | 60 s idle timeout | OLED dark, a key press wakes it |
 
 - **Charging.** The SuperMini charges at its stock ~100 mA with its BOOST (BI-PROG) link left
   open: about forty hours for an empty 4000 mAh cell, an hour or two for a day's use. Leave the
   slide switch on while charging.
-- **LED supply.** P0.08 (LED_EN) drives the AO3400A, which switches the AO3401A, which feeds the
-  TPS613222A fixed 5 V boost. The rail is off whenever the lighting is. With no battery fitted,
-  keys, OLED and Bluetooth run from USB but the lighting has no supply.
-- **LED rail faults.** Near 0 V: the switch (Q102, Q103, R104). About the battery voltage less half
-  a volt: the boost (U102, L101).
-- **LED chain.** Data runs from P0.06 through the buffer to LED101, then LED to LED in number order,
-  so one bad joint darkens every LED after it.
+- **LED supply.** The LED rail is the battery rail, live whenever the half is on: the 33 dark
+  LEDs draw about 33 mA, so a half is switched off when not in use. With no battery fitted,
+  everything runs from USB, the LEDs included.
+- **LED chain.** Data runs from P0.06 to LED101, then LED to LED in number order, so one bad joint
+  darkens every LED after it.
 
 > [!warning] Hazards
 > - **Reversed battery** kills the controller. JST-PH packs come wired both ways: check every pack.
@@ -164,17 +161,18 @@ H101–H105 and H201–H205.*
 > - **OLED with GND and VCC swapped** is powered backwards. The label must read GND, VCC, SCL, SDA.
 > - **No soldering after the switch pads** go on: a hot iron melts the Poron rings.
 > - **LiPo pouch:** never press, fold or puncture it.
-> - **Look-alikes:** the AO3400A and AO3401A look the same, and ceramic capacitors are unmarked.
->   Keep each in its labelled bag.
+> - **Look-alikes:** ceramic capacitors are unmarked. Keep each value in its labelled bag.
+> - **Hotswap sockets:** Kailh's Choc socket looks like the MX one. Push a switch into one loose
+>   socket before soldering any.
 
 ## Case assembly
 
 The order after the board is soldered and tested. The section drawings and dimensions are in the
 full guide.
 
-1. **OLED header and lead.** A 1×4 right-angle header in J101, the last soldering on the board. A
-   45 mm lead of four jumper wires, their plugs glued into one 4-pin plug, soldered into the
-   module. Check the boot animation and status screen.
+1. **OLED lead.** Four female-ended Dupont wires soldered into J101 from the back, four
+   male-ended ones on the module, each set glued into a 4-pin plug and GND marked: the last
+   soldering on the board. Check the boot animation and status screen.
 2. **Standoffs.** At each of the five mounting holes: a 0.5 mm shim and an M2 × 3 mm standoff on
    the front, an M2 × 5 button head up from the back, snug.
 3. **Switch pads.** A 0.5 mm Poron ring round each switch on the PCB's front, notches towards the
@@ -188,12 +186,13 @@ full guide.
    marked face in.
 7. **Battery and case foam.** The pouch taped into its bay, lead end towards BT101; the 5 mm EVA
    case foam round it.
-8. **Encoder.** Into the top frame's boss, washer and M7 nut from above, tightened only until it
-   stops moving.
-9. **Plate-and-PCB unit.** Poron strips (12 × 4 × 3 mm) on the 8 ledges; battery and encoder leads
-   plugged in; the unit lowered in, controller end into its pocket; a second strip on each tab.
-10. **Top frame.** The OLED module melted or glued onto its four pegs and plugged in; the frame on;
-    8 M2 × 16 screws up through the floor, evenly and snug.
+8. **Encoder and OLED.** The encoder into the top frame's boss, washer and M7 nut from above,
+   tightened only until it stops moving; the OLED module melted or glued onto its four pegs.
+9. **Plate-and-PCB unit.** Poron strips (12 × 4 × 3 mm) on the 8 ledges; the battery lead plugged
+   in; the encoder lead and the OLED's plug fed down through the encoder opening and plugged in under
+   the PCB; the unit lowered in, controller end into its pocket; a second strip on each tab.
+10. **Top frame.** The frame on, the OLED wires flat under the plate's web; 8 M2 × 16 screws up
+    through the floor, evenly and snug.
 11. **Finish.** Keycaps (26 × 1u and 7 × 1.25u per half), knobs, an 8 mm bumper in each of the four
     floor recesses, then pair and test every key, both encoders, both OLEDs, the LEDs and the split
     link on battery.
@@ -244,9 +243,14 @@ halves do not pair, flash `settings_reset` to both, then the normal firmware. Ke
 
 Symptoms and fixes: [troubleshooting](https://github.com/milindmadhukar/keygen/blob/main/INSTRUCTIONS.md#troubleshooting).
 
+## What went wrong
+
+The mistakes and bodges of the build, and what each one taught, are in [[18 - build log]].
+
 ## Related notes
 
 - [[12 - final design]]: the design
+- [[18 - build log]]: how the build went
 - [[13 - bill of materials]]: parts to buy
 - [[14 - case & plate requirements]]: battery placement and case openings
 - [[15 - datasheet audit]]: orientation and polarity checks

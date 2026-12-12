@@ -1,11 +1,11 @@
 ---
 created: 2026-03-09
-updated: 2026-12-03T18:00
+updated: 2026-12-12T20:00
 name: 01 - overview
 ---
 # Overview
 
-Keygen is a one-off, flat, wireless split keyboard on the Redox layout, built across the whole stack: the PCB in KiCad, the ZMK firmware and a 3D-printed case. This note lists what it has and where the build stands; the full specification is [[12 - final design]].
+Keygen is a one-off, flat, wireless split keyboard on the Redox layout, built across the whole stack: the PCB in KiCad, the ZMK firmware and a 3D-printed case. This note lists what it has; the full specification is [[12 - final design]], and the story of the build is [[18 - build log]].
 
 ![Keygen, both halves lit under smoke translucent caps](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-hero.jpg)
 *Both halves in their black PETG case, each with its knob and OLED on the inner edge (Blender render).*
@@ -34,21 +34,19 @@ Details: [[02 - layout design]].
 
 - **Creamy and quiet:** light tactile switches and foam layers in the case. See [[07 - switch & keycap selection]].
 
-## Status
+## Built
 
-As of 2026-12-03.
+Keygen is finished and in daily use since 10 December 2026: both halves soldered, flashed, cased
+and typing, with every key, both knobs, both OLEDs and the per-key lighting working.
 
-| Item | State |
+| Stage | Done |
 |---|---|
-| Layout, schematic, keymap | Done |
-| PCB | Done, DRC clean |
-| Datasheet audit | Done ([[15 - datasheet audit]]) |
-| Manufacturing files | Done |
-| Rev 1 boards | Ordered 2026-11-14, built |
-| Firmware | Running on rev 1 |
-| Rev 2 PCB | Designed, not ordered |
-| Switch plate and case | Designed ([[09 - case design]]), fit-checked |
-| Case print | Not printed yet |
+| Layout, schematic and PCB | October–November 2026; DRC clean, [[15 - datasheet audit]] |
+| PCBs ordered (JLCPCB) | 14 November 2026, arrived 20 November |
+| Boards soldered and running ZMK | 25–28 November 2026 |
+| Case and plates printed, foam laser-cut | 7–8 December 2026 |
+| Closed up and in daily use | 10 December 2026 |
 
-- **Rev 1:** both halves are assembled on the bench. Keys, knobs, OLED screens and per-key lighting work, running Keygen's own OLED screens and lighting in ZMK.
-- **Rev 2:** a switched 5 V LED supply, and the reset button moved clear of the battery connector.
+As built, the LEDs run straight from each half's battery rail: the board's 5 V boost was removed
+after it would not start, and the OLEDs connect through a Dupont lead under the PCB. Both stories,
+and the rest of what went wrong, are in [[18 - build log]].

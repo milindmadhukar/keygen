@@ -21,7 +21,7 @@ firmware/
     ├── keygen-layouts.dtsi         matrix transform and physical layout, from tools/gen_zmk_layout.py
     ├── keygen_left.overlay         left encoder
     ├── keygen_right.overlay        column offset, right encoder
-    ├── boards/nice_nano_nrf52840_zmk.overlay   LED chain on P0.06 and its boost's enable on P0.08,
+    ├── boards/nice_nano_nrf52840_zmk.overlay   LED chain on P0.06, the LED boost's enable on P0.08,
     │                                           OLED on I2C (P0.17/P0.20), P0.13 held on for its power
     └── Kconfig.*, keygen.zmk.yml
 module/                             a ZMK module, loaded through ../zephyr/module.yml
@@ -229,7 +229,7 @@ with lighting on battery forbidden, the field's name alternates with OFF ON BATT
 | Encoders | EC11 on each half, A on P0.10, B on P0.09 (NFC pins as GPIO), the right half's A and B swapped in [`keygen_right.overlay`](boards/shields/keygen/keygen_right.overlay) to match its wiring; each press at row 0 / column 6 |
 | OLED | 128 × 64 SSD1306; I2C at 0x3C |
 | Mouse | Scroll only, for the left knob (ZMK pointing) |
-| LEDs | 33 SK6812MINI-E per half; P0.06 data, P0.08 boost enable |
+| LEDs | 33 SK6812MINI-E per half on the battery rail; P0.06 data; P0.08 the LED boost's enable, which the built boards bypass |
 | Host | USB-C on the left half or Bluetooth, 5 profiles, one host connected at a time ([`profiles.c`](module/src/profiles.c)); USB is used while plugged in |
 | Split | Bluetooth, left half central |
 | Battery | Both halves report charge level to the host |
@@ -237,7 +237,7 @@ with lighting on battery forbidden, the field's name alternates with OFF ON BATT
 | ZMK Studio | Live remapping over USB on the left half |
 
 - **OLED:** 0.96-inch module mounted upside down with a 180°-rotated image; SDA P0.17, SCL P0.20. The boot and status screens blank when idle. P0.13 holds the nice!nano's 3.3 V supply on.
-- **LED policy:** [`light.c`](module/src/light.c) updates at 30 fps, capped at 40 % PWM. Fresh builds start on Cycle/Spectrum at half brightness. Lighting stops on idle. On USB it follows its setting; on battery SYS + `Z` must allow it. Battery lighting is capped at half the brightness scale (20 % PWM), halves below 20 % charge and stops below 10 %, with 5 % hysteresis. Each half follows its own cell and USB state; when lighting stops, the boost switches off. Measure rail voltage and current during bring-up ([logic audit](../docs/logic-audit.md)).
+- **LED policy:** [`light.c`](module/src/light.c) updates at 30 fps, capped at 40 % PWM. Fresh builds start on Cycle/Spectrum at half brightness. Lighting stops on idle. On USB it follows its setting; on battery SYS + `Z` must allow it. Battery lighting is capped at half the brightness scale (20 % PWM), halves below 20 % charge and stops below 10 %, with 5 % hysteresis. Each half follows its own cell and USB state; when lighting stops, the LEDs are sent black and P0.08 goes low. On the built boards the LEDs run straight from the battery rail, so the dark LEDs still draw about 33 mA.
 - **Battery reporting:** ZMK reads VDDH, so the host reports full charge while USB powers the controller.
 - **Sleep:** After 30 s without key activity on either half, the LEDs and OLEDs switch off but Bluetooth stays connected. A key on the left keeps the right awake. Each half deep-sleeps after an hour of idle, except on its own USB power. A key or knob press reboots it to wake; knob rotation does not.
 

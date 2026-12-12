@@ -28,7 +28,7 @@ Each half runs on an **nRF52840 SuperMini**, socketed on the underside of the PC
 - **Power path:** on USB the module runs from USB through a diode, and a P-MOSFET takes the battery off its supply. The LED supply runs from the cell rail (B+), so bright white lighting can draw more than the charger supplies. With no battery fitted, the keys, OLED and Bluetooth run from USB and the LEDs have no supply.
 - **Battery level:** reads full while plugged in, since ZMK measures the module's supply (VDDH).
 - **Switched VCC:** an on-board MOSFET on P0.13 switches the 3.3 V VCC output (pad 16). On Keygen it powers only the OLED, and the firmware holds P0.13 high with a gpio-hog.
-- **LED supply:** P0.08 drives a MOSFET switch feeding a TPS613222A fixed 5 V boost. See [[08 - electronics & components#Per-key RGB]].
+- **LED supply:** P0.08 is wired to the LED boost's enable. On the built boards the boost is removed and the LEDs run from the battery rail, so P0.08 has nothing to switch. See [[08 - electronics & components#Per-key RGB]].
 
 > [!warning] Leave BOOST open
 > Bridging the BOOST link puts 10 kΩ ∥ 2 kΩ on the TP4054's PROG pin, sets about 600 mA and runs the charger near 100 °C. Before soldering, confirm the link is open and check B+ (pad 13), GND and VCC (pad 16) with a multimeter.
@@ -42,14 +42,14 @@ The nRF52840 has 21 usable GPIO, 18 of them on the Pro Micro edge pads. Keygen u
 | Matrix, 5 rows × 7 columns | Rows and columns | 12 |
 | Encoder A / B | P0.10 / P0.09 | 2 |
 | LED data | P0.06 | 1 |
-| LED supply switch | P0.08 | 1 |
+| LED boost enable (unused as built) | P0.08 | 1 |
 | OLED SDA / SCL | P0.17 / P0.20 | 2 |
 | **Total** | | **18** |
 
 - **LED data** is on P0.06, a full-speed pin.
 - **OLED I2C** is on P0.17 (pad 5) and P0.20 (pad 6), both full-speed pins.
 - **Encoder** A is on P0.10 (pad 23) and B on P0.09 (pad 24), the NFC pins, set up as GPIO with `nfct-pins-as-gpios`.
-- **LED supply:** P0.08 high turns on the MOSFET switch feeding the 5 V boost.
+- **LED supply:** P0.08 high enables the LED boost's footprint; the built boards run the LEDs from the battery rail instead.
 - Pin restrictions are checked against the nRF52840 datasheet in [[15 - datasheet audit]]. Full pad-by-pad map: [[12 - final design#Controller pin map]].
 
 ## Related notes

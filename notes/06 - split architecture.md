@@ -43,7 +43,7 @@ Keygen is **two separate halves**, each with its own nRF52840 controller and LiP
 - **Charging:** from that half's own USB-C through the controller's charger, at its stock ~100 mA with the BOOST link left open. An empty 4000 mAh cell takes about forty hours with the lighting off; a day's use takes an hour or two.
 - **One cable for both:** a 1-to-2 USB-C cable supplies both halves from one USB source.
 - **On USB:** the controller runs from USB, while the LED supply still draws from the cell rail.
-- **No battery fitted:** the keys, OLED and Bluetooth run from USB; the LEDs have no supply.
+- **No battery fitted:** everything runs from USB, the LEDs included.
 - **Drain:** the right half (peripheral) uses less than the left (central).
 
 ### Lighting and the battery
@@ -52,8 +52,7 @@ The per-key LEDs are the biggest load.
 
 - **On USB:** the lighting runs as set.
 - **On battery:** off unless allowed from the System layer (a saved setting, off by default). When allowed: capped at half the brightness scale, halved below 20 % charge, off below 10 %.
-- **LED supply:** P0.08 switches off the MOSFET switch ahead of the 5 V boost whenever the lighting is off, so the dark LEDs draw nothing.
-- **Bring-up check:** measure the LED rail on battery as described in the [logic audit](https://github.com/milindmadhukar/keygen/blob/main/docs/logic-audit.md).
+- **LED supply:** the LEDs run from the battery rail, so they stay powered while the half is on: the 33 dark LEDs draw about 33 mA. Switch a half off when it is not in use.
 
 The ZMK [power profiler](https://zmk.dev/power-profiler) estimates battery life for a given setup.
 

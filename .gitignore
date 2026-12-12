@@ -23,6 +23,8 @@ tools/regen.local.lock
 assets/*.png
 assets/*.jpg
 assets/*.mp4
+# Photographs of the build: the "photos" release (python3 tools/publish.py photos).
+assets/photos/
 case/**/*.step
 case/**/*.stl
 case/**/*.dxf

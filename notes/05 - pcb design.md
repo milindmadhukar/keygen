@@ -25,7 +25,7 @@ The Keygen board: one KiCad 10 project with both halves as two separate outlines
 | Mounting | 5 M2 holes per half |
 
 - **Outline:** the bottom edge runs flat along the bottom row, then along the thumb keys at 30°.
-- **Design rules:** 0.25 mm signal tracks; battery and LED supply tracks 0.4–0.6 mm (mostly 0.6 mm); 0.2 mm clearance; 0.15 mm minimum track; 0.2 mm copper to edge. The smallest SMD pitch is 0.95 mm (SOT-23, SOT-23-5).
+- **Design rules:** 0.25 mm signal tracks; battery and LED supply tracks 0.4–0.6 mm (mostly 0.6 mm); 0.2 mm clearance (0.15 mm at the LED boost's 0.5 mm-pitch pins); 0.15 mm minimum track; 0.2 mm copper to edge.
 - **Ground:** a fill on both layers, on thermal spokes to every pad, kept out from under each controller's antenna end by keep-out areas that survive every re-pour.
 
 ## Key matrix
@@ -51,28 +51,25 @@ Reference: [GOLEM Keyboard Matrix Guide](https://golem.hu/guide/keyboard-matrix/
 ### Per-key RGB
 
 - **LEDs:** SK6812MINI-E, reverse-mount on the back, shining up through a milled window (about 3.5 × 3.2 mm) under each switch: 33 windows per half. The LED pads sit about 0.25 mm from the windows.
-- **Data:** one chain per half. P0.06 drives an **SN74LV1T125** buffer (U103/U203, SOT-23-5) on the LED rail beside the first LED, then a 330 Ω resistor (R105/R205, 0805) into the first DIN. The buffer reads 3.3 V as high (2.03 V threshold at 5 V) and drives the chain at 5 V.
+- **Data:** one chain per half. P0.06 feeds a 330 Ω resistor (R105/R205, 0805) into the first DIN. The board has an **SN74LV1T125** buffer footprint (U103/U203, SOT-23-5) between them, to drive the chain at a 5 V rail; on the built boards it is bridged with a wire (pad 2 to pad 4), as the rail runs at battery voltage.
 - **Decoupling:** 10 µF (C105/C205) beside the last LED; an optional 0805 100 nF footprint beside every LED (C111–C143, C211–C243), left empty.
-- **Current:** 12 mA per colour, 36 mA per LED at full white, about 1.2 A for 33 LEDs. Firmware caps brightness at 40 % PWM: about 508 mA at 5 V for full white.
+- **Current:** 12 mA per colour, 36 mA per LED at full white, about 1.2 A for 33 LEDs. Firmware caps brightness at 40 % PWM.
 
 ### LED supply
 
-The LED rail (LED_VDD) is 5.0 V (4.85–5.15 V) from a **TI TPS613222A** fixed-output boost (U102/U202, SOT-23-5), fed from B+ through a MOSFET switch: TI's true-shutdown circuit (TPS61322 datasheet, section 8.3, figure 8-22).
+The board is drawn with a **TI TPS61023** boost (U102/U202, SOT-563) making a 4.95 V LED rail (LED_VDD) from B+, its enable on P0.08 (LED_EN) and held low by a 100 kΩ resistor; shut down, it disconnects its output.
 
 | Ref (left / right) | Part | Connection |
 |---|---|---|
-| Q102 / Q202 | AO3401A P-MOSFET | Source B+, drain BOOST_IN, gate LED_GATE |
-| R102 / R202 | 1 MΩ | Holds LED_GATE at B+ (off) |
-| Q103 / Q203 | AO3400A N-MOSFET | Gate LED_EN (P0.08), drain LED_DRV |
+| U102 / U202 | TPS61023, SOT-563 | VIN on B+, EN on LED_EN, VOUT on LED_VDD |
+| L101 / L201 | 1 µH, 1210 | B+ to LED_SW |
+| R102, R104 / R202, R204 | 732 kΩ / 100 kΩ | Feedback divider, 4.95 V |
 | R103 / R203 | 100 kΩ | Holds LED_EN low at boot and sleep |
-| R104 / R204 | 100 kΩ | LED_DRV to LED_GATE |
-| L101 / L201 | 1 µH, 1210 | BOOST_IN to LED_SW |
-| C103 / C203 | 10 µF | Boost input |
-| C101, C104 / C201, C204 | 2 × 22 µF | Boost output |
+| C103 / C203 | 10 µF | Boost input, on B+ |
+| C101, C104 / C201, C204 | 2 × 22 µF | Boost output, on LED_VDD |
 
-- **Switching:** with P0.08 high, the gate sits at B+ × 100k/1.1M, about 3.4 V of drive at 3.7 V, and the turn-on is slowed. With the switch off the boost has no supply and the rail sits at 0 V, so the dark LEDs (about 1 mA each) draw nothing.
-- **Capacity:** the TPS613222A's peak current limit is 1.10–2.50 A (1.8 A typical). From a 3.5 V cell it delivers about 0.36 A at the minimum limit and 0.8 A at the typical; above its limit the rail sags rather than shutting down.
-- **Placement:** on the back below the reset button, beside the battery connector toward the board edge, parts 1 mm or more apart for an iron. The inductor and capacitors are the datasheet's 500 mA parts.
+- **Placement:** on the back between the battery connector and the board edge (on the right half turned half a turn and higher), laid out as the datasheet's example.
+- **As built:** the boost is not fitted. A wire from C103 pad 1 (B+) to C101 pad 1 (LED_VDD) runs the LEDs straight from the battery rail, 3.0–4.2 V, or the charger's output on USB, inside the SK6812MINI-E's 3.7–5.5 V for most of the charge. P0.08 no longer cuts the rail, so the dark LEDs draw about 33 mA per half whenever the half is on. See [[18 - build log]].
 
 ### Rotary encoders
 
@@ -92,7 +89,7 @@ The LED rail (LED_VDD) is 5.0 V (4.85–5.15 V) from a **TI TPS613222A** fixed-o
 
 - **Battery connector:** JST-PH 2-pin, side entry (BT101/BT201), on the back; a "+" marks the + pad.
 - **Battery switch:** an SK12D07VG5 right-angle slide switch (through-hole, top edge) drives the gate of an **AO3401A P-MOSFET** (Q101/Q201; source on the battery, drain on B+). A 1 MΩ resistor (R101/R201) holds the gate at the source when off. Pin 3 is unconnected: the switch makes before it breaks.
-- **Reset:** a 6 mm through-hole button (SW191/SW291) on the back, labelled GENERATE, above the battery connector and clear of the plug's path. Double-tap enters the bootloader; the case floor has a pinhole under it.
+- **Reset:** a 6 mm through-hole button (SW191/SW291) on the back beside the battery connector, labelled GENERATE. Double-tap enters the bootloader; the case floor has a pinhole under it.
 
 ## Routing
 

@@ -8,9 +8,8 @@ Update `README.md` in the same change whenever something fundamental changes. Th
 - the specifications: keys, layout, controller, connectivity, power, lighting
 - the build: steps or scripts added to or removed from the PCB pipeline, new requirements
 - documentation, manufacturing files or firmware being added, moved or removed
-- the project status checklist, when a milestone is reached
 
-Keep its style: professional, no emojis, and link to the relevant document or file rather than
+The README describes the finished rev 1 keyboard: no status checklist and no plans. Keep its style: professional, no emojis, and link to the relevant document or file rather than
 repeating it. Keep it short: the specifications, a few pictures and links. Detail goes in the notes
 (below), and the step-by-step build in `INSTRUCTIONS.md`, which changes with the build too. Describe
 only what the board has, as plain facts: no reasons for a choice, and no parts or features that

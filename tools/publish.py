@@ -9,6 +9,7 @@ media       the pictures in the README and the notes: assets/*.png, *.jpg, *.mp4
 build       PCB and plate Gerbers, case and plate STLs and STEPs, foam cut files, the plate print
             PDFs, the schematic PDF and the printed reference
 datasheets  the part datasheets that docs/datasheets/README.md cites
+photos      photographs of the built keyboard, from assets/photos/ (they cannot be regenerated)
 
     python3 tools/publish.py [RELEASE ...]      upload what changed (media and build if none named;
                                                 the pre-push hook runs this when main is pushed)
@@ -17,7 +18,7 @@ datasheets  the part datasheets that docs/datasheets/README.md cites
                                                 (build's files come from tools/regen.py)
 
 An asset is uploaded when its SHA-256 differs from the release's copy and deleted when nothing
-produces it any more (datasheets are only ever added). Each release's notes name the commit its
+produces it any more (datasheets and photos are only ever added). Each release's notes name the commit its
 files were built from. Needs the GitHub CLI, logged in.
 """
 import argparse, hashlib, json, subprocess, sys, urllib.request
@@ -45,6 +46,10 @@ RELEASES = {
         about="The manufacturers' datasheets that docs/datasheets/README.md cites, page by page. They "
               "belong to their manufacturers; the README there gives each one's source.",
         globs=["docs/datasheets/*.pdf", "docs/datasheets/*.png"], prune=False),
+    "photos": dict(
+        title="Photos",
+        about="Photographs of the built keyboard, shown in the README and the notes.",
+        globs=["assets/photos/*.jpg", "assets/photos/*.png", "assets/photos/*.mp4"], prune=False),
 }
 DEFAULT = ("media", "build")
 

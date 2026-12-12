@@ -166,7 +166,9 @@ Generated binaries (renders, Gerber zips, case, plate, foam, schematic PDF and 3
 - [`build`](https://github.com/milindmadhukar/keygen/releases/tag/build): everything to order, print or cut, and the schematic PDF.
 
 The part datasheets are a third release, [`datasheets`](https://github.com/milindmadhukar/keygen/releases/tag/datasheets).
-`python3 tools/publish.py --fetch` downloads `media` and `datasheets`; `tools/regen.py` produces `build` assets. A fresh clone runs all steps on its first regeneration.
+Photographs of the built keyboard are a fourth, `photos`: put them in `assets/photos/` (ignored by git) and run
+`python3 tools/publish.py photos`. Like the datasheets, photos are only ever added, never deleted by a push.
+`python3 tools/publish.py --fetch` downloads `media` and `datasheets` (`--fetch photos` the photos); `tools/regen.py` produces `build` assets. A fresh clone runs all steps on its first regeneration.
 
 | File | What it is | Made by |
 |---|---|---|

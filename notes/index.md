@@ -1,12 +1,12 @@
 ---
 created: 2026-03-09T19:08
-updated: 2026-12-03T18:00
+updated: 2026-12-12T20:00
 title: Keygen Custom Keyboard
 name: Keygen Custom Keyboard
 ---
 # Keygen Custom Keyboard
 
-**Keygen** is a wireless split ergonomic keyboard built from scratch: 66 QWERTY keys on the Redox layout, a knob and an OLED screen on each half, and per-key RGB under smoke translucent caps. Each half has an nRF52840 controller running ZMK, a LiPo battery and a two-layer PCB designed in KiCad 10, in a gasket-mounted 3D-printed PETG case. It reaches the computer over Bluetooth or USB-C. Current status: [[01 - overview#Status]]. Repository: [milindmadhukar/keygen](https://github.com/milindmadhukar/keygen).
+**Keygen** is a wireless split ergonomic keyboard built from scratch: 66 QWERTY keys on the Redox layout, a knob and an OLED screen on each half, and per-key RGB under smoke translucent caps. Each half has an nRF52840 controller running ZMK, a LiPo battery and a two-layer PCB designed in KiCad 10, in a gasket-mounted 3D-printed PETG case. It reaches the computer over Bluetooth or USB-C. Built and in daily use since December 2026; the story is in [[18 - build log]]. Repository: [milindmadhukar/keygen](https://github.com/milindmadhukar/keygen).
 
 <video src="https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-turntable.mp4" poster="https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-turntable-poster.jpg" controls preload="none" playsinline width="100%"></video>
 *Both halves on a turntable, lit through the switches and caps (Blender render).*
@@ -32,6 +32,7 @@ name: Keygen Custom Keyboard
 | [[15 - datasheet audit]] | The PCB checked against each datasheet |
 | [[16 - hardware reference]] | Electronics, PCB rules, plate, case, foam, artwork |
 | [[17 - building from source]] | Scripts that generate the design and outputs |
+| [[18 - build log]] | How the build went: timeline, cost, mistakes and lessons |
 
 ## Video notes
 

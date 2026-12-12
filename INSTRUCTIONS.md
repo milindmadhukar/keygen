@@ -2,7 +2,9 @@
 
 How to build Keygen from nothing: the parts, the order to get them in, then soldering, flashing and
 closing the case. Every part is hand-soldered. Read the parts list and [The plan](#the-plan) first:
-the plate and the case are made to fit parts you buy, so the order matters.
+the plate and the case are made to fit parts you buy, so the order matters. This is how the one
+Keygen was built, by a first-time solderer; the notes marked **What happened** and the
+[Build log](#build-log) at the end record what went wrong and how it was fixed.
 
 ![Keygen, both halves](https://github.com/milindmadhukar/keygen/releases/download/media/render-studio-hero.jpg)
 
@@ -21,15 +23,11 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 | SK6812MINI-E LED | 66 | Reverse-mount, one per key; buy spares |
 | 1N4148W diode, SOD-123 | 68 | One per key and per encoder switch |
 | Kailh hotswap socket (CPG151101S11) | 66 | |
-| AO3401A P-MOSFET, SOT-23 | 4 | Battery switch and LED switch |
-| AO3400A N-MOSFET, SOT-23 | 2 | LED switch driver |
-| 1 MΩ resistor, 1206 | 4 | Gate resistors of both switches |
-| 100 kΩ resistor, 1206 | 4 | LED switch gate and enable |
-| TPS613222A boost converter, SOT-23-5 | 2 | LED boost, fixed 5 V |
-| 1 µH inductor, 1210 (TDK TMS322512ALM-1R0MTAA) | 2 | Boost inductor |
-| 22 µF capacitor, 16 V X7R, 1206 | 4 | Boost output |
-| 10 µF capacitor, 1206 | 4 | Boost input and last LED |
-| SN74LV1T125 buffer, SOT-23-5 | 2 | LED data buffer |
+| AO3401A P-MOSFET, SOT-23 | 2 | Battery switch |
+| 1 MΩ resistor, 1206 | 2 | Battery switch gate |
+| 22 µF capacitor, 16 V X7R, 1206 | 4 | LED rail |
+| 10 µF capacitor, 1206 | 4 | Battery rail and last LED |
+| Thin insulated wire (wire-wrap or 30 AWG) | 100 mm | The LED supply and data bypass ([LED supply](#led-supply-and-data-buffer)) |
 | 330 Ω resistor, 0805 | 2 | Beside the first LED |
 | 100 nF capacitor, 0805 | 2 | At the buffers; the LED footprints stay empty |
 | SK12D07VG5 right-angle slide switch | 2 | Power switch |
@@ -37,9 +35,9 @@ Counts are for the whole keyboard (two halves). Stores, links, prices and spares
 | JST-PH side-entry connector (S2B-PH-K-S) | 2 | Battery connector |
 | EC11 encoder with switch, 20 mm D shaft | 2 | |
 | M7 × 0.75 nut and washer | 2 | Encoder to top frame; from a WH148 potentiometer |
-| 1×5 right-angle male header, 2.54 mm | 2 | Encoder header, cut from the OLED's strip |
-| 1×4 right-angle male header, 2.54 mm | 2 | OLED header (J101 / J201), cut from a 1×40 strip |
-| Female–female jumper wire, 2.54 mm | 18 | Five per encoder, four per OLED |
+| 1×5 right-angle male header, 2.54 mm | 2 | Encoder header, cut from a 1×40 strip |
+| Female–female jumper wire, 2.54 mm | 10 | Five per encoder lead |
+| Male–female jumper wire, 2.54 mm | 8 | Four per OLED lead, each cut in two: female ends to the board, male ends to the OLED |
 | 0.96 in. I2C OLED, pins GND VCC SCL SDA | 2 | Not a module with GND and VCC swapped |
 | LiPo KP 357090P (3.5 × 70 × 90 mm) | 2 | With protection board, bare leads |
 | 1S 3.7 V protection board, 3 A | 2 | Only for a cell without its own |
@@ -123,7 +121,7 @@ plate and top frame.*
 
 ### What goes where
 
-Everything sits on the back of the PCB except the switches and the OLED header. The encoder and
+Everything sits on the back of the PCB except the switches and the OLED lead's joints. The encoder and
 the OLED module are held in the top frame and plug into the PCB. The right half is the left half
 mirrored.
 
@@ -177,7 +175,7 @@ neither, so the boards can be built and tested while the plate and case are made
 | OLED modules arrived | [Check one](#switch-plates), then have the plates cut and cut the plate foam |
 | Sockets, pins and OLED modules arrived | [Measure them](#case), then print the case and cut the case foam |
 | PCBs and electronics arrived | Solder and test both boards: [Inspect the board](#inspect-the-board) to [Encoder and matrix test](#encoder-and-matrix-test) |
-| Boards tested; OLEDs, standoffs, switch pads arrived | [OLED header and lead](#oled-header-and-lead), [Standoffs](#standoffs), [Switch pads](#switch-pads) |
+| Boards tested; OLEDs, standoffs, switch pads arrived | [OLED lead](#oled-lead), [Standoffs](#standoffs), [Switch pads](#switch-pads) |
 | Plates and plate foam ready | [Plate foam and plate](#plate-foam-and-plate), [Switches](#switches) |
 | Case and case foam ready | [Heat-set inserts](#heat-set-inserts) to [Feet and tenting](#feet-and-tenting) |
 
@@ -256,7 +254,8 @@ foam files.
 Then print the plates in black PETG, 1.5 mm, solid, flat as they lie: two pairs, one with 13.9 mm
 switch cut-outs (one hole through a tab) and one with 14.0 mm (two holes), with the files and
 settings in [`PLATE.md`](case/plate/PLATE.md#printing-the-plates). Keep the pair a switch clicks into
-without force and stays in.
+without force and stays in. Printing two pairs costs less than a reprint when there is no printer
+at hand for a test strip.
 
 ### Foam
 
@@ -330,7 +329,7 @@ PETG, 0.2 mm layers, 20 % infill, top face down as the STLs lie, no supports.
 
 - Tell the front from the back and the left half from the right ([Words used here](#words-used-here)).
 - Check the 33 LED cut-outs are milled cleanly and nothing is bridged.
-- With the multimeter, check for no short between B+, the LED rail, the boost's SW node and GND.
+- With the multimeter, check for no short between B+ (VBAT), the LED rail (LED_VDD) and GND.
 
 > [!WARNING]
 > Keep the battery unplugged whenever you solder. Clean off flux with isopropyl alcohol as you go.
@@ -343,19 +342,21 @@ Their real sizes, smallest pin spacing first:
 
 | Part | Package | Body (mm) | Legs | Per half |
 | :--- | :--- | :--- | :--- | ---: |
-| TPS613222A boost, SN74LV1T125 buffer | SOT-23-5 | 2.9 × 1.6 | 5, 0.95 mm pitch | 2 |
-| AO3401A, AO3400A MOSFETs | SOT-23 | 2.9 × 1.3 | 3: two on one side, one opposite | 3 |
+| AO3401A MOSFET | SOT-23 | 2.9 × 1.3 | 3: two on one side, one opposite | 1 |
 | 330 Ω resistor, 100 nF capacitor | 0805 | 2.0 × 1.25 | 2 ends | 2 |
 | 1N4148W diode | SOD-123 | 2.7 × 1.6 | 2, pads 2.4 mm apart | 34 |
-| Resistors and capacitors | 1206 | 3.2 × 1.6 | 2 ends | 8 |
-| Inductor | 1210 | 3.2 × 2.5 | 2 ends | 1 |
+| Resistor and capacitors | 1206 | 3.2 × 1.6 | 2 ends | 5 |
+
+The board also has footprints for a TPS61023 boost (SOT-563, 1.6 mm square, six legs 0.5 mm
+apart), its inductor and resistors, and an SN74LV1T125 buffer (SOT-23-5). This build leaves them
+out; see [LED supply and data buffer](#led-supply-and-data-buffer).
 
 ### Practise first
 
 The PCB order brings five boards per half and the build uses one of each. On a spare board, solder
-five or six diodes, an 0805 resistor, a SOT-23 and a SOT-23-5. The shopping list has spares (12
-diodes, 6 P-MOSFETs, 3 N-MOSFETs, 3 buffers, 3 boosts, 23 of the 330 Ω resistors). Move to the real
-board once the practice joints look right under the magnifier.
+five or six diodes, an 0805 resistor and a SOT-23. The shopping list has spares (12 diodes,
+8 MOSFETs, 23 of the 330 Ω resistors). Move to the real board once the practice joints look right
+under the magnifier.
 
 ### How to solder each one
 
@@ -388,36 +389,52 @@ The through-hole power switch beside them goes on with the battery connector.
 
 ---
 
-## LED switch, boost and data buffer
+## LED supply and data buffer
 
-The LED supply: P0.08 turns on a MOSFET switch that feeds the TPS613222A fixed 5 V boost. It sits
-on the back below the reset button, between the battery connector and the board edge. From the top
-of the group down:
+As designed, a TPS61023 boost (**U102 / U202**, SOT-563) makes a 5 V LED rail from the battery,
+enabled from P0.08, and an SN74LV1T125 buffer (**U103 / U203**) drives the LED data at that rail. On
+this build neither worked, and the keyboard runs with two wires instead: the LEDs straight off the
+battery rail, and the data straight from the controller. Build it that way from the start.
 
-- AO3401A P-MOSFET **Q102 / Q202** (the switch) and 1 MΩ resistor **R102 / R202** beside it.
-- 10 µF capacitor **C103 / C203** and 100 kΩ resistor **R104 / R204**.
-- AO3400A N-MOSFET **Q103 / Q203** (the driver) and 100 kΩ resistor **R103 / R203** next to it.
-  It looks the same as the AO3401A: keep the two in their labelled bags.
-- 1 µH inductor **L101 / L201**, upright by the board edge.
-- TPS613222A boost **U102 / U202**, below the inductor: three legs on one side, two on the other,
-  pin 1 (SW) at the footprint's mark.
-- 22 µF capacitors **C101, C104 / C201, C204**, beside and below the boost.
+**Fit these**, on the back:
 
-The data buffer and the LED capacitors:
-
-- SN74LV1T125 buffer **U103 / U203**, its 100 nF capacitor **C102 / C202** and 330 Ω resistor
-  **R105 / R205**, beside the first LED (LED101 / LED201). Three legs on one side, two on the
-  other, pin 1 at the mark.
+- 22 µF capacitors **C101, C104 / C201, C204** and 10 µF capacitor **C103 / C203**, in the group
+  between the battery connector and the board edge (on the right half the group is turned half a
+  turn and sits higher).
+- 100 nF capacitor **C102 / C202** and 330 Ω resistor **R105 / R205**, beside the first LED
+  (LED101 / LED201).
 - 10 µF capacitor **C105 / C205**, beside the last LED.
-- The footprints beside each LED (**C111–C143 / C211–C243**) stay empty. Fit 100 nF in a few only
-  if the chain glitches on full white.
 
-Solder the MOSFETs like the battery switch: lone leg first. For each SOT-23-5, tack one corner leg,
-check all five sit on their pads, then solder the rest and check the three-leg side for bridges.
+**Leave out** the boost **U102 / U202**, its inductor **L101 / L201**, the resistors
+**R102–R104 / R202–R204** and the buffer **U103 / U203**. The footprints beside each LED
+(**C111–C143 / C211–C243**) stay empty too.
+
+**Then fit the two bypass wires**, each a short length of thin insulated wire, laid flat and
+soldered to the pads:
+
+1. **Supply:** from **C103 / C203 pad 1** (VBAT, the battery after the power switch) to
+   **C101 / C201 pad 1** (LED_VDD). The LED rail is now the battery, 3.0–4.2 V, or the charger's
+   output on USB.
+2. **Data:** across the buffer's footprint, from **U103 / U203 pad 2** (LED_DIN, from P0.06) to
+   **pad 4** (LED_DY, on to R105 / R205 and the first LED).
 
 ![LED boost close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-boost.png)
 
 ![LED data buffer close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-buffer.png)
+
+With the bypass, P0.08 no longer switches the LED supply: the LEDs are powered whenever the half is,
+and 33 dark LEDs draw about 33 mA from the battery. The firmware still turns the lighting off on
+battery and when idle, but that standing draw empties a full 4000 mAh cell in about five days.
+Switch the half off when it is not in use, or use it on USB.
+
+> [!NOTE]
+> **What happened.** The boost was soldered on both halves, three spares went in the attempts, and
+> none switched: with 3.3 V on its enable and 3.95 V at its input, its output read 0.19 V. Reflowing
+> did not help, and whether the cause was a ground joint under the 0.5 mm-pitch chip or heat damage
+> was never settled. The boosts came off and the supply wire went in on both halves. The left
+> buffer then passed no data even with the rail live, so it was lifted off and its pads 2 and 4
+> wired together. After that every LED on both halves lit. The data straight from the controller works because the rail is now at battery
+> voltage, not 5 V, so the controller's 3.3 V data clears the LEDs' 0.7 × VDD input threshold.
 
 > [!WARNING]
 > Ceramic capacitors carry no marking. Keep each value in its labelled bag and take it out only as
@@ -467,6 +484,13 @@ Keep the pins' plastic carrier on, between the socket and the controller.
 > [!WARNING]
 > Seated chip-side down, the pinout is mirrored and the battery lands on a GPIO.
 
+> [!NOTE]
+> **What happened.** An early draft of this guide said to bridge the charge-boost pads for faster
+> charging. Bridged, they measured about 1.65 kΩ on PROG, which sets about 600 mA, and both
+> chargers ran near 100 °C within a day. The bridges came off; both halves charge at the stock
+> 100 mA. A full controller seat matters too: the left half's row 0 ghosting cleared, for a while,
+> when its controller was pushed fully home in its sockets ([Troubleshooting](#troubleshooting)).
+
 ---
 
 ## Bring-up
@@ -479,12 +503,9 @@ Keep the pins' plastic carrier on, between the socket and the controller.
 4. Plug the battery in and check that the slide switch turns the half on and off. Leave the switch
    on while charging. Switched off, the battery MOSFET's body diode still conducts, so check the
    polarity even then.
-5. **LED supply, before any LED goes on.** Flash the LED test build (`keygen_left-led-test` or
-   `keygen_right-led-test`), plug in the battery and USB, and measure the LED rail at C101 / C201
-   against GND: **4.85–5.15 V**.
-   - Near 0 V: the switch is off. Check Q102 / Q202, Q103 / Q203 and R104 / R204.
-   - About half a volt below the battery: the boost is not switching. Check U102 / U202 and
-     L101 / L201.
+5. **LED supply, before any LED goes on.** With the battery plugged in and switched on, measure
+   the LED rail at C101 / C201 pad 1 against GND: it must read the battery voltage, 3.0–4.2 V
+   (about 4.2 V on USB). Near 0 V, check the supply bypass wire.
 6. **Charge current.** With the meter in series with the battery and USB plugged in, confirm about
    **100 mA**. An empty 4000 mAh cell takes about forty hours. With no battery fitted, the keys,
    OLED and Bluetooth run from USB, but the lighting has no supply.
@@ -512,10 +533,7 @@ lit side down through the cut-out so it shines out of the front.
    build on the controller, plug in the battery and USB: each new LED must light before you go on.
    Unplug the battery again before soldering.
 4. With all 33 on, flash the normal build. SYS + `A` toggles the lighting; on battery it stays off
-   until SYS + `Z` allows it. Check the LED rail reads about 4.95 V with the lighting on and near
-   0 V with it off, on USB and on battery.
-5. If a half resets on a low cell the first time the lighting turns on (the boost charging its
-   capacitors), charge the cell.
+   until SYS + `Z` allows it.
 
 > [!NOTE]
 > Data passes from LED to LED in number order, LED101 first, so one bad joint darkens every LED
@@ -562,6 +580,13 @@ Tack one pad while holding the socket flat, solder the other pad fully, then fin
 plenty of solder: both joints should be concave, as the socket takes the force of every switch
 insertion.
 
+Before soldering any, push one switch into one loose socket: its two metal pins must grip. Kailh
+makes a near-identical socket for Choc switches (PG1350), which does not take MX pins.
+
+> [!NOTE]
+> **What happened.** The bag on hand was labelled CPG151101S11 (MX) but held 70 Choc sockets. A
+> fresh pack of 80 Kailh MX sockets came from Meckeys, and all 66 were soldered on 26 November.
+
 ---
 
 ## Encoder and matrix test
@@ -591,54 +616,60 @@ A 1×5 right-angle header in **J102 / J202** on the **back**, beside the encoder
    (ZMK Studio on the left half, or a key tester such as
    [keyboard-test.space](https://keyboard-test.space)).
 5. Turn and press the encoder. Left: scroll, and play/pause (double tap: middle click). Right: volume and mute.
+   If one turns the wrong way, A and B are swapped: swap the wires, or swap `a-gpios` and
+   `b-gpios` in that half's overlay (the right half's lead was rewired on this build, and its
+   overlay swapped to match).
 6. Unplug the lead.
 
-The OLED header, standoffs and switch pads come next; none needs the plate.
+The OLED lead, standoffs and switch pads come next; none needs the plate.
 
 ---
 
-## OLED header and lead
+## OLED lead
 
 **When:** once the board passes the tests above and the OLED modules have arrived. This is the
 last soldering on the board: do it before the switch pads, which a hot iron melts.
 
-![OLED header close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-oled.png)
+![OLED connection close-up](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-part-oled.png)
 
-1. Check the pin order printed on the module is GND, VCC, SCL, SDA, the same as the footprint.
-2. Solder a **1×4 right-angle male header** into **J101 / J201** from the front, pins flat and
-   pointing **away from the thumb keys**, under where the module will be. Solder it on the back and
-   trim the pins flush there: the battery lead runs under them.
-3. Under the plug's path the front has six socket tails (**U101 pads 7–12 / U201 pads 19–24**) and
-   **BT101 / BT201 pad 2**. Trim them flush and keep those joints low, then try a plug on the
-   header: it must lie flat. If it still rides up, leave out the header and plug and solder the
-   four wires straight into J101 / J201, with enough slack to lay the top frame beside the half.
-4. If the module came with a header soldered on, remove it: clip the plastic bar off with flush
+The OLED connects to **J101 / J201** by a four-wire lead in two halves that plug together **under
+the PCB**, in the case foam's encoder bay. Nothing stands on the front of the board under the
+module.
+
+1. Check the pin order printed on the module is GND, VCC, SCL, SDA, the same as the footprint. If
+   the module came with a header soldered on, remove it: clip the plastic bar off with flush
    cutters, heat each pin and pull it out with tweezers, and clear the holes with wick.
-5. Make the lead:
-   1. Line up the plug ends of four female–female jumper wires (ideally four colours) in GND, VCC,
-      SCL, SDA order and glue the housings together with a thin smear of superglue on their sides,
-      keeping it off the openings.
-   2. Cut the wires **45 mm** from the plug and strip 2 mm.
-   3. Push them into the module's holes **from its back** (the side without the glass) and solder
-      them on the glass side. Hold the plug over the header the way it will go on and match GND to
-      GND.
-   4. Trim the joints to 1 mm or less; the top frame has a 1.5 mm relief over them.
-   5. Lay the wires flat along the module's back, between its parts, towards its far edge, and
-      hold them with a strip of Kapton.
-   6. The plug fits either way round: mark pin 1 (GND) on it and beside the header with a paint pen.
-6. With the half switched off, push the plug onto the header, then switch on: the boot animation
-   and then the status screen should appear. Until the case is closed the module hangs on its lead;
-   don't let it rest on the board while powered. Unplug it before the next steps.
+2. **Board side.** Cut four jumper wires with **female** Dupont ends, ideally four colours, long
+   enough to reach from J101 / J201 to the encoder opening with some slack. Push the bare ends into **J101 / J201 from the back** and solder them on the front,
+   the joints trimmed and kept low: the plate foam sits 1.5 mm above them.
+3. **Module side.** Cut four wires with **male** Dupont ends, the same colours, long enough to
+   reach from the module in the top frame, through the encoder opening, to the board-side plug,
+   with the frame laid beside the half. Solder
+   them into the module's holes at its pin edge, from its back (the side without the glass), the
+   joints trimmed to 1 mm or less.
+4. **Route.** The module's wires run under the plate's web to the encoder cut-out, then down beside
+   the encoder body on the side away from the thumb keys. Cut a notch in the plate foam's web where
+   they cross it.
+5. **Glue and mark.** Glue each set of four Dupont housings side by side into one plug with a thin
+   smear of superglue, colours in the same order on both. The plugs are not keyed: mark GND on both
+   with the paint pen. Reversed, the plug puts VCC and GND on the data pins.
+6. With the half switched off, mate the plugs, then switch on: the boot animation and then the
+   status screen should appear. The firmware sets the screen up only at boot, so a module plugged in
+   while the half runs stays dark until a reset.
 
-The module is mounted in [Top frame](#top-frame). Its glass sits in a pocket **1.0 mm below the top
+The module is mounted in [Encoder and OLED in the top frame](#encoder-and-oled-in-the-top-frame). Its glass sits in a pocket **1.0 mm below the top
 surface**, under a 1.0 mm lip. The lip window is 23.7 × 12.9 mm, chamfered at 45° to 25.7 × 14.6 mm
-at the top. The header and plug lie flat under the module, 2.8 mm tall. To take the top frame off
-later, lift it at the OLED end, pull the plug off the header, then lift the plate-and-PCB unit out
-with the frame to reach J102 / J202 on its back.
+at the top.
 
-![OLED module, glass, lit area, top-frame pegs and pocket, and the plug under it](assets/assembly-oled.svg)
+![OLED module, glass, lit area, top-frame pegs and pocket](assets/assembly-oled.svg)
 
 ![Section through the OLED, foam, switch plate and case gaskets](assets/assembly-stack.svg)
+
+> [!NOTE]
+> **What happened.** The board was designed for a right-angle header in J101 / J201 with a plug
+> under the module. In the closed case that plug left about 0.2 mm under the module, pressed into
+> the display's ribbon fold and cracked it: both OLEDs died soon after the case was closed. The headers
+> came out and the lead above replaced them.
 
 > [!WARNING]
 > A module with GND and VCC swapped is powered backwards. Check the printed order before soldering.
@@ -647,7 +678,7 @@ with the frame to reach J102 / J202 on its back.
 
 ## Standoffs
 
-**When:** after [OLED header and lead](#oled-header-and-lead), all soldering done and tested;
+**When:** after [OLED lead](#oled-lead), all soldering done and tested;
 before the switch pads and the plate.
 
 **Per half:** five 0.5 mm shims, five M2 × 3 mm female-female standoffs, five M2 × 5 button-head
@@ -730,15 +761,14 @@ The 3.5 mm gap then holds **0.5 mm Poron on the PCB, 1.0 mm air, 2.0 mm EVA on t
 
 ### Deep-sleep check
 
-Do this while the battery lead can still reach a multimeter.
-
 1. Build the firmware with `CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=60000` in
    [`firmware/keygen.conf`](firmware/keygen.conf).
-2. With the OLED plugged in, USB disconnected and the meter in series with the battery, leave the
-   half alone for a minute.
-3. The LED rail should be near zero and the battery current in the tens to low hundreds of µA, with
-   the encoder at rest in a few positions. A key press wakes the half; turning the encoder does not.
-4. Flash the normal firmware afterwards.
+2. With USB disconnected, leave the half alone for a minute: the OLED goes dark and the lighting
+   stays off. A key press wakes the half; turning the encoder does not.
+3. Flash the normal firmware afterwards.
+
+With the LED supply bypass the dark LEDs draw about 33 mA, so a meter in series with the battery
+reads that, not the controller's own sleep current.
 
 ---
 
@@ -794,7 +824,7 @@ the solder joints.
 
 ---
 
-## Encoder in the top frame
+## Encoder and OLED in the top frame
 
 The encoder is fixed to the top frame; the plate and PCB have openings that clear it as they float.
 Details are in [the encoder mount](docs/encoder-mount.md).
@@ -809,6 +839,14 @@ Details are in [the encoder mount](docs/encoder-mount.md).
 3. Turn the frame over. Add the washer and the M7 nut from above and tighten until the encoder
    cannot move in the boss, no further: the nut can crush printed PETG.
 4. Press the bare shaft hard: the frame should not flex, and the switch should click.
+5. **Mount the OLED.** Peel the film off the glass. With the frame face down, lower the module
+   glass-down onto the **four pegs** round its pocket, one through each corner hole: the glass
+   drops into the pocket under the lip and the board sits flat. Check from the front that the lit
+   area is centred in the window.
+6. **Fix it on the pegs:** melt each peg's tip with the iron (about 220 °C) for a second or two and
+   press it flat into a rivet head over the board, or put a small dab of hot glue on each tip. Keep
+   heat and glue off the glass and away from the flex cable round the far edge. The module must not
+   move when pressed from the front.
 
 ---
 
@@ -819,10 +857,11 @@ Details are in [the encoder mount](docs/encoder-mount.md).
    floating unit down on one side.
 3. With the unit on its edge beside the shell and the top frame beside the unit, feed the encoder's
    plug through the plate's encoder cut-out and the PCB's opening and plug it into **J102 / J202**
-   on the back. The frame and the unit are now joined by the lead.
+   on the back. Feed the OLED module's plug the same way and mate it with the board-side plug,
+   GND to GND. The frame and the unit are now joined by the two leads.
 4. Lower the unit onto the strips: the controller end into its pocket behind the USB-C port, the
    power switch's knob into its slot in the top wall (open at the top; the top frame closes it),
-   the encoder lead folded into its bay in the foam.
+   the encoder lead and the OLED plugs folded into the encoder bay in the foam.
 5. Press the plate down near each tab: it should sink evenly on the strips and spring back, with
    nothing (a lead, a strip off its ledge) pressing on it or holding it.
 6. Put a second strip on top of each plate tab.
@@ -831,22 +870,13 @@ Details are in [the encoder mount](docs/encoder-mount.md).
 
 ## Top frame
 
-1. **Mount the OLED.** Unplug its lead from the header and peel the film off the glass. Lay the top
-   frame face down and lower the module glass-down onto the **four pegs** round its pocket, one
-   through each corner hole: the glass drops into the pocket under the lip and the board sits flat.
-   Check from the front that the lit area is centred in the window.
-2. **Fix it on the pegs:** melt each peg's tip with the iron (about 220 °C) for a second or two and
-   press it flat into a rivet head over the board, or put a small dab of hot glue on each tip. Keep
-   heat and glue off the glass and away from the flex cable round the far edge. The module must not
-   move when pressed from the front.
-3. **Fit the frame.** Plug the lead back onto the header, pin 1 to pin 1. Fit the top frame with the
-   lead and plug flat under the module, the encoder body dropping through the plate and PCB with
-   its lead tucked below the PCB, and the frame's tongue in the power switch's slot above the knob.
-   Slide the switch both ways: the knob must move freely. Check through the window that the module
-   has not shifted.
-4. Press the plate down near the encoder: it should move freely, the encoder touching neither plate
-   nor PCB and its lead pulling on neither.
-5. **Screw it shut.** Holding the parts together, turn the half over onto a folded cloth with the
+1. **Fit the frame.** Lower the top frame onto the half, the OLED's wires lying flat under the
+   plate's web, the encoder body dropping through the plate and PCB with both leads tucked below
+   the PCB, and the frame's tongue in the power switch's slot above the knob. Slide the switch both
+   ways: the knob must move freely. Check through the window that the module has not shifted.
+2. Press the plate down near the encoder: it should move freely, the encoder touching neither plate
+   nor PCB and neither lead pulling on it.
+3. **Screw it shut.** Holding the parts together, turn the half over onto a folded cloth with the
    encoder shaft off its edge, so the half does not rest on the shaft. Drive the 8 M2 × 16 screws up
    through the floor's counterbores evenly, a little at a time: snug, not tight. The closed half
    should not rattle when shaken, and the plate should give a little when pressed in the middle. A
@@ -920,19 +950,64 @@ halves do not pair, flash `settings_reset-nice_nano.uf2` to both, then the norma
 - **One key does not work.** Switch fully seated, pins straight; diode present and the right way
   round; socket joints; continuity from the socket to the controller pin.
 - **Several keys register at once.** A diode missing or reversed, or a row shorted to a column.
+- **One row types on its own, or a whole row fires from one key.** On this build the left half's
+  number row (row 0) did both: one press typed `=123=123…`, and phantom presses switched Bluetooth
+  profiles. Pushing the controller fully home in its sockets cleared it for a while. Suspect a
+  partly seated controller pin, or a leak through flux between the socket tails on the front, where
+  ROW0 (U101 pad 7) runs beside the OLED's SCL (pad 6). Clean the tails with isopropyl alcohol and
+  measure ROW0 against its neighbours on the 200 kΩ range with the OLED unplugged: a beep test
+  cannot see a leak of tens of kΩ.
 - **LEDs dark from one point on.** Check the first dark LED and the one before it for a bad joint
-  or wrong orientation. Check data from P0.06 through the buffer (U103 / U203) and R105 / R205
-  reaches the first LED.
-- **LEDs all dark.** Measure the LED rail (about 5 V with the lighting on), not just the LEDs: SYS +
-  `A` toggles them, and on battery SYS + `Z` must allow them. With no rail, check the LED switch
-  (Q102 / Q202, driver Q103 / Q203, R102–R104 / R202–R204), the boost (U102 / U202, its inductor
-  and capacitors), P0.08 and B+.
+  or wrong orientation.
+- **LEDs all dark.** SYS + `A` toggles them, and on battery SYS + `Z` must allow them. Measure the
+  LED rail at C101 / C201 (the battery voltage), then check the data bypass across U103 / U203 and
+  R105 / R205 to the first LED.
 - **OLED blank.** Module pin order against the footprint (GND, VCC, SCL, SDA). 3.3 V on VCC,
   switched on through P0.13. SDA on P0.17, SCL on P0.20, address 0x3C. The screen blanks when
-  idle: press a key.
+  idle: press a key. A module plugged in while the half runs stays dark until a reset.
 - **Halves do not connect.** Both halves on and charged. Flash `settings_reset` to both, then the
-  normal firmware.
+  normal firmware. Pair the computer only with the left half: both halves advertise as Keygen, and
+  a computer paired with the right half takes it from the left. Then reset both.
+- **Pairing hangs on Linux.** If the computer sees Keygen but pairing stays "in progress", power
+  the adapter off and on (`bluetoothctl power off`, `power on`), close Blueman, and pair again.
 
 Common mistakes: a diode backwards, a battery plugged in reversed, the controller seated upside down,
 bent switch pins, cold (dull or grainy) joints, and overtightened screws, which crack the PCB or the
 screw bosses.
+
+## Build log
+
+What went wrong on this build, in order, and what fixed it. The fixes are already in the steps
+above. The full story is in the [build log note](notes/18%20-%20build%20log.md).
+
+| Date (2026) | What went wrong | Fix |
+| :--- | :--- | :--- |
+| 14 Nov | The 10 µF capacitor in the parts list was out of stock | Samwha CS3216X7R106K250NRI instead |
+| 16 Nov | The foam measured 5.2–5.5 mm and 1.55 mm, not 5 and 2 mm | Case redrawn for the measured foam |
+| 17 Nov | The SOT-563 boost, SOT-23-5 buffer and 0805 parts arrived far smaller than they looked on screen | Practice on a spare board; part sizes added to this guide |
+| 20 Nov | The PCBs came by UPS: ₹2,147 duty and fees on delivery, for a US$34 order | Other couriers for imports |
+| 21 Nov | Solder bridges round the LED boost's capacitors and inductor | Cleared with flux and wick; a bridge between two pads of one net left alone |
+| 21 Nov | The "MX" hotswap sockets were Choc sockets | 80 Kailh MX sockets from Meckeys |
+| 21 Nov | The reset button sits where fingers grip the battery plug to unplug it | Not fixed on this board: unplug with care |
+| 24 Nov | The controller sat 4.72 mm under the PCB, not the 4.9 mm modelled | Case USB-C port moved |
+| 25 Nov | The charge-boost bridge took both chargers to about 100 °C | Bridges removed; 100 mA charging |
+| 25 Nov | Testing keys with tweezers across controller pins left Super held | Unplugged; test at the socket pads instead |
+| 25–26 Nov | The LED boost never switched, on either half, after all three spares | Boost left out; battery rail wired to the LED rail |
+| 26 Nov | The left LED buffer passed no data | Buffer lifted; its input wired to its output |
+| 26 Nov | The test build lit only red: a saved lighting state overrode it | Test build sets its own effect |
+| 26 Nov | Female jumpers would not grip the encoders' flat pins | Leads soldered to the encoders |
+| 26 Nov | Pairing the computer with the right half broke the split link | `settings_reset` on both; pair only the left |
+| 26 Nov | The right half's lighting lagged the left by about 200 ms | Faster split link updates in firmware |
+| 26–29 Nov | Left number row ghosting | Controller reseated; see [Troubleshooting](#troubleshooting) |
+| 6 Dec | No polycarbonate plate; the plate went to a print shop with no test strip possible | Two pairs printed in PETG, 13.9 and 14.0 mm cut-outs |
+| 6 Dec | The foam cut files had wavy edges and slivers too thin to laser | Cut files redrawn |
+| 10 Dec | Both OLEDs died: the header plug pressed into the display's ribbon | Headers out; a Dupont lead mated under the PCB |
+| 10 Dec | The rewired right knob turned the wrong way | A and B swapped in the right half's overlay |
+| 12 Dec | Pairing hung on the computer's Bluetooth adapter | Adapter powered off and on |
+
+**Lessons.** Buy spares of anything fragile or tiny, and one more OLED than needed. Test-fit one of
+every mechanical part (a switch in a socket, a plug under a module) before soldering a set.
+Measure what arrives, before printing or cutting anything to fit it. Check a clone board's own
+schematic and measure its charge current rather than trust a listing. Leave out what an iron cannot
+fit: on rev 1 that meant the 0.5 mm-pitch boost.
+

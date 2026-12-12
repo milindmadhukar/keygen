@@ -8,7 +8,7 @@ updated: 2026-12-03T18:00
 ---
 # Datasheet audit
 
-The routed PCB is checked against component pinouts, physical pad positions and electrical limits. Run `python3 tools/check_datasheets.py` after PCB changes (`-v` lists passes); see the [operating review](https://github.com/milindmadhukar/keygen/blob/main/docs/logic-audit.md) for power and lighting limits.
+The routed PCB is checked against component pinouts, physical pad positions and electrical limits. Run `python3 tools/check_datasheets.py` after PCB changes (`-v` lists passes). The built boards' LED supply bypass is in [[18 - build log]].
 
 ![Power components and their positions on the backs of both halves](https://github.com/milindmadhukar/keygen/releases/download/media/assembly-power.png)
 *Power components on the backs of both halves.*
@@ -31,19 +31,17 @@ The routed PCB is checked against component pinouts, physical pad positions and 
 ## Component limits
 
 - **SK6812MINI-E:** datasheet pins 1 VDD, 2 DOUT, 3 GND, 4 DIN; KiCad symbol pins 1 VSS, 2 DIN, 3 VDD, 4 DOUT. The reverse-mount lens-side footprint is mirrored; the chamfer is GND. Check the fab placement preview. Supply range: 3.7–5.5 V; at 5.0 V, VIH is 3.47 V. Each colour draws 12 mA: 33 full-white LEDs draw about 1.2 A per half, and dark LEDs draw roughly 33 mA per half if powered. A 330 Ω resistor feeds the first DIN. Each LED has an unpopulated optional 100 nF footprint.
-- **TPS613222A:** SOT-23-5 pins 1 SW, 2 GND, 3 NC, 4 VOUT, 5 NC (p. 3); fixed 5.0 V (4.85–5.15 V). TI true shutdown (section 8.3, figure 8-22) cuts its input with AO3401A Q2, driven by AO3400A Q3 from P0.08. With Q2 off, LED_VDD is at 0 V. Peak switch current limit 1.10–2.50 A (typically 1.8 A): about 0.5 A output at the minimum from a 3.5 V cell, roughly 0.9 A typical, versus approximately 508 mA for 33 LEDs at the firmware's 40% full-white cap. Above the limit the rail sags. Inductor range: 0.7–13 µH effective (1 µH, 4.6 A fitted); output capacitance: 4.7–100 µF effective (2 × 22 µF fitted). Table 8-6 specifies 1 µH with 3 × 10 µF for 500 mA. Its 0.95 mm pitch is the board minimum, within 0.2 mm clearance.
-- **SN74LV1T125:** SOT-23-5 pins 1 OE̅ (GND), 2 A, 3 GND, 4 Y, 5 VCC. VIH 2.02–2.03 V at VCC 4.5–5 V; nRF52840 VOH ≥2.9 V. Its input tolerates 5.0 V while unpowered, without back-powering the LED rail.
+- **TPS61023:** SOT-563, pins 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 VOUT. VREF 595 mV (580–610), so 732 kΩ / 100 kΩ gives 4.95 V. EN high above 1.2 V, so P0.08's 3.3 V enables it; 0.1 µA shutdown with the output disconnected. Valley switch limit 2.7–3.7 A at 3.6 V in. Inductor 0.37–2.9 µH (1 µH used, 4.6 A saturation); effective output capacitance at least 4 µF (2 × 22 µF used). Layout follows the example on p. 18. The pins are 0.15 mm apart, below the board's 0.2 mm rule, so a DRC rule allows 0.15 mm there (JLCPCB's minimum is 0.127 mm). Removed on the built boards.
+- **SN74LV1T125:** SOT-23-5 pins 1 OE̅ (GND), 2 A, 3 GND, 4 Y, 5 VCC. VIH 2.02–2.03 V at VCC 4.5–5 V; nRF52840 VOH ≥2.9 V. Its input tolerates 5.0 V while unpowered, without back-powering the LED rail. Bridged pad 2 to pad 4 on the built left half.
 - **SK12D07VG5:** three pins at 2 mm pitch, pin 2 common, mounting tabs 8.3 mm apart beneath an 8.7 × 4.4 × 4.7 mm body (p. 4). Make-before-break; pin 3 unconnected. The 2 × 2 mm knob extends 4 mm from the body, centred 2.55 mm off the board, with 2 mm travel. Rated 300 mA at 50 V DC, 130–330 gf, 5,000 cycles (pp. 2–3). It switches only the AO3401A gate.
 - **EC11:** encoder terminals A C B, common in the middle; push switch on the opposite side.
 - **Battery AO3401A:** SOT-23 pins 1 G, 2 S, 3 D; RDS(on) <85 mΩ at VGS −2.5 V. Source on battery, drain on B+, gate driven by the slide switch; about 43 mV drop at 500 mA. Its drain-to-source body diode blocks battery discharge with the switch off. On USB, charging through that diode while off dissipates about 0.07 W at 100 mA and may prevent full-charge termination. **Leave the switch on while charging.**
-- **LED AO3401A Q2:** source B+, drain BOOST_IN, gate LED_GATE. R2 (1 MΩ) holds the gate at B+ when off; R4 (100 kΩ) pulls it down when on, leaving the gate at B+ × 100k/1.1M (about 3.4 V gate drive at 3.7 V) and slowing turn-on.
-- **AO3400A Q3:** SOT-23 pins 1 G, 2 S, 3 D; VGS(th) 0.65–1.45 V, RDS(on) <48 mΩ at VGS 2.5 V. Gate LED_EN (P0.08), source GND, drain LED_DRV. R3 (100 kΩ) holds LED_EN low during boot and sleep.
 - **JST PH:** the connector does not define pack polarity. Check the red lead against the `+` beside BT101/BT201 pad 1 before connecting; reverse polarity destroys the charger.
 
 ## Firmware and board checks
 
 - Both halves set NFC pins as GPIOs and hold P0.13 high for OLED VCC. Matrix `diode-direction = "col2row"`; cathodes connect to rows.
-- The Keygen module turns off the ZMK ext-power LED supply when lighting is off. Verify actual P0.08 and LED_VDD levels on battery: dark pixels alone do not establish that the rail is off.
+- With the boost removed, LED_VDD is the battery rail and stays live while the half is on; the dark LEDs draw about 33 mA per half.
 - Ground keep-outs are present beneath both antenna ends; roughly 20 signal tracks per half cross that end.
 
 [Datasheet index and source pages](https://github.com/milindmadhukar/keygen/blob/main/docs/datasheets/README.md) include the SK12D07VG5 drawing translation. The nRF52840 specification is v1.1.
