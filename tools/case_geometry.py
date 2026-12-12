@@ -37,8 +37,7 @@ import gen_pcb as G
 import gen_schematic as g
 
 ROOT = Path(__file__).resolve().parent.parent
-PCB = ROOT / "rev1/pcb/keygen.kicad_pcb"   # the board built, rev 1: the case, plate and foam fit it. Rev 2
-                                           # moves only the reset button; point this back at pcb/ when it replaces rev 1
+PCB = ROOT / "pcb/keygen.kicad_pcb"   # the board the case, plate and foam fit
 MM = pcbnew.ToMM
 
 # ---------------------------------------------------------------- stack (mm)
